@@ -180,6 +180,16 @@ def main() -> int:
                 cities[key] = {"key": key, "name": en_name, "name_ar": raw, "lat": lat, "lon": lon, "kind": kind}
                 placed.append({"n": n["id"], "c": key, "rel": rel})
 
+        # primary city: where the narrator settled. A recorded residence that is
+        # also the recorded place of death wins (Abu Hurayra: Yemen by origin,
+        # Medina by residence and death); otherwise the first recognised
+        # residence, SemanticHadith's record before the dictionary's.
+        lived = [h for h in (lookup(x) for x in split_places(n["residence"]) + ((a or {}).get("lived") or [])) if h]
+        died = {h[0] for h in (lookup(x) for x in split_places(n["death_place"]) + ((a or {}).get("died_in") or [])) if h}
+        settled = [h for h in lived if h[0] in died]
+        pick = (settled or lived or [lookup(x) for x in split_places(n["death_place"]) if lookup(x)] or [None])[0]
+        if pick:
+            row["city"] = pick[0]
         add_places("LIVED_IN", split_places(n["residence"]) + ((a or {}).get("lived") or []))
         add_places("DIED_IN", split_places(n["death_place"]) + ((a or {}).get("died_in") or []))
         add_places("TRAVELLED_TO", (a or {}).get("travelled") or [])
