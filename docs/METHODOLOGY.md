@@ -34,8 +34,23 @@ more generations otherwise) and re-attaches each new route to the trunk:
 3. else to the deepest trunk narrator of an earlier generation.
 
 Result: 30,161 chains are linear; 3,850 were re-split into 8,927 routes.
-Every repaired hop is marked `reconstructed: true`. The worked cases are unit
-tests (`tests/test_routes.py`).
+
+Two more repairs make every route a simple path. The source sometimes
+prepends narrators the compiler mentions *after* the text as corroboration
+(al-Bukhari 7: "Salih, Yunus and Ma'mar followed him from al-Zuhri"), so a
+narrator appears twice in one route; the route continues after that
+narrator's first appearance (735 loops cut). A route that starts mid-chain
+inherits the longer route's prefix up to its first narrator when that keeps
+it simple (370 routes). Reports transmitted from more than one Companion
+keep each route's own root.
+
+**Route identity.** Every route is stored complete, shared trunk included,
+under its own id, and starts at its own `ROOT {route}` edge. Queries follow
+one id, so a path can never splice two branches. All 39,088 routes walk
+exactly one path from their root to the compiler
+(`tests/test_route_identity.py`). Repaired hops are marked
+`reconstructed: true`; the worked cases are unit tests
+(`tests/test_routes.py`).
 
 ## 3. Linking narrators across sources
 
@@ -81,9 +96,9 @@ with an evidence level:
 
 | level | meaning | links |
 |---|---|---|
-| `attested` | the biographical dictionaries list the student among the teacher's students, or the teacher among the student's teachers | 21,889 |
-| `recurrent` | not in the dictionaries, but recorded in chains of two or more collections | 1,899 |
-| `recorded` | in the indexed chains only | 6,550 |
+| `attested` | the biographical dictionaries list the student among the teacher's students, or the teacher among the student's teachers | 21,866 |
+| `recurrent` | not in the dictionaries, but recorded in chains of two or more collections | 1,862 |
+| `recorded` | in the indexed chains only | 6,236 |
 
 "Recurrent" is deliberately not called corroboration: two compilers may
 inherit the same chain.
@@ -94,11 +109,11 @@ For each pair, the recorded years (AH) are checked:
 
 | status | rule | links |
 |---|---|---|
-| `impossible` | the student was born after the teacher died | 194 |
+| `impossible` | the student was born after the teacher died | 190 |
 | `implausible` | the student died over a century after the teacher | 81 |
 | `tight` | 80 to 100 years between their deaths | 153 |
-| `ok` | otherwise | 22,989 |
-| `unknown` | a year is missing | 6,921 |
+| `ok` | otherwise | 22,693 |
+| `unknown` | a year is missing | 6,847 |
 
 Lifetime overlap shows only that a meeting was possible, never that it
 happened. An impossible link points at a gap in the chain (*inqita'*), a
