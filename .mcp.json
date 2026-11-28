@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "isnad": {
+      "command": "python",
+      "args": ["-m", "isnad.mcp_server"],
+      "env": { "ISNAD_STORE": "data/isnad" }
+    }
+  }
+}
