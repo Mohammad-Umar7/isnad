@@ -13,9 +13,9 @@ own licences and citation requests apply to the data they contribute.
 * Source: <https://github.com/A-Kamran/SemanticHadith-V2>
 * Licence: the repository is published under CC0 1.0; the ontology header
   declares CC BY-SA 4.0. ISNAD credits the work under both readings.
-* Cite: Amna Binte Kamran, Bushra Abro, Amna Basharat. *SemanticHadith:
-  An Ontology-driven Knowledge Graph for the Hadith Corpus.* Journal of Web
-  Semantics (2023).
+* Credit: Amna binte Kamran (creator) and Bushra Abro (contributor), as
+  recorded in the ontology header. Please cite the work as its repository
+  asks.
 
 ## AR-Sanad narrator data
 
@@ -29,8 +29,8 @@ own licences and citation requests apply to the data they contribute.
   al-Dhahabi d. 748 AH); ISNAD redistributes derived facts with attribution
   for research and education. Rights holders may open an issue to have data
   removed.
-* Cite: Somaia et al., *AR-Sanad 280K: A Novel 280K Artificial Sanads Dataset
-  for Hadith Narrator Disambiguation* (Information, 2022).
+* Credit: the Narrator-Disambiguation project (AR-Sanad). Please cite the
+  work as its repository asks.
 
 ## What ISNAD adds
 
