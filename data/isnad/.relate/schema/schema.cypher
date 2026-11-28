@@ -1,0 +1,11 @@
+CREATE RANGE INDEX `city_key` FOR (n:`City`) ON (n.`key`);
+CREATE RANGE INDEX `collection_code` FOR (n:`Collection`) ON (n.`code`);
+CREATE RANGE INDEX `compiler_id` FOR (n:`Compiler`) ON (n.`id`);
+CREATE RANGE INDEX `critic_id` FOR (n:`Critic`) ON (n.`id`);
+CREATE RANGE INDEX `family_id` FOR (n:`Family`) ON (n.`id`);
+CREATE RANGE INDEX `hadith_id` FOR (n:`Hadith`) ON (n.`id`);
+CREATE RANGE INDEX `hadith_ref` FOR (n:`Hadith`) ON (n.`ref`);
+CREATE FULLTEXT INDEX `matn_ar` FOR (n:`Hadith`) ON EACH [n.`matn_fold`] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-no-stop-words',`fulltext.eventually_consistent`: false}};
+CREATE RANGE INDEX `narrator_id` FOR (n:`Narrator`) ON (n.`id`);
+CREATE FULLTEXT INDEX `narrator_names` FOR (n:`Narrator`) ON EACH [n.`name_en`, n.`name_fold`] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-no-stop-words',`fulltext.eventually_consistent`: false}};
+CREATE FULLTEXT INDEX `text_en` FOR (n:`Hadith`) ON EACH [n.`text_en`] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-no-stop-words',`fulltext.eventually_consistent`: false}};

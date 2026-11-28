@@ -1,0 +1,291 @@
+{
+  "format_version": 5,
+  "next_node_id": 45016,
+  "next_rel_id": 368257,
+  "checkpoint_lsn": 230,
+  "commit_ts": 230,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-4c2470d175266bb530935b5a221917a5.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 45016,
+      "bytes": 24215777
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-1000000-2777a1603813627e8ae74988b473da0d.parquet",
+      "id_lo": 0,
+      "id_hi": 1000000,
+      "rows": 368257,
+      "bytes": 5977308
+    }
+  ],
+  "bytes_per_node": 550.6484988362188,
+  "bytes_per_rel": 16.12379230841833,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "city_key",
+      "label": "City",
+      "property": "key"
+    },
+    {
+      "name": "collection_code",
+      "label": "Collection",
+      "property": "code"
+    },
+    {
+      "name": "compiler_id",
+      "label": "Compiler",
+      "property": "id"
+    },
+    {
+      "name": "critic_id",
+      "label": "Critic",
+      "property": "id"
+    },
+    {
+      "name": "family_id",
+      "label": "Family",
+      "property": "id"
+    },
+    {
+      "name": "hadith_id",
+      "label": "Hadith",
+      "property": "id"
+    },
+    {
+      "name": "hadith_ref",
+      "label": "Hadith",
+      "property": "ref"
+    },
+    {
+      "name": "matn_ar",
+      "label": "Hadith",
+      "property": "matn_fold#FULLTEXT#matn_ar"
+    },
+    {
+      "name": "narrator_id",
+      "label": "Narrator",
+      "property": "id"
+    },
+    {
+      "name": "narrator_names",
+      "label": "Narrator",
+      "property": "name_en,name_fold#FULLTEXT#narrator_names"
+    },
+    {
+      "name": "text_en",
+      "label": "Hadith",
+      "property": "text_en#FULLTEXT#text_en"
+    }
+  ],
+  "constraints": [],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "city_key": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "City"
+        ],
+        "properties": [
+          "key"
+        ],
+        "with_properties": []
+      },
+      "collection_code": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Collection"
+        ],
+        "properties": [
+          "code"
+        ],
+        "with_properties": []
+      },
+      "compiler_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Compiler"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "critic_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Critic"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "family_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Family"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "hadith_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Hadith"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "hadith_ref": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Hadith"
+        ],
+        "properties": [
+          "ref"
+        ],
+        "with_properties": []
+      },
+      "matn_ar": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Hadith"
+        ],
+        "properties": [
+          "matn_fold"
+        ],
+        "with_properties": []
+      },
+      "narrator_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Narrator"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "narrator_names": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Narrator"
+        ],
+        "properties": [
+          "name_en",
+          "name_fold"
+        ],
+        "with_properties": []
+      },
+      "text_en": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Hadith"
+        ],
+        "properties": [
+          "text_en"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "city_key": {},
+      "collection_code": {},
+      "compiler_id": {},
+      "critic_id": {},
+      "family_id": {},
+      "hadith_id": {},
+      "hadith_ref": {},
+      "matn_ar": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "standard-no-stop-words"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      },
+      "narrator_id": {},
+      "narrator_names": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "standard-no-stop-words"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      },
+      "text_en": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "standard-no-stop-words"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      }
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}
