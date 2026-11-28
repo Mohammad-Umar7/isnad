@@ -108,15 +108,17 @@ def main() -> int:
     size = write("families.json", columnar(fams, ["id", "size", "collections"]))
     print(f"  families.json   {len(fams):>7,}  {size / 1e6:5.2f} MB")
 
-    reps = rows(db, "MATCH (h:Hadith) OPTIONAL MATCH (h)-[:ROOT]->(rt:Narrator) "
+    reps = rows(db, "MATCH (h:Hadith) OPTIONAL MATCH (h)-[rt:ROOT]->(n:Narrator) "
+                    "WITH h, rt.route AS k, n ORDER BY k "
+                    "WITH h, [x IN collect(n.id) WHERE x IS NOT NULL] AS roots "
                     "RETURN h.id AS id, h.collection AS c, h.number AS n, h.family AS f, "
                     "h.routes AS r, h.reconstructed AS x, h.chapter_en AS ch, h.text_en AS en, "
-                    "h.matn_fold AS ar, h.grade_ar AS g, rt.id AS root, h.seq AS seq ORDER BY c, seq")
+                    "h.matn_fold AS ar, h.grade_ar AS g, roots, h.seq AS seq ORDER BY c, seq")
     ridx = {r["id"]: i for i, r in enumerate(reps)}
     rep_rows = [[r["id"], r["c"], r["n"], fidx.get(r["f"], -1), r["r"], 1 if r["x"] else 0, r["ch"], r["g"],
-                 index[r["root"]] if r["root"] else -1] for r in reps]
+                 [index[x] for x in r["roots"]]] for r in reps]
     size = write("reports.json", {"cols": ["id", "collection", "number", "family", "routes", "reconstructed",
-                                           "chapter", "grade_ar", "root"], "rows": rep_rows})
+                                           "chapter", "grade_ar", "roots"], "rows": rep_rows})
     print(f"  reports.json    {len(reps):>7,}  {size / 1e6:5.2f} MB")
     en = {i: r["en"] for i, r in enumerate(reps) if r["en"]}
     size = write("text_en.json", en)

@@ -92,9 +92,9 @@ async function boot(base) {
     "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (f:Family {id: r.family}) CREATE (h)-[:VERSION_OF]->(f)",
     reports.filter((r) => r.family),
   );
-  // each report's first transmitter, as recorded by the store's ROOT edges
-  const rootRows = rep.rows.filter((r) => r[8] >= 0).map((r) => ({ h: r[0], n: narrators[r[8]].id }));
-  batch("UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT]->(n)", rootRows);
+  // each route's first transmitter, as recorded by the store's ROOT {route} edges
+  const rootRows = rep.rows.flatMap((r) => (r[8] || []).map((n, k) => ({ h: r[0], n: narrators[n].id, route: k })));
+  batch("UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT {route: r.route}]->(n)", rootRows);
   hops = await getJSON(`${base}/hops.json`);
   post({ type: "stage", name: "tower", ms: performance.now() - t0 });
 
