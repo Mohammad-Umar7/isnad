@@ -58,27 +58,28 @@ export async function openFamily(reportsInFamily, title) {
 }
 
 function routesOf(hops, reportIds) {
-  // enumerate complete routes (root -> compiler) per report, as node lists
-  const byReport = new Map(reportIds.map((id) => [id, []]));
-  for (const h of hops) byReport.get(h.h)?.push(h);
+  // Each route id is one complete recorded route (shared trunk included), so
+  // a route is just its hops followed from the narrator nobody precedes.
+  const keep = new Set(reportIds);
+  const groups = new Map();
+  for (const h of hops) {
+    if (!keep.has(h.h)) continue;
+    const key = `${h.h}#${h.route}`;
+    if (!groups.has(key)) groups.set(key, { report: h.h, next: new Map(), targets: new Set() });
+    const g = groups.get(key);
+    g.next.set(h.t, h.s);
+    g.targets.add(h.s);
+  }
   const routes = [];
-  for (const [rid, hs] of byReport) {
-    const adj = new Map();
-    const hasParent = new Set();
-    for (const h of hs) {
-      if (!adj.has(h.t)) adj.set(h.t, new Set());
-      adj.get(h.t).add(h.s);
-      hasParent.add(h.s);
+  for (const g of groups.values()) {
+    let n = [...g.next.keys()].find((x) => !g.targets.has(x));
+    const nodes = [];
+    while (n && !nodes.includes(n)) {
+      nodes.push(n);
+      if (n.startsWith("COMPILER:")) break;
+      n = g.next.get(n);
     }
-    const roots = [...adj.keys()].filter((n) => !hasParent.has(n));
-    const stack = roots.map((r) => [r, [r]]);
-    while (stack.length && routes.length < 4000) {
-      const [n, path] = stack.pop();
-      for (const nx of adj.get(n) || []) {
-        if (nx.startsWith("COMPILER:")) routes.push({ report: rid, nodes: [...path, nx] });
-        else if (!path.includes(nx)) stack.push([nx, [...path, nx]]);
-      }
-    }
+    if (nodes.length && nodes[nodes.length - 1].startsWith("COMPILER:")) routes.push({ report: g.report, nodes });
   }
   return routes;
 }
