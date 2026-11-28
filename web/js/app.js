@@ -209,11 +209,17 @@ async function traceReport(rep) {
   history.replaceState(null, "", "#" + rep.id);
 
   const colls = [...new Set(members.map((m) => m.collection))];
-  let layers = [], pivots = [];
+  let layers = [], pivots = [], carriers = [];
   if (rep.family) {
     layers = await query("transmission_breadth", { family: rep.family });
-    pivots = (await query("pivot_narrators", { family: rep.family })).filter((p) => p.pivot);
+    carriers = await query("pivot_narrators", { family: rep.family });
+    pivots = carriers.filter((p) => p.pivot);
   }
+  // one-click surgery: the last pivot (the bottleneck) and the busiest
+  // non-pivot narrators (where redundancy, if any, shows)
+  const lastPivot = pivots[pivots.length - 1];
+  const others = carriers.filter((c) => !c.pivot).sort((a, b) => b.versions - a.versions).slice(0, 4);
+  const surgeryChips = [lastPivot, ...others].filter(Boolean);
   const full = layers.filter((l) => l.covers_all && l.generation != null);
   const singles = full.filter((l) => l.breadth === 1).map((l) => l.generation);
   const narrow = full.length ? Math.min(...full.map((l) => l.breadth)) : null;
@@ -231,8 +237,29 @@ async function traceReport(rep) {
           <span>gen ${l.generation ?? "?"}</span><div class="bar" style="width:${Math.max(4, (l.breadth / widest) * 100)}%"></div><span>${l.breadth}</span></div>`).join("")}</div>` : ""}
       <div class="note">${profile}</div>
       ${pivots.length ? `<div class="pivots">Pivots: ${pivots.map((p) => `<span>${esc(p.name)}</span>`).join(" → ")}</div>` : ""}
-      <div class="note">Click any narrator in the tower, then <b>Remove</b> to see which versions survive without them.</div>
+      ${surgeryChips.length ? `<h3>Chain surgery: remove one narrator</h3><div class="chips" id="cuts">${surgeryChips.map((c) =>
+        `<button class="chip" data-cut="${esc(c.id)}">${esc(c.name)}${c.pivot ? " (pivot)" : ` · on ${c.versions}/${c.total}`}</button>`).join("")}
+        <button class="chip" data-cut="">Restore</button></div>` : ""}
+      <div class="note">Or click any narrator in the tower and choose <b>Remove</b>.</div>
     </div>`;
+  const cuts = $("#cuts");
+  if (cuts) cuts.addEventListener("click", async (e) => {
+    const id = e.target.dataset.cut;
+    if (id === undefined) return;
+    if (!id) { restore(); $("#hud").classList.add("hidden"); $("#card").classList.add("hidden"); return; }
+    restore();
+    const n = G.byId.get(id);
+    card(n, { through: carriers.find((c) => c.id === id)?.versions, total: members.length });
+    await cut(n);
+  });
+}
+
+async function cut(n) {
+  const res = await remove(n.id);
+  const hud = $("#hud");
+  hud.className = "hud " + (res.surviving === 0 ? "dead" : "alive");
+  hud.innerHTML = `<div class="big">${res.surviving}<span class="of"> / ${res.total}</span></div>
+    <div class="sub">versions keep a complete route without ${esc(n.name)}</div>`;
 }
 
 // ------------------------------------------------------- narrator card
@@ -253,13 +280,7 @@ function card(n, extra = {}) {
   $("#card").classList.remove("hidden");
   $("#card .x").onclick = () => { $("#card").classList.add("hidden"); clearSelection(); };
   if (inTower) {
-    $("#cut").onclick = async () => {
-      const res = await remove(n.id);
-      const hud = $("#hud");
-      hud.className = "hud " + (res.surviving === 0 ? "dead" : "alive");
-      hud.innerHTML = `<div class="big">${res.surviving}<span class="of"> / ${res.total}</span></div>
-        <div class="sub">versions keep a complete route without ${esc(n.name)}</div>`;
-    };
+    $("#cut").onclick = () => cut(n);
     $("#undo").onclick = () => { restore(); $("#hud").classList.add("hidden"); };
   }
 }
