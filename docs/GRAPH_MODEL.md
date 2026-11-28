@@ -1,7 +1,7 @@
 # Graph model
 
 One Relate store, `data/isnad/` (directory mode), holds the whole graph:
-45,016 nodes and 563,554 relationships.
+45,016 nodes and 574,257 relationships.
 
 ```mermaid
 graph LR
@@ -9,7 +9,7 @@ graph LR
   P[Compiler<br/>6] -- COMPILED --> C
   H -- VERSION_OF --> F[Family<br/>3,653]
   H -- PARALLEL --> H
-  H -- ROOT --> N[Narrator<br/>6,786]
+  H -- "ROOT {route}" --> N[Narrator<br/>6,786]
   H -- "THROUGH {routes}" --> N
   N -- "TRANSMITTED {hadith, route}" --> N
   N -- "TRANSMITTED {hadith, route}" --> P
@@ -34,10 +34,10 @@ graph LR
 
 | type | count | meaning |
 |---|---:|---|
-| `TRANSMITTED` | 207,794 | one hop of one recorded chain, teacher → student (or → compiler), with `hadith`, `route`, `pos`, `reconstructed` |
-| `THROUGH` | 197,846 | report → narrator, with the indices of the report's routes the narrator sits on and `on_all_routes` |
-| `TAUGHT` | 30,338 | every hop aggregated per pair: `versions`, `collections`, `evidence` (attested / recurrent / recorded), `chronology`, `gap_years` |
-| `ROOT` | 34,011 | report → the first transmitter of its chain |
+| `TRANSMITTED` | 212,694 | one hop of one recorded route, teacher → student (or → compiler), with `hadith`, `route`, `pos`, `reconstructed` |
+| `THROUGH` | 198,946 | report → narrator, with the indices of the report's routes the narrator sits on and `on_all_routes` |
+| `TAUGHT` | 29,964 | every hop aggregated per pair: `versions`, `collections`, `evidence` (attested / recurrent / recorded), `chronology`, `gap_years` |
+| `ROOT` | 39,088 | report → the first transmitter of each route (`route` id); a report can have several Companions as roots |
 | `VERSION_OF` | 14,995 | report → its family of parallel versions |
 | `PARALLEL` | 23,355 | report → report with matn overlap: `containment`, `jaccard`, `shared`, `cross_collection` |
 | `IN_COLLECTION` | 34,457 | report → collection |
@@ -47,9 +47,12 @@ graph LR
 
 ## Why these shapes
 
-* **`TRANSMITTED` keeps the report on the edge** (`hadith`, `route`), so a
-  quantified path pattern walks exactly one report's chain:
-  `(root) (()-[r:TRANSMITTED WHERE r.hadith = $id]->())+ (:Compiler)`.
+* **`TRANSMITTED` keeps the report and the route on the edge** (`hadith`,
+  `route`). Every route carries its complete set of hops, shared trunk
+  included, and starts at its own `ROOT {route}`, so a quantified path
+  pattern walks exactly one recorded route and can never splice two:
+  `(root) (()-[r:TRANSMITTED WHERE r.hadith = $id AND r.route = k]->())+ (:Compiler)`.
+  A test checks that all 39,088 route ids walk exactly one path.
 * **`TAUGHT` is the network view** of the same hops: one edge per pair, the
   place to hang evidence and chronology without repeating them 200K times.
 * **`THROUGH` is a precomputed membership edge** for one question asked
