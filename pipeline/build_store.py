@@ -1,0 +1,293 @@
+"""Step 6: write everything into one Relate store, data/isnad/.
+
+Why a directory store: the store *is* the deliverable, and it lives in git.
+Relate's directory mode checkpoints to sharded Parquet files plus a small
+manifest, so the whole graph is ~80 MB with no file near GitHub's 100 MB
+limit, and a rebuild shows up as a reviewable diff of the manifest. (Set
+ISNAD_STORE=path/to/isnad.rl to write the same graph as a single-file bundle
+instead; the release page ships one.) The directory holds 34,457
+reports, 6,786 narrators, every transmission hop and every evidence label,
+so a reviewer can open it with the `relate` CLI, the Python package, or
+`relate serve --mcp` and ask their own Cypher questions. No server, no
+import step, nothing to configure.
+
+Graph model (see docs/GRAPH_MODEL.md for the full picture):
+
+  (:Collection)<-[:COMPILED]-(:Compiler)
+  (:Hadith)-[:IN_COLLECTION]->(:Collection)
+  (:Hadith)-[:VERSION_OF]->(:Family)            parallel versions of one report
+  (:Hadith)-[:PARALLEL {containment}]->(:Hadith)
+  (:Hadith)-[:ROOT]->(:Narrator)                first transmitter of the chain
+  (:Narrator)-[:TRANSMITTED {hadith, route}]->(:Narrator|:Compiler)
+                                                one hop of one recorded chain
+  (:Narrator)-[:TAUGHT {evidence, versions}]->(:Narrator)
+                                                every hop aggregated, with its
+                                                evidence level and chronology
+  (:Narrator)-[:GRADED {raw, rank}]->(:Critic)  Ibn Hajar, al-Dhahabi
+  (:Narrator)-[:LIVED_IN|DIED_IN|TRAVELLED_TO]->(:City)
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from arabic import fold  # noqa: E402
+from gazetteer import lookup, split_places  # noqa: E402
+from matn import clean  # noqa: E402
+from translit import transliterate  # noqa: E402
+
+import relate  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+DERIVED = ROOT / "data" / "derived"
+STORE = Path(os.environ.get("ISNAD_STORE", ROOT / "data" / "isnad"))
+BATCH = 2000
+
+CRITICS = [
+    {"id": "ibn_hajar", "name": "Ibn Hajar al-Asqalani", "name_ar": "ابن حجر العسقلاني", "died_ah": 852,
+     "work": "Taqrib al-Tahdhib"},
+    {"id": "dhahabi", "name": "al-Dhahabi", "name_ar": "الذهبي", "died_ah": 748, "work": "al-Kashif"},
+]
+
+
+def load(name):
+    with (DERIVED / name).open(encoding="utf-8") as f:
+        return [json.loads(l) for l in f]
+
+
+def batched(rows, size=BATCH):
+    for i in range(0, len(rows), size):
+        yield rows[i : i + size]
+
+
+def run(db, query, rows=None, label=""):
+    t = time.time()
+    if rows is None:
+        db.execute(query)
+        return
+    for chunk in batched(rows):
+        db.execute(query, {"rows": chunk})
+    print(f"  {label:<34} {len(rows):>8,}  {time.time() - t:5.1f}s")
+
+
+def chronology(t_death, s_death, s_birth):
+    """Can a student have heard from a teacher, judged on recorded years (AH)?
+    'impossible'  the student was born after the teacher died
+    'implausible' the student died over a century after the teacher
+    'tight'       80-100 years between their deaths
+    'ok'          otherwise; 'unknown' when a year is missing."""
+    if s_birth and t_death and s_birth > t_death:
+        return "impossible", s_death - t_death if s_death else None
+    if not (t_death and s_death):
+        return "unknown", None
+    gap = s_death - t_death
+    if gap > 100:
+        return "implausible", gap
+    if gap > 80:
+        return "tight", gap
+    return "ok", gap
+
+
+def main() -> int:
+    t0 = time.time()
+    collections = json.loads((DERIVED / "collections.json").read_text(encoding="utf-8"))
+    hadith = load("hadith.jsonl")
+    matn = {m["id"]: m for m in load("matn.jsonl")}
+    chapters = {c["id"]: c for c in load("chapters.jsonl")}
+    families = load("families.jsonl")
+    parallels = load("parallels.jsonl")
+    hops = load("hops.jsonl")
+    sh = load("narrators_sh.jsonl")
+    ar = {r["ar_id"]: r for r in load("narrators_ar.jsonl")}
+    links = {l["sh_id"]: l for l in load("narrator_links.jsonl")}
+
+    if STORE.exists():
+        STORE.unlink() if STORE.is_file() else shutil.rmtree(STORE)
+    db = relate.connect(str(STORE))
+    print(f"Building {STORE}")
+
+    for stmt in [
+        "CREATE INDEX hadith_id FOR (h:Hadith) ON (h.id)",
+        "CREATE INDEX narrator_id FOR (n:Narrator) ON (n.id)",
+        "CREATE INDEX family_id FOR (f:Family) ON (f.id)",
+        "CREATE INDEX collection_code FOR (c:Collection) ON (c.code)",
+        "CREATE INDEX compiler_id FOR (c:Compiler) ON (c.id)",
+        "CREATE INDEX city_key FOR (c:City) ON (c.key)",
+        "CREATE INDEX critic_id FOR (c:Critic) ON (c.id)",
+        "CREATE INDEX hadith_ref FOR (h:Hadith) ON (h.ref)",
+    ]:
+        db.execute(stmt)
+
+    # ---------------------------------------------------------------- nodes
+    run(db, "UNWIND $rows AS r CREATE (:Collection {code: r.code, name: r.name, name_ar: r.name_ar, "
+            "compiler: r.compiler, died_ah: r.died_ah, ord: r.order})", collections, "collections")
+    run(db, "UNWIND $rows AS r MATCH (c:Collection {code: r.code}) "
+            "CREATE (:Compiler {id: 'COMPILER:' + r.code, name: r.compiler, died_ah: r.died_ah, collection: r.code})"
+            "-[:COMPILED]->(c)", collections, "compilers")
+    run(db, "UNWIND $rows AS r CREATE (:Critic {id: r.id, name: r.name, name_ar: r.name_ar, "
+            "died_ah: r.died_ah, work: r.work})", CRITICS, "critics")
+
+    # narrators ------------------------------------------------------------
+    traffic = Counter()
+    versions_through = defaultdict(set)
+    for h in hops:
+        traffic[h["teacher"]] += 1
+        versions_through[h["teacher"]].add(h["hadith"])
+    narrator_rows, graded, placed, cities = [], [], [], {}
+    for n in sh:
+        link = links.get(n["id"], {})
+        a = ar.get(link.get("ar_id")) if link.get("ar_id") is not None else None
+        en, exact = transliterate(n["popular_name"] or n["name_ar"])
+        death = n["death_year"] or (a or {}).get("death_year")
+        row = {
+            "id": n["id"], "num": n["num"], "name_ar": n["name_ar"], "popular_name": n["popular_name"],
+            "name_en": en, "name_en_exact": exact, "teknonym": n["teknonym"], "title": n["title"],
+            "lineage": n["lineage"], "generation": n["generation"], "death_year": death,
+            "death_year_source": "SemanticHadith" if n["death_year"] else ("AR-Sanad" if death else None),
+            "birth_year": (a or {}).get("birth_year"), "tabaqa": (a or {}).get("tabaqa"),
+            "residence": n["residence"], "ar_id": link.get("ar_id"),
+            "link_confidence": link.get("confidence", "none"), "link_score": link.get("score"),
+            "versions": len(versions_through.get(n["id"], ())), "url": n["url"],
+            "name_fold": fold(" ".join(x for x in (n["popular_name"], n["name_ar"], n["teknonym"]) if x)),
+            "companion": n["generation"] == 1,
+        }
+        for key, critic in (("grade_ibn_hajar", "ibn_hajar"), ("grade_dhahabi", "dhahabi")):
+            g = (a or {}).get(key)
+            row[f"rank_{critic}"] = g["rank"] if g else None
+            row[f"grade_{critic}"] = g["raw"] if g else None
+            row[f"label_{critic}"] = g["label"] if g else None
+            if g:
+                graded.append({"n": n["id"], "c": critic, "raw": g["raw"], "rank": g["rank"], "label": g["label"],
+                               "disputed": g["disputed_companion"], "link": link.get("confidence")})
+        narrator_rows.append(row)
+
+        def add_places(rel, raws):
+            for raw in raws:
+                hit = lookup(raw)
+                if not hit:
+                    continue
+                key, en_name, lat, lon, kind = hit
+                cities[key] = {"key": key, "name": en_name, "name_ar": raw, "lat": lat, "lon": lon, "kind": kind}
+                placed.append({"n": n["id"], "c": key, "rel": rel})
+
+        add_places("LIVED_IN", split_places(n["residence"]) + ((a or {}).get("lived") or []))
+        add_places("DIED_IN", split_places(n["death_place"]) + ((a or {}).get("died_in") or []))
+        add_places("TRAVELLED_TO", (a or {}).get("travelled") or [])
+
+    run(db, "UNWIND $rows AS r CREATE (n:Narrator) SET n = r", narrator_rows, "narrators")
+    run(db, "UNWIND $rows AS r MATCH (n:Narrator {id: r.n}), (c:Critic {id: r.c}) "
+            "CREATE (n)-[:GRADED {raw: r.raw, rank: r.rank, label: r.label, disputed_companion: r.disputed, "
+            "link_confidence: r.link}]->(c)", graded, "grades (GRADED)")
+    run(db, "UNWIND $rows AS r CREATE (c:City) SET c = r", list(cities.values()), "cities")
+    dedup = {(p["n"], p["c"], p["rel"]): p for p in placed}
+    for rel in ("LIVED_IN", "DIED_IN", "TRAVELLED_TO"):
+        rows = [p for p in dedup.values() if p["rel"] == rel]
+        run(db, f"UNWIND $rows AS r MATCH (n:Narrator {{id: r.n}}), (c:City {{key: r.c}}) CREATE (n)-[:{rel}]->(c)",
+            rows, f"places ({rel})")
+
+    # reports --------------------------------------------------------------
+    routes = defaultdict(set)
+    recon = set()
+    roots = {}
+    for h in hops:
+        routes[h["hadith"]].add(h["route"])
+        if h["reconstructed"]:
+            recon.add(h["hadith"])
+        if h["pos"] == 0 and h["route"] == 0:
+            roots[h["hadith"]] = h["teacher"]
+    coll_name = {c["code"]: c["name"] for c in collections}
+    hadith_rows = []
+    for h in hadith:
+        m = matn.get(h["id"], {})
+        ch = chapters.get(h["chapter"], {})
+        text_ar = clean(h["text_ar"])
+        start = text_ar.find(m["matn_ar"]) if m.get("matn_ar") else -1
+        hadith_rows.append({
+            "id": h["id"], "collection": h["collection"], "ref": f"{h['collection']}:{h['ref']}",
+            "number": h["ref"], "seq": h["seq"], "label": f"{coll_name[h['collection']]} {h['ref']}",
+            "chapter_en": ch.get("title_en"), "chapter_ar": ch.get("title_ar"),
+            "elevated": (h.get("type_ar") or "").strip() == "مرفوع", "type_ar": h.get("type_ar"),
+            "grade_ar": h.get("grade_ar"), "text_ar": text_ar,
+            "matn_start": start, "matn_end": start + len(m["matn_ar"]) if start >= 0 else -1,
+            "matn_fold": fold(m.get("matn_ar")), "text_en": h.get("text_en") or h.get("full_en"),
+            "text_en_source": "matn" if h.get("text_en") else ("full" if h.get("full_en") else None),
+            "url": h["url"], "family": m.get("family"), "chain_len": h.get("chain_len", 0),
+            "routes": len(routes.get(h["id"], ())) or 0, "reconstructed": h["id"] in recon,
+        })
+    run(db, "UNWIND $rows AS r CREATE (h:Hadith) SET h = r", hadith_rows, "reports (Hadith)")
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (c:Collection {code: r.collection}) "
+            "CREATE (h)-[:IN_COLLECTION]->(c)", hadith_rows, "IN_COLLECTION")
+    root_rows = [{"h": k, "n": v} for k, v in roots.items()]
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT]->(n)",
+        root_rows, "ROOT")
+
+    fam_rows = [{"id": f["id"], "size": f["size"], "collections": f["collections"],
+                 "n_collections": len(f["collections"]), "first": f["members"][0]} for f in families]
+    run(db, "UNWIND $rows AS r CREATE (f:Family) SET f = r", fam_rows, "families")
+    vo = [{"h": m, "f": f["id"]} for f in families for m in f["members"]]
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (f:Family {id: r.f}) CREATE (h)-[:VERSION_OF]->(f)",
+        vo, "VERSION_OF")
+    run(db, "UNWIND $rows AS r MATCH (a:Hadith {id: r.a}), (b:Hadith {id: r.b}) "
+            "CREATE (a)-[:PARALLEL {containment: r.containment, jaccard: r.jaccard, shared: r.shared, "
+            "cross_collection: r.cross}]->(b)", parallels, "PARALLEL")
+
+    # transmission hops ----------------------------------------------------
+    coll_of = {h["id"]: h["collection"] for h in hadith}
+    to_narr = [dict(h, c=coll_of[h["hadith"]]) for h in hops if not h["student"].startswith("COMPILER:")]
+    to_comp = [dict(h, c=coll_of[h["hadith"]]) for h in hops if h["student"].startswith("COMPILER:")]
+    run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.teacher}), (s:Narrator {id: r.student}) "
+            "CREATE (t)-[:TRANSMITTED {hadith: r.hadith, route: r.route, pos: r.pos, collection: r.c, "
+            "reconstructed: r.reconstructed}]->(s)", to_narr, "TRANSMITTED (narrator)")
+    run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.teacher}), (s:Compiler {id: r.student}) "
+            "CREATE (t)-[:TRANSMITTED {hadith: r.hadith, route: r.route, pos: r.pos, collection: r.c, "
+            "reconstructed: r.reconstructed}]->(s)", to_comp, "TRANSMITTED (compiler)")
+
+    # aggregated teacher -> student links with evidence and chronology ----
+    agg = defaultdict(lambda: {"versions": set(), "collections": set(), "recon": 0})
+    for h in to_narr:
+        a = agg[(h["teacher"], h["student"])]
+        a["versions"].add(h["hadith"])
+        a["collections"].add(h["c"])
+        a["recon"] += h["reconstructed"]
+    nar = {n["id"]: n for n in narrator_rows}
+    taught, levels, chrono = [], Counter(), Counter()
+    for (t, s), a in agg.items():
+        ta, sa = ar.get(nar[t]["ar_id"]), ar.get(nar[s]["ar_id"])
+        attested = bool(ta and sa and (ta["ar_id"] in sa["teachers"] or sa["ar_id"] in ta["students"]))
+        level = "attested" if attested else ("recurrent" if len(a["collections"]) >= 2 else "recorded")
+        status, gap = chronology(nar[t]["death_year"], nar[s]["death_year"], nar[s]["birth_year"])
+        levels[level] += 1
+        chrono[status] += 1
+        taught.append({"t": t, "s": s, "versions": len(a["versions"]), "collections": sorted(a["collections"]),
+                       "n_collections": len(a["collections"]), "attested": attested, "evidence": level,
+                       "chronology": status, "gap_years": gap, "reconstructed_only": a["recon"] == len(a["versions"])})
+    run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.t}), (s:Narrator {id: r.s}) "
+            "CREATE (t)-[:TAUGHT {versions: r.versions, collections: r.collections, n_collections: r.n_collections, "
+            "attested: r.attested, evidence: r.evidence, chronology: r.chronology, gap_years: r.gap_years, "
+            "reconstructed_only: r.reconstructed_only}]->(s)", taught, "TAUGHT (aggregated)")
+
+    # search indexes ---------------------------------------------------------
+    for stmt in [
+        "CREATE FULLTEXT INDEX matn_ar FOR (h:Hadith) ON EACH [h.matn_fold]",
+        "CREATE FULLTEXT INDEX text_en FOR (h:Hadith) ON EACH [h.text_en]",
+        "CREATE FULLTEXT INDEX narrator_names FOR (n:Narrator) ON EACH [n.name_en, n.name_fold]",
+    ]:
+        db.execute(stmt)
+
+    db.close()
+    size = STORE.stat().st_size if STORE.is_file() else sum(p.stat().st_size for p in STORE.rglob("*"))
+    print(f"evidence levels: {dict(levels)}")
+    print(f"chronology: {dict(chrono)}")
+    print(f"done in {time.time() - t0:.1f}s -> {STORE} ({size / 1e6:.1f} MB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
