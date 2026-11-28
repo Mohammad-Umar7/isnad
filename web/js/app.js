@@ -12,6 +12,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let mode = "galaxy";
 let relateReady = false;
+let gateReady = false;
+let towerReadyResolve;
+const towerReady = new Promise((r) => (towerReadyResolve = r));
 
 // ------------------------------------------------------------ loading
 onWorkerEvent((m) => {
@@ -20,14 +23,22 @@ onWorkerEvent((m) => {
     $("#load-text").textContent = m.detail + "…";
     $("#status-text").textContent = `Relate (WASM): ${m.detail.toLowerCase()}…`;
   }
-  if (m.type === "ready") {
+  if (m.type === "stage" && m.name === "gate") {
+    gateReady = true;
+    $("#verify-btn").disabled = false;
+    $("#verify-btn").textContent = "Verify against the graph";
+    if (pendingVerify) runVerify();
+  }
+  if (m.type === "stage" && m.name === "tower") {
     relateReady = true;
+    towerReadyResolve();
+    if (location.hash) route(location.hash.slice(1));
+  }
+  if (m.type === "ready") {
     $("#status").classList.add("ready");
     $("#status-text").textContent =
-      `Relate ${"1.4.0"} (WebAssembly) · ${m.nodes.toLocaleString()} nodes · ${m.rels.toLocaleString()} relationships · loaded in ${(m.ms / 1000).toFixed(1)}s, in this tab`;
-    $("#verify-btn").disabled = false;
+      `Relate 1.4.0 (WebAssembly) · ${m.nodes.toLocaleString()} nodes · ${m.rels.toLocaleString()} relationships · loaded in ${(m.ms / 1000).toFixed(1)}s, in this tab`;
     $("#loader").classList.add("done");
-    if (location.hash) route(location.hash.slice(1));
   }
   if (m.type === "query") {
     const e = m.entry;
@@ -46,8 +57,9 @@ async function start() {
   samples();
   featured();
   cypherTab();
-  // let the galaxy show behind the loader as soon as it exists
-  $("#loader").style.background = "radial-gradient(circle at 50% 45%, rgba(6,8,14,.25), rgba(6,8,14,.82))";
+  // the galaxy is drawn from plain JSON: show it now and let Relate keep
+  // loading in its worker, reported in the status bar
+  setTimeout(() => $("#loader").classList.add("done"), 400);
 }
 
 // ------------------------------------------------------------- modes
@@ -103,15 +115,22 @@ function samples() {
     if (i == null) return;
     $("#quote").value = list[i][1];
     $("#quote").dir = /[؀-ۿ]/.test(list[i][1]) ? "rtl" : "ltr";
-    if (relateReady) runVerify();
+    runVerify();
   });
   $("#verify-btn").addEventListener("click", runVerify);
   $("#quote").addEventListener("input", (e) => (e.target.dir = /[؀-ۿ]/.test(e.target.value) ? "rtl" : "ltr"));
 }
 
+let pendingVerify = false;
 async function runVerify() {
   const text = $("#quote").value;
   if (!text.trim()) return;
+  if (!gateReady) {
+    pendingVerify = true;
+    $("#verdict").innerHTML = `<div class="note">Relate is still indexing the Arabic texts in this tab; your check will run in a moment…</div>`;
+    return;
+  }
+  pendingVerify = false;
   $("#verdict").innerHTML = `<div class="note">Searching 34,457 reports in Relate…</div>`;
   const r = await verify(text);
   const cls = { VERIFIED: "ok", ALTERED: "alt", NOT_FOUND: "no" }[r.verdict];
@@ -172,8 +191,11 @@ function featured() {
 
 async function traceReport(rep) {
   if (!rep) return;
-  if (!relateReady) return;
   openTab("explore");
+  if (!relateReady) {
+    $("#family").innerHTML = `<div class="note">Relate is still loading the report families in this tab…</div>`;
+    await towerReady;
+  }
   const members = rep.family ? G.membersOf.get(rep.family) : [rep];
   $("#family").innerHTML = `<div class="note">Loading ${members.length} version${members.length > 1 ? "s" : ""} into Relate…</div>`;
   mode = "tower";
