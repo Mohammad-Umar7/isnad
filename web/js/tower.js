@@ -206,6 +206,11 @@ function build(reports, hops, title) {
       if (pivots.has(id) || layers.get(gen.get(id))?.length === 1) {
         const l = label(n?.name || id, "node-label pivot");
         l.position.set(0, s + 2, 0);
+        // names are clickable too: easier than hitting a small sphere
+        l.element.style.pointerEvents = "auto";
+        l.element.style.cursor = "pointer";
+        l.element.addEventListener("click", () =>
+          listeners.select(G.byId.get(id), { through: throughCount(id), total: state.reportIds.length }));
         group.add(l);
       }
       if (pivots.has(id)) {
@@ -216,11 +221,16 @@ function build(reports, hops, title) {
       }
     }
     mesh.userData.id = id;
+    // a larger invisible sphere makes nodes easy to hover and click
+    const hit = new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.scale.setScalar(isC ? 9 : Math.max(5, mesh.scale.x * 2.2));
+    hit.userData.id = id;
+    group.add(hit);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.setScalar(isC ? 18 : 6 + Math.sqrt(v) * 2.2);
     group.add(mesh, halo);
     tower.add(group);
-    nodes.set(id, { id, group, mesh, halo, base: mesh.scale.x, color, pivot: pivots.has(id) });
+    nodes.set(id, { id, group, mesh, hit, halo, base: mesh.scale.x, color, pivot: pivots.has(id) });
   }
 
   // edges: one curve per distinct teacher -> student pair
@@ -287,7 +297,7 @@ onFrame((t, dt) => {
 
 function pickNode() {
   raycaster.setFromCamera(pointer, camera);
-  const meshes = [...state.nodes.values()].map((n) => n.mesh);
+  const meshes = [...state.nodes.values()].map((n) => n.hit);
   const hit = raycaster.intersectObjects(meshes, false)[0];
   return hit ? hit.object.userData.id : null;
 }
