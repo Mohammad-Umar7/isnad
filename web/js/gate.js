@@ -9,7 +9,7 @@
 //
 // NOT_FOUND never claims fabrication, and paraphrases are not diffed.
 
-import { query, loadEnglish } from "./db.js";
+import { query, loadEnglish, loadHops } from "./db.js";
 import { G } from "./data.js";
 
 const ARABIC = /[؀-ۿ]/;
@@ -148,7 +148,16 @@ export async function verify(raw) {
     collections: rep?.family ? G.familyById.get(rep.family).collections : [rep?.collection],
   };
   const exact = best.a.contiguous >= 0.97 || (best.a.coverage >= 0.98 && best.a.precision >= 0.95);
-  const resolved = (rep?.routes || 0) > 0;
+  // Prove the chain resolves: load this report's hops into Relate and walk
+  // them with trace_routes.cypher, rather than trusting a stored count.
+  let resolved = false;
+  if (rep) {
+    await loadHops([rep.idx], rep.id);
+    const paths = await query("trace_routes", { id: rep.id });
+    resolved = paths.length > 0;
+    match.chain = paths[0]?.names || [];
+    match.routes = paths.length;
+  }
   if (exact && resolved) {
     return { ...base, verdict: "VERIFIED", match, candidates,
       reason: `The wording occurs in ${best.h.label}, whose chain resolves in the graph (${rep.routes} route${rep.routes > 1 ? "s" : ""}).` };
