@@ -1,0 +1,139 @@
+"""ISNAD as an MCP server: the verification gate and the transmission graph
+as tools any agent can call (Claude Code, Claude Desktop, Cursor, ...).
+
+    isnad-mcp                       # stdio transport
+    claude mcp add isnad -- isnad-mcp
+
+The store is opened read-only, so `run_cypher` cannot change it.
+
+For raw Cypher access you can also serve the same store with Relate's own
+MCP endpoint: `relate serve --database data/isnad --mcp 7475`. This server
+adds the domain tools on top: the gate, surgery, breadth and evidence.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+
+from . import analysis as A
+from .store import query_names, query_params, query_text, shared
+from .verify import verify
+
+INSTRUCTIONS = """\
+ISNAD checks hadith quotations against 34,457 reports from the six canonical
+collections, stored as a graph of who heard what from whom.
+
+Rules for any answer that quotes a hadith:
+1. Call verify_quote on the exact words before presenting them as a hadith.
+2. If the verdict is VERIFIED, quote match.stored_text verbatim and cite
+   match.label. Never reword, shorten or "improve" the stored text.
+3. If ALTERED, say which words differ (from diff) and give the stored text.
+4. If NOT_FOUND, say the wording cannot be presented as sourced from the
+   indexed collections. Do not call it fabricated: six books are not every book.
+5. Grades belong to the critic who gave them (Ibn Hajar, al-Dhahabi). Do not
+   turn them, or any structural result, into a ruling on authenticity.
+"""
+
+mcp = FastMCP("isnad", instructions=INSTRUCTIONS)
+
+
+def _safe(fn, *args, **kwargs) -> Any:
+    try:
+        return fn(*args, **kwargs)
+    except LookupError as e:
+        return {"error": str(e)}
+
+
+@mcp.tool()
+def verify_quote(text: str) -> dict:
+    """Check whether a quotation (Arabic or English) occurs in a report in the
+    indexed collections and whether that report's chain resolves.
+
+    Returns verdict VERIFIED, ALTERED (with a word-level diff of what was added,
+    dropped or changed) or NOT_FOUND, plus the stored text, its source label,
+    its chain and how many parallel versions exist across the six books.
+    Always quote `match.stored_text`, never your own wording."""
+    return verify(text)
+
+
+@mcp.tool()
+def trace_chain(report: str) -> dict:
+    """Every route of one report, root first, with each narrator's dates and
+    grades and, for every hop, its evidence level (attested in the
+    biographical dictionaries / recurrent across collections / recorded only)
+    and whether the recorded dates allow it. `report` accepts 'bukhari 1',
+    'Sahih Muslim 4927', 'SB:1' or 'SB-HD0001'."""
+    return _safe(A.trace, report)
+
+
+@mcp.tool()
+def transmission_breadth(report: str) -> dict:
+    """How many distinct narrators carry the report at each generation across
+    all its parallel versions in the six books, its pivot narrators (on every
+    version) and its structural profile (gharib / 'aziz / widespread)."""
+    return _safe(A.breadth, report)
+
+
+@mcp.tool()
+def chain_surgery(report: str, remove: str) -> dict:
+    """Remove one narrator and recount: which versions of the report keep at
+    least one complete route? Distinguishes a bottleneck (every route dies)
+    from a redundant transmitter (other routes survive)."""
+    return _safe(A.surgery, report, remove)
+
+
+@mcp.tool()
+def corpus_dependence(narrator: str) -> dict:
+    """Across all 34,457 reports: how many have this narrator on a route, and
+    how many rest on them alone (every route passes through them)."""
+    return _safe(A.dependence, narrator)
+
+
+@mcp.tool()
+def narrator_profile(name: str) -> dict:
+    """A narrator's grades (with critic and work), recorded places, teachers
+    and students. Accepts English or Arabic names, or an id like HN08272."""
+    return _safe(A.narrator, name)
+
+
+@mcp.tool()
+def chronology_flags(limit: int = 20) -> list[dict]:
+    """Teacher -> student links that the recorded birth/death years cannot
+    support: likely gaps in a chain, dating errors or mis-identified narrators."""
+    return A.chronology_flags(limit)
+
+
+@mcp.tool()
+def list_queries() -> list[dict]:
+    """The named Cypher queries ISNAD is built on, with their parameters and
+    the first line of their documentation."""
+    return [{"name": n, "params": query_params(n), "about": query_text(n).splitlines()[0].lstrip("/ ")}
+            for n in query_names()]
+
+
+@mcp.tool()
+def run_named_query(name: str, params_json: str = "{}") -> list[dict]:
+    """Run one of the named queries from list_queries with JSON parameters,
+    e.g. name='pivot_narrators', params_json='{"family": "F-SB-HD0001"}'."""
+    return shared().query(name, **json.loads(params_json or "{}"))
+
+
+@mcp.tool()
+def run_cypher(query: str, params_json: str = "{}") -> list[dict]:
+    """Run read-only Cypher against the store. Labels: Hadith, Narrator,
+    Family, Collection, Compiler, Critic, City. Relationships: TRANSMITTED
+    {hadith, route}, TAUGHT {evidence, chronology}, THROUGH {routes},
+    VERSION_OF, PARALLEL, ROOT, GRADED, LIVED_IN, DIED_IN, TRAVELLED_TO."""
+    rows = shared().run(query, **json.loads(params_json or "{}"))
+    return rows[:500]
+
+
+def main() -> None:
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()
