@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISNAD · Transmission Integrity Engine on Relate</title>
+  <meta name="description" content="34,457 hadith reports as a Relate graph of who heard what from whom, running in your browser, and a verification gate that stops AI agents presenting unsourced quotations as sourced." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2307090f'/><path d='M32 10v44M20 22l12 10 12-10M18 40l14 10 14-10' stroke='%23d9b45a' stroke-width='4' fill='none' stroke-linecap='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="labels"></div>
+
+  <header class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M32 6v52M18 20l14 12 14-12M14 40l18 14 18-14" /></svg>
+    </div>
+    <div>
+      <h1>ISNAD <span class="ar">إسناد</span></h1>
+      <p>Don't trust the quotation. Trace the transmission.</p>
+    </div>
+  </header>
+
+  <nav class="modes" aria-label="View">
+    <button data-mode="galaxy" class="on">Narrator galaxy</button>
+    <button data-mode="tower">Chain tower</button>
+  </nav>
+
+  <aside class="panel" id="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="verify" class="on">Verify</button>
+      <button role="tab" data-tab="explore">Explore</button>
+      <button role="tab" data-tab="cypher">Cypher</button>
+      <button role="tab" data-tab="about">About</button>
+    </div>
+
+    <section class="tab on" id="tab-verify">
+      <h2>May this be quoted as a hadith?</h2>
+      <p class="lede">Paste a quotation an AI gave you, in Arabic or English. ISNAD looks for its exact wording in 34,457 reports from the six canonical collections, then checks that the report's chain resolves in the graph. No model is involved.</p>
+      <textarea id="quote" rows="5" placeholder="e.g. The reward of deeds depends upon the intentions…"></textarea>
+      <div class="chips" id="samples"></div>
+      <button class="primary" id="verify-btn" disabled>Verify against the graph</button>
+      <div id="verdict"></div>
+    </section>
+
+    <section class="tab" id="tab-explore">
+      <h2>Trace a report</h2>
+      <div class="search">
+        <input id="report-q" placeholder="bukhari 1 · muslim 4927 · tirmidhi 1647" />
+        <button id="report-go">Trace</button>
+      </div>
+      <div class="chips" id="featured"></div>
+      <div id="family"></div>
+      <h3>Find a narrator</h3>
+      <input id="narrator-q" placeholder="Malik ibn Anas · al-Zuhri · يحيى بن سعيد" />
+      <ul id="narrator-hits" class="hits"></ul>
+    </section>
+
+    <section class="tab" id="tab-cypher">
+      <h2>Every view is a Cypher query</h2>
+      <p class="lede">These are the same files in <code>queries/</code> that the CLI, the Python package and the MCP server run. Here they run on Relate compiled to WebAssembly, inside this tab.</p>
+      <select id="q-name"></select>
+      <textarea id="q-text" rows="10" spellcheck="false"></textarea>
+      <input id="q-params" spellcheck="false" />
+      <button class="primary" id="q-run">Run in the browser</button>
+      <div id="q-result"></div>
+      <h3>Queries this page has run</h3>
+      <ol id="q-log" class="log"></ol>
+    </section>
+
+    <section class="tab" id="tab-about">
+      <h2>What this is</h2>
+      <p>An <em>isnad</em> is a chain of transmission: who heard a report from whom, back to its source. For twelve centuries hadith critics have checked these chains: were the transmitters reliable, could they have met, does the report travel by more than one route? ISNAD puts that discipline into a graph and turns it on a modern problem: language models that quote sayings no collection contains.</p>
+      <p>The graph lives in one <a href="https://relatedb.ai">Relate</a> store. In this page, Relate's WebAssembly build holds 6,786 narrators, 30K teacher→student links and 34,457 reports in memory, and every panel asks it Cypher.</p>
+      <h3>What ISNAD does not do</h3>
+      <p>It does not grade hadith. Narrator grades are shown with the critic who gave them. Structural results (breadth, pivots, surgery) describe the recorded chains in six collections, not authenticity. "Not found" means not found in these collections, never "fabricated". Consult qualified scholars for religious questions.</p>
+      <h3>Sources</h3>
+      <p>SemanticHadith KG v2 (Kamran et al.) for reports and chains; AR-Sanad (Ibn Hajar's <em>Taqrib</em>, al-Dhahabi's <em>al-Kashif</em>) for grades, dates, places and teacher lists. Inspired by "The Isnad Engine" in Michael Hunger's public Relate ideas collection. Code: <a href="https://github.com/Mohammad-Umar7/isnad">github.com/Mohammad-Umar7/isnad</a>.</p>
+    </section>
+  </aside>
+
+  <aside class="card hidden" id="card"></aside>
+  <div class="hud hidden" id="hud"></div>
+  <div class="legend" id="legend"></div>
+  <div class="tooltip hidden" id="tooltip"></div>
+
+  <footer class="status" id="status">
+    <span class="dot"></span><span id="status-text">Starting Relate (WebAssembly)…</span>
+    <span class="sep">·</span><span id="last-query"></span>
+  </footer>
+
+  <div class="loader" id="loader">
+    <div class="loader-inner">
+      <div class="ar big">إسناد</div>
+      <div class="bar"><i id="load-bar"></i></div>
+      <div id="load-text">Starting Relate (WebAssembly)…</div>
+      <div class="small">Loading the graph into Relate inside this tab. No server is involved.</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
