@@ -1,0 +1,31 @@
+[project]
+name = "isnad"
+version = "0.1.0"
+description = "Transmission Integrity Engine: hadith transmission chains as a Relate graph, and a verification gate for AI agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Mohammad Umar" }]
+keywords = ["relate", "neo4j", "graph", "cypher", "hadith", "isnad", "mcp", "provenance"]
+dependencies = [
+    "relate-db>=1.4.0",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2.0"]
+agent = ["anthropic>=0.40.0", "mcp>=1.2.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+isnad = "isnad.cli:main"
+isnad-mcp = "isnad.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["isnad"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
