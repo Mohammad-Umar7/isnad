@@ -119,7 +119,7 @@ def _diff(q: list[Tok], src: list[Tok], sm: SequenceMatcher, window: tuple[int, 
 def _chain_summary(db: Store, hid: str) -> dict:
     row = db.one(
         "MATCH (h:Hadith {id: $id}) OPTIONAL MATCH (h)-[:VERSION_OF]->(f:Family) "
-        "OPTIONAL MATCH (h)-[:ROOT]->(root:Narrator) "
+        "OPTIONAL MATCH (h)-[:ROOT {route: 0}]->(root:Narrator) "
         "RETURN h.routes AS routes, f.id AS family, f.size AS versions, f.collections AS collections, "
         "root.name_en AS first_transmitter", id=hid)
     paths = db.query("trace_routes", id=hid)
