@@ -26,6 +26,8 @@ downstream can mistake a repair for the source's own data.
 Output: data/derived/hops.jsonl with one row per hop:
   {hadith, route, pos, teacher, student, reconstructed}
 where student is the compiler (e.g. "COMPILER:SB") for each route's last hop.
+Each route carries its full set of hops (the shared trunk is repeated under
+every route id), so route ids identify complete recorded routes.
 """
 
 from __future__ import annotations
@@ -159,32 +161,79 @@ def main() -> int:
         marker = has_tahwil(h["text_ar"])
         trunk, segments = split_routes(seq, gens, attested, marker)
 
-        def emit(route, pos, t, s, recon):
-            out.write(json.dumps({"hadith": hid, "route": route, "pos": pos, "teacher": t,
-                                  "student": s, "reconstructed": recon}) + "\n")
-
-        if not segments:
-            for i in range(len(seq) - 1):
-                emit(0, i, seq[i], seq[i + 1], False)
-            if seq:
-                emit(0, len(seq) - 1, seq[-1], compiler, False)
+        if segments:
+            stats["split"] += 1
+            # every route complete: its share of the trunk, then its own branch
+            routes = [(trunk[: at + 1] + seg, True) for at, seg in segments]
+        else:
             stats["linear"] += 1
-            continue
+            routes = [(seq, False)] if seq else []
+        routes = normalise_routes([r for r, _ in routes])
+        stats["routes"] += len(routes)
 
-        stats["split"] += 1
-        stats["routes"] += len(segments)
-        for i in range(len(trunk) - 1):
-            emit(0, i, trunk[i], trunk[i + 1], False)
-        for r, (at, seg) in enumerate(segments):
-            pos = at
-            emit(r, pos, trunk[at], seg[0], True)
-            for i in range(len(seg) - 1):
-                pos += 1
-                emit(r, pos, seg[i], seg[i + 1], True)
-            emit(r, pos + 1, seg[-1], compiler, True)
+        # Every route is emitted complete, shared trunk included, under its own
+        # route id, so a query that follows one route id walks exactly one
+        # recorded route and can never splice two branches together.
+        for r, (path, recon) in enumerate(routes):
+            for i in range(len(path) - 1):
+                out.write(json.dumps({"hadith": hid, "route": r, "pos": i, "teacher": path[i],
+                                      "student": path[i + 1], "reconstructed": recon}) + "\n")
+            out.write(json.dumps({"hadith": hid, "route": r, "pos": len(path) - 1, "teacher": path[-1],
+                                  "student": compiler, "reconstructed": recon}) + "\n")
     out.close()
-    print(f"chains: {stats['linear']:,} linear, {stats['split']:,} re-split into {stats['routes']:,} routes")
+    print(f"chains: {stats['linear']:,} linear, {stats['split']:,} re-split; {stats['routes']:,} routes "
+          f"({NORMALISED['loops']} loops cut, {NORMALISED['rooted']} partial routes given their root)")
     return 0
+
+
+NORMALISED = Counter()
+
+
+def normalise_routes(routes: list[list[str]]) -> list[tuple[list[str], bool]]:
+    """Make every route a simple path that ends at the compiler.
+
+    * Loops: the source sometimes prepends narrators the compiler mentions
+      *after* the text as corroboration ("Salih, Yunus and Ma'mar followed
+      him from al-Zuhri"), so a narrator appears twice in one route. The
+      route continues after the narrator's first appearance; we repeat that
+      until no narrator repeats.
+    * Partial routes: a route that starts mid-chain (at a narrator another
+      route reaches later) is a corroboration of that narrator; it inherits
+      the longer route's prefix up to that narrator, when that keeps the
+      route simple. A report whose routes start at different Companions
+      keeps them: each route has its own root (ROOT {route}).
+    Each entry carries its 'reconstructed' flag: False only for a single
+    route used exactly in the source's order."""
+    out = []
+    for path in routes:
+        changed = False
+        while True:
+            seen, repeat = set(), None
+            for n in path:
+                if n in seen:
+                    repeat = n
+                    break
+                seen.add(n)
+            if repeat is None:
+                break
+            path = path[path.index(repeat) + 1:]
+            changed = True
+        if changed:
+            NORMALISED["loops"] += 1
+        out.append((path, changed))
+    longest = max((p for p, _ in out), key=len, default=[])
+    fixed = []
+    for path, changed in out:
+        recon = len(routes) > 1 or changed
+        if path and longest and path[0] != longest[0] and path[0] in longest:
+            k = longest.index(path[0])
+            candidate = longest[:k] + path
+            if len(set(candidate)) == len(candidate):
+                path = candidate
+                NORMALISED["rooted"] += 1
+                recon = True
+        fixed.append((path, recon))
+    return [x for x in fixed if x[0]]
 
 
 if __name__ == "__main__":
