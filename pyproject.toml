@@ -8,7 +8,7 @@ requires-python = ">=3.10"
 authors = [{ name = "Mohammad Umar" }]
 keywords = ["relate", "neo4j", "graph", "cypher", "hadith", "isnad", "mcp", "provenance"]
 dependencies = [
-    "relate-db>=1.4.0",
+    "relate-db>=1.4.0,<1.5",
 ]
 
 [project.optional-dependencies]
