@@ -238,7 +238,7 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 
 1. **Parse** SemanticHadith KG v2 (211 MB Turtle): 34,457 reports, 204,792 chain positions, 6,786 narrators.
 2. **Parse** AR-Sanad: 18,298 dictionary entries with Ibn Hajar's and al-Dhahabi's grades, dates, places and teacher lists.
-3. **Link narrators** across the two sources with attribute scoring plus a vote from the transmission graph itself (if X heard from Y, X's dictionary entry should list Y): 5,658 narrators linked, covering **93.4%** of chain positions.
+3. **Link narrators** across the two sources with attribute scoring plus a vote from the transmission graph itself (if X heard from Y, X's dictionary entry should list Y): 5,658 narrators linked, covering **93.4%** of chain positions. A reviewed sample of 100 links found 89 correct, 11 ambiguous, 0 wrong ([docs/VALIDATION.md](docs/VALIDATION.md)).
 4. **Find report families** by comparing matn wording across all six books: 3,653 families, 2,736 spanning several collections.
 5. **Repair flattened chains**: 3,850 chains that merged several routes with the *tahwil* mark are split back into 8,927 routes, checked against the Arabic texts.
 6. **Build the store** with evidence levels and chronology on every link.
@@ -254,7 +254,8 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 * Paraphrases and other translations are not called alterations; the gate
   shows the closest stored report instead.
 * Narrator links and route repairs are probabilistic and marked with their
-  confidence; see [docs/METHODOLOGY.md](docs/METHODOLOGY.md) § Known limits.
+  confidence; see [docs/METHODOLOGY.md](docs/METHODOLOGY.md) § Known limits and
+  [docs/VALIDATION.md](docs/VALIDATION.md) for what was checked by hand.
 
 ## Built for the Relate by Neo4j Hackathon
 
