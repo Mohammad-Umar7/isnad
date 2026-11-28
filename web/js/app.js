@@ -301,9 +301,11 @@ function card(n, extra = {}) {
       ${inTower && extra.through != null ? `<br>In this report: on <b>${extra.through}</b> of ${extra.total} versions.` : ""}
       ${extra.teachers != null ? `<br><b>${extra.teachers}</b> teachers and <b>${extra.students}</b> students in the chains.` : ""}</div>
     <div class="row">${inTower ? `<button class="danger" id="cut">Remove from this transmission</button><button id="undo">Restore</button>`
-      : `<button id="nlinks">Highlighted: teachers (gold) · students (green)</button>`}</div>`;
+      : n.top ? `<button id="ntop">Trace their most widely transmitted report →</button>` : `<button disabled>Teachers gold · students green</button>`}</div>
+    ${!inTower ? `<div class="meta" style="margin-top:8px">Highlighted: teachers in gold, students in green.</div>` : ""}`;
   $("#card").classList.remove("hidden");
   $("#card .x").onclick = () => { $("#card").classList.add("hidden"); clearSelection(); };
+  if (!inTower && n.top) $("#ntop").onclick = () => traceReport(G.reportById.get(n.top));
   if (inTower) {
     $("#cut").onclick = () => cut(n);
     $("#undo").onclick = () => { restore(); $("#hud").classList.add("hidden"); };
