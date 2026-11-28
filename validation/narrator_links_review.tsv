@@ -1,0 +1,101 @@
+n	verdict	note
+1	correct	Ibn Jumay' is al-Zuhri; same generation
+2	correct	Companion; same lineage
+3	correct	name, generation and death year agree
+4	correct	unique name; generation agrees
+5	correct	name, generation and death year agree
+6	correct	al-Ansari, same generation
+7	correct	al-Muqaddami al-Hilali; death year agrees
+8	correct	unique name; generation agrees
+9	correct	name, generation and death year agree
+10	correct	Malik ibn Aws ibn al-Hadathan al-Nasri; years agree
+11	correct	Amr ibn Aban ibn Uthman (al-Umawi)
+12	correct	Companion
+13	correct	Companion; lineage agrees
+14	ambiguous	Amr ibn Kathir: al-Makki in one source, Ibn Aflah (Madani) in the other; namesakes exist
+15	correct	al-Tanafisi = Ibn Abi Umayya; death year agrees
+16	correct	name, generation and death year agree
+17	correct	al-Zuraqi = Ibn Abi Sa'id ibn al-Mu'alla
+18	correct	name and generation agree
+19	correct	name, generation and death year agree
+20	correct	name, generation and death year agree
+21	correct	name, generation and death year agree
+22	correct	name, generation and death year agree
+23	correct	name and generation agree
+24	correct	Ibn Artaban; death year within one year
+25	correct	Surayh/Surayj spelling variant; generation agrees
+26	correct	Abu Bakr ibn Salim ibn Abdullah ibn Umar al-Adawi; generations differ by two
+27	correct	Kathir ibn Abdullah ibn Amr ibn Awf al-Muzani
+28	correct	name and generation agree
+29	correct	al-Mundhir ibn Malik (Abu Nadra); death years differ by five
+30	correct	Companion
+31	correct	death year agrees
+32	correct	name, generation and death year agree
+33	correct	name, generation and death year agree
+34	correct	Ibn Kharash al-Baghdadi
+35	correct	Ibn Abi Talha al-Ansari
+36	correct	Abu Ahmad al-Zubayri; death year agrees
+37	correct	descendant of Sa'd ibn Abi Waqqas (al-Waqqasi)
+38	correct	Ibn al-Zibriqan; death year agrees
+39	correct	Companion; lineage agrees
+40	correct	Abu Salih al-Samman = Dhakwan
+41	correct	Ibn Abi Zakariyya (Iyas); death years within two
+42	correct	Sa'id ibn Sinan al-Burjumi (Abu Sinan the younger)
+43	correct	name, generation and death year agree
+44	correct	Ibn Hisham; death year agrees
+45	correct	generations differ by one
+46	correct	name, generation and death year agree
+47	correct	death years within one
+48	correct	Bukhari 1 chain; lineage agrees
+49	correct	Muhammad ibn (Ibrahim ibn) Sudran; death year agrees
+50	ambiguous	Isma'il ibn Muslim: several namesakes; generation alone decides
+51	correct	name and generation agree
+52	correct	name and generation agree
+53	ambiguous	Abd al-Rahman ibn Safwan: al-Jumahi vs Ibn Qudama, two Companions of this name
+54	correct	name and generation agree
+55	correct	name and generation agree
+56	correct	name and generation agree
+57	ambiguous	dictionary gives al-Hakam ibn Abdullah, "or Abdullah ibn al-Hakam"; name order disputed
+58	correct	name and generation agree
+59	ambiguous	Umar vs Ammar ibn Mu'adh: likely a spelling variant, not provable from the records
+60	correct	name and generation agree
+61	correct	dictionary: Mahdi ibn Harb, "he is Mahdi ibn Abi Mahdi"
+62	correct	name and generation agree
+63	correct	Companion; death year agrees
+64	correct	unique name; generation agrees
+65	correct	Ibn Thumama al-Kindi, Companion
+66	correct	name and generation agree
+67	ambiguous	Muhammad ibn Rashid: several namesakes
+68	correct	name and generation agree
+69	correct	Yahya ibn Salama ibn Kuhayl al-Hadrami; death years within four
+70	correct	name and generation agree
+71	correct	son of Abu Salih Dhakwan
+72	correct	name and generation agree
+73	correct	name and generation agree
+74	ambiguous	al-Ar'ari not named in the dictionary entry
+75	correct	son of Abu Burda Amir
+76	correct	son of Abu Burda Amir
+77	ambiguous	Ibrahim ibn Sa'id al-Madani: common name
+78	correct	name and generation agree
+79	ambiguous	Muhammad ibn Abd al-Rahman: very common name
+80	correct	Ibn Abi Waqqas; Companion
+81	correct	Ibn al-Fudayl al-Ras'ani
+82	correct	Jubayr/Jabr variant noted by the dictionary
+83	correct	name and generation agree
+84	correct	Bishr ibn Adam al-Darir
+85	correct	sources disagree on the year (81 vs 120); same person
+86	correct	name and generation agree
+87	correct	name and generation agree
+88	correct	name and generation agree
+89	correct	Abdullah ibn al-Ajlah (Yahya); generation agrees
+90	correct	unique name; generation agrees
+91	correct	death years within one
+92	ambiguous	al-Raqqi vs Ibn Sabur; death years five apart
+93	ambiguous	Zakariyya ibn Yahya: several namesakes
+94	correct	name and generation agree
+95	correct	name and generation agree
+96	correct	Ibn Munya; generations differ by one
+97	correct	name and generation agree
+98	correct	Sulaym/Salim spelling; same generation
+99	correct	name and generation agree
+100	correct	name and generation agree
