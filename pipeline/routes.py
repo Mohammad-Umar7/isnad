@@ -106,7 +106,13 @@ def split_routes(seq, gens, attested, marker):
     second_end = breaks[1] if len(breaks) > 1 else n
     second_len = second_end - first
     options = [j for j in range(first - 1) if attested(seq[j], head)]
-    if options:
+    repeat = seq.index(head) if head in seq[: first - 1] else None
+    if repeat is not None:
+        # The new route opens by naming someone already on the chain ("Qutayba
+        # from al-Layth; ha; Ibn Rumh from al-Layth from Nafi' ..."): the
+        # routes converge on that narrator, so the trunk ends there.
+        pivot = repeat
+    elif options:
         pivot = min(options, key=lambda j: (abs((first - 1 - j) - second_len), -j))
     else:
         # no biographical evidence: the deepest trunk narrator of an earlier
@@ -119,8 +125,16 @@ def split_routes(seq, gens, attested, marker):
         lo, hi = bounds[k], bounds[k + 1]
         if lo >= hi:
             continue
-        at = pivot if k == 0 else attach(len(trunk), lo)
-        segments.append((at, seq[lo:hi]))
+        seg = seq[lo:hi]
+        if k > 0 and seg[0] in trunk:
+            # a repeated mention of a trunk narrator: continue from him
+            at = trunk.index(seg[0])
+            seg = seg[1:]
+            if not seg:
+                continue
+        else:
+            at = pivot if k == 0 else attach(len(trunk), lo)
+        segments.append((at, seg))
     del head
     return trunk, segments
 

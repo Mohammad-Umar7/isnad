@@ -43,3 +43,15 @@ def test_one_generation_step_back_without_marker_is_not_split():
     gens = [1, 3, 2, 4]
     trunk, segments = split_routes(seq, gens, no_attestation, marker=False)
     assert segments == []
+
+
+def test_repeated_narrator_is_the_convergence_point():
+    # Sahih Muslim 7292: "Qutayba from al-Layth; ha; Ibn Rumh from al-Layth,
+    # from Nafi', from Ibn Umar". Al-Layth is named twice; both routes run
+    # through him and nobody heard directly from Ibn Umar without Nafi'.
+    seq = ["ibn_umar", "nafi", "layth", "ibn_rumh", "layth", "qutayba"]
+    gens = [1, 3, 7, 10, 7, 10]
+    attested = {("ibn_umar", "layth"), ("nafi", "layth")}
+    trunk, segments = split_routes(seq, gens, lambda t, s: (t, s) in attested, marker=True)
+    assert trunk == ["ibn_umar", "nafi", "layth"]
+    assert segments == [(2, ["ibn_rumh"]), (2, ["qutayba"])]
