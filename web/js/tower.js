@@ -217,7 +217,7 @@ function build(reports, hops, title) {
     }
     mesh.userData.id = id;
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-    halo.scale.setScalar(isC ? 22 : 7 + Math.sqrt(v) * 3);
+    halo.scale.setScalar(isC ? 18 : 6 + Math.sqrt(v) * 2.2);
     group.add(mesh, halo);
     tower.add(group);
     nodes.set(id, { id, group, mesh, halo, base: mesh.scale.x, color, pivot: pivots.has(id) });
@@ -243,7 +243,7 @@ function build(reports, hops, title) {
     if (e.s.startsWith("COMPILER:")) color.set(0xcfb072);
     const w = 0.22 + Math.min(1.1, e.reports.size * 0.09);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, w, 6, false),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
     tower.add(tube);
     edges.push({ ...e, curve, tube, color, info, alive: true });
   }
@@ -251,7 +251,7 @@ function build(reports, hops, title) {
   // particles flowing down every edge
   const pCount = edges.reduce((s, e) => s + Math.min(5, 1 + e.reports.size), 0);
   const pMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.55, 8, 6),
-    new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), pCount);
+    new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }), pCount);
   const particles = [];
   edges.forEach((e, ei) => {
     for (let k = 0; k < Math.min(5, 1 + e.reports.size); k++) particles.push({ e: ei, phase: Math.random(), speed: 0.12 + Math.random() * 0.08 });
@@ -261,7 +261,7 @@ function build(reports, hops, title) {
   state = { reports, reportIds, hops, routes, nodes, edges, particles, pMesh, pos, pivots, removed: null, title, gens, layers };
   restore();
   tower.visible = true;
-  flyTo([0, 40, 330], [0, -10, 0], 1700);
+  flyTo([0, 30, 430], [0, -10, 0], 1700);
 }
 
 // ------------------------------------------------------------ animate
@@ -351,7 +351,7 @@ export function restore() {
   for (const e of state.edges) {
     e.alive = true;
     e.tube.material.color.copy(e.color);
-    e.tube.material.opacity = 0.62;
+    e.tube.material.opacity = 0.5;
   }
   for (const n of state.nodes.values()) {
     n.mesh.material.color.copy(n.color);
@@ -365,5 +365,5 @@ export const currentTower = () => state;
 
 export function showTower(on) {
   tower.visible = on && !!state;
-  if (on && state) flyTo([0, 40, 330], [0, -10, 0], 1500);
+  if (on && state) flyTo([0, 30, 430], [0, -10, 0], 1500);
 }
