@@ -65,7 +65,41 @@ async function boot(base) {
     exec("MATCH (x:Compiler {collection: $code}) SET x.name = $compiler", c);
   }
 
-  progress("links", "Loading 30,338 teacher → student links", 22);
+  // Stage 1: reports with their Arabic matn and a fulltext index. As soon as
+  // this is in, the verification gate works.
+  progress("reports", "Loading 34,457 reports with their Arabic texts", 18);
+  const fams = objects(await getJSON(`${base}/families.json`));
+  const [rep, ar] = await Promise.all([getJSON(`${base}/reports.json`), getJSON(`${base}/text_ar.json`)]);
+  const names = { SB: "Sahih al-Bukhari", SM: "Sahih Muslim", SD: "Sunan Abi Dawud", JT: "Jami at-Tirmidhi",
+    SN: "Sunan an-Nasa'i", IM: "Sunan Ibn Majah" };
+  reports = rep.rows.map((r, i) => ({
+    idx: i, id: r[0], collection: r[1], number: r[2], family: r[3] >= 0 ? fams[r[3]].id : null,
+    routes: r[4], reconstructed: !!r[5], label: `${names[r[1]]} ${r[2]}`, matn_fold: ar[i] || null,
+  }));
+  batch(
+    "UNWIND $rows AS r CREATE (h:Hadith {id: r.id, collection: r.collection, number: r.number, label: r.label, " +
+      "family: r.family, routes: r.routes, reconstructed: r.reconstructed, seq: r.idx, matn_fold: r.matn_fold})",
+    reports,
+  );
+  progress("fulltext", "Building the Arabic fulltext index", 48);
+  exec("CREATE FULLTEXT INDEX matn_ar FOR (h:Hadith) ON EACH [h.matn_fold]");
+  post({ type: "stage", name: "gate", ms: performance.now() - t0 });
+
+  // Stage 2: families and chain roots, which the chain tower walks from.
+  progress("families", "Linking 3,653 report families and chain roots", 62);
+  batch("UNWIND $rows AS r CREATE (f:Family {id: r.id, size: r.size, collections: r.collections})", fams);
+  batch(
+    "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (f:Family {id: r.family}) CREATE (h)-[:VERSION_OF]->(f)",
+    reports.filter((r) => r.family),
+  );
+  // each report's first transmitter, as recorded by the store's ROOT edges
+  const rootRows = rep.rows.filter((r) => r[8] >= 0).map((r) => ({ h: r[0], n: narrators[r[8]].id }));
+  batch("UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT]->(n)", rootRows);
+  hops = await getJSON(`${base}/hops.json`);
+  post({ type: "stage", name: "tower", ms: performance.now() - t0 });
+
+  // Stage 3: the 30K aggregated teacher -> student links with evidence.
+  progress("links", "Loading 30,338 teacher → student links", 80);
   const links = await getJSON(`${base}/links.json`);
   const L = links.rows.map((r) => ({
     t: narrators[r[0]].id, s: narrators[r[1]].id, v: r[2],
@@ -76,45 +110,6 @@ async function boot(base) {
       "CREATE (a)-[:TAUGHT {versions: r.v, evidence: r.e, chronology: r.c, n_collections: r.nc, gap_years: r.gap}]->(b)",
     L,
   );
-
-  progress("reports", "Loading 34,457 reports and 3,653 families", 45);
-  const fams = objects(await getJSON(`${base}/families.json`));
-  batch("UNWIND $rows AS r CREATE (f:Family {id: r.id, size: r.size, collections: r.collections})", fams);
-  const rep = await getJSON(`${base}/reports.json`);
-  const names = { SB: "Sahih al-Bukhari", SM: "Sahih Muslim", SD: "Sunan Abi Dawud", JT: "Jami at-Tirmidhi",
-    SN: "Sunan an-Nasa'i", IM: "Sunan Ibn Majah" };
-  reports = rep.rows.map((r, i) => ({
-    idx: i, id: r[0], collection: r[1], number: r[2], family: r[3] >= 0 ? fams[r[3]].id : null,
-    routes: r[4], reconstructed: !!r[5], label: `${names[r[1]]} ${r[2]}`,
-  }));
-  batch(
-    "UNWIND $rows AS r CREATE (h:Hadith {id: r.id, collection: r.collection, number: r.number, label: r.label, " +
-      "family: r.family, routes: r.routes, reconstructed: r.reconstructed, seq: r.idx})",
-    reports,
-  );
-  batch(
-    "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (f:Family {id: r.family}) CREATE (h)-[:VERSION_OF]->(f)",
-    reports.filter((r) => r.family),
-  );
-
-  progress("hops", "Indexing chain roots", 62);
-  hops = await getJSON(`${base}/hops.json`);
-  const roots = new Map();
-  for (let i = 0; i < hops.length; i += 4) {
-    if (hops[i + 1] === 0 && !roots.has(hops[i])) roots.set(hops[i], hops[i + 2]);
-  }
-  // the first hop recorded for a report starts at its root narrator
-  const rootRows = [];
-  for (const [r, t] of roots) rootRows.push({ h: reports[r].id, n: narrators[t].id });
-  batch("UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT]->(n)", rootRows);
-
-  progress("arabic", "Indexing Arabic texts for the verification gate", 75);
-  const ar = await getJSON(`${base}/text_ar.json`);
-  batch(
-    "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}) SET h.matn_fold = r.t",
-    ar.map((t, i) => ({ id: reports[i].id, t })).filter((x) => x.t),
-  );
-  exec("CREATE FULLTEXT INDEX matn_ar FOR (h:Hadith) ON EACH [h.matn_fold]");
 
   const stats = exec("MATCH (n) RETURN count(n) AS nodes").rows[0];
   const rels = exec("MATCH ()-[r]->() RETURN count(r) AS rels").rows[0];
