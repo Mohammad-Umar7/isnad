@@ -25,7 +25,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from matn import containment, extract_matn, jaccard, shingles  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from isnad.matn import containment, extract_matn, jaccard, shingles  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived"

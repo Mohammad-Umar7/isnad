@@ -13,7 +13,11 @@ from __future__ import annotations
 
 import re
 
-from arabic import fold
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from isnad.arabic import fold
 
 _PAIRS = """
 بن:ibn بنت:bint ابن:ibn ابو:Abu ابي:Abi ام:Umm عبد:Abd الله:Allah محمد:Muhammad القرشي:al-Qurashi

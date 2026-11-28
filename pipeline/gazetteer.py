@@ -8,7 +8,11 @@ travelled are used; ISNAD never infers a place from a nisba.
 
 from __future__ import annotations
 
-from arabic import fold
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from isnad.arabic import fold
 
 # folded Arabic name: (English, lat, lon, kind)
 _PLACES = {

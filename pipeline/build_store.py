@@ -38,9 +38,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arabic import fold  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from isnad.arabic import fold  # noqa: E402
 from gazetteer import lookup, split_places  # noqa: E402
-from matn import clean  # noqa: E402
+from isnad.matn import clean  # noqa: E402
 from translit import transliterate  # noqa: E402
 
 import relate  # noqa: E402
