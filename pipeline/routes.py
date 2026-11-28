@@ -106,11 +106,11 @@ def split_routes(seq, gens, attested, marker):
     second_end = breaks[1] if len(breaks) > 1 else n
     second_len = second_end - first
     options = [j for j in range(first - 1) if attested(seq[j], head)]
-    if not options:
-        options = [j for j in range(first - 1) if gens[j] and gens[first] and gens[j] < gens[first]]
     if options:
         pivot = min(options, key=lambda j: (abs((first - 1 - j) - second_len), -j))
     else:
+        # no biographical evidence: the deepest trunk narrator of an earlier
+        # generation than the new route's first transmitter
         pivot = attach(first - 1, first)
     trunk = seq[: pivot + 1]
     bounds = [pivot + 1] + breaks + [n]
