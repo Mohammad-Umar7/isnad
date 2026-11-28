@@ -82,11 +82,12 @@ never entered". We entered it, and pointed it at AI.
 
 ### Accomplishments
 
-* The graph independently flags 194 chronologically impossible links, such as
+* The graph independently flags 190 chronologically impossible links, such as
   Qatada (born ~60 AH) hearing from Abu Hurayra (died 57 AH), which classical
   critics also treat as broken.
-* One query pack, four surfaces, identical answers, pinned by 36 tests that
-  run in CI against the committed store.
+* One query pack shared by every surface, and route identity proven: all
+  39,088 routes walk exactly one recorded path. 44 tests run in CI against
+  the committed store.
 * A zero-install live demo with real Relate, not a mock.
 
 ### What we learned
