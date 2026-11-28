@@ -67,8 +67,7 @@ def main() -> int:
                            "c.compiler AS compiler, c.died_ah AS died ORDER BY c.ord")
 
     # narrators, with the primary recorded city and corpus-wide dependence
-    nar = rows(db, "MATCH (n:Narrator) OPTIONAL MATCH (n)-[:LIVED_IN]->(c:City) "
-                   "WITH n, collect(c.key)[0] AS city "
+    nar = rows(db, "MATCH (n:Narrator) WITH n, n.city AS city "
                    "OPTIONAL MATCH (n)<-[t:THROUGH]-(:Hadith) "
                    "RETURN n.id AS id, n.name_en AS name, n.popular_name AS name_ar, n.generation AS gen, "
                    "n.death_year AS died, n.birth_year AS born, n.rank_ibn_hajar AS rank, "
