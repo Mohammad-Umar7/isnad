@@ -342,6 +342,7 @@ function route(hash) {
   const rep = findReport(hash) || G.reportById.get(hash);
   if (rep) traceReport(rep);
 }
+window.addEventListener("hashchange", () => route(location.hash.slice(1)));
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { $("#card").classList.add("hidden"); restore(); $("#hud").classList.add("hidden"); }
   if (e.key === " " && e.target === document.body) controls.autoRotate = !controls.autoRotate;
