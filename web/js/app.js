@@ -1,0 +1,328 @@
+// ISNAD explorer: wires the Relate worker, the data, the two 3D views and
+// the panels together.
+
+import { boot, onWorkerEvent, query, queryText, cypher, queryLog, QUERY_NAMES } from "./db.js";
+import { G, loadData, findReport, findNarrators, REGIONS, SECTORS, rankColor, COLLECTIONS } from "./data.js";
+import { buildGalaxy, onGalaxy, showGalaxy, select as selectStar, clearSelection } from "./galaxy.js";
+import { openFamily, onTower, remove, restore, showTower, currentTower } from "./tower.js";
+import { verify } from "./gate.js";
+import { controls } from "./scene.js";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let mode = "galaxy";
+let relateReady = false;
+
+// ------------------------------------------------------------ loading
+onWorkerEvent((m) => {
+  if (m.type === "progress") {
+    $("#load-bar").style.width = m.pct + "%";
+    $("#load-text").textContent = m.detail + "…";
+    $("#status-text").textContent = `Relate (WASM): ${m.detail.toLowerCase()}…`;
+  }
+  if (m.type === "ready") {
+    relateReady = true;
+    $("#status").classList.add("ready");
+    $("#status-text").textContent =
+      `Relate ${"1.4.0"} (WebAssembly) · ${m.nodes.toLocaleString()} nodes · ${m.rels.toLocaleString()} relationships · loaded in ${(m.ms / 1000).toFixed(1)}s, in this tab`;
+    $("#verify-btn").disabled = false;
+    $("#loader").classList.add("done");
+    if (location.hash) route(location.hash.slice(1));
+  }
+  if (m.type === "query") {
+    const e = m.entry;
+    $("#last-query").textContent = `${e.label} · ${e.rows} rows · ${e.ms.toFixed(1)} ms in Relate`;
+    renderLog();
+  }
+});
+
+async function start() {
+  boot().catch((e) => {
+    $("#load-text").textContent = "Relate failed to start: " + e.message;
+  });
+  await loadData();
+  buildGalaxy();
+  legend("galaxy");
+  samples();
+  featured();
+  cypherTab();
+  // let the galaxy show behind the loader as soon as it exists
+  $("#loader").style.background = "radial-gradient(circle at 50% 45%, rgba(6,8,14,.25), rgba(6,8,14,.82))";
+}
+
+// ------------------------------------------------------------- modes
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+  showGalaxy(m === "galaxy");
+  showTower(m === "tower");
+  $("#hud").classList.add("hidden");
+  legend(m);
+  if (m === "tower" && !currentTower()) traceReport(findReport("bukhari 1"));
+}
+document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+document.querySelectorAll(".tabs button").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+  }),
+);
+const openTab = (name) => document.querySelector(`.tabs button[data-tab="${name}"]`).click();
+
+function legend(m) {
+  const el = $("#legend");
+  if (m === "galaxy") {
+    el.innerHTML = `<div class="title">Region of residence</div>` +
+      SECTORS.concat(["unknown"]).map((k) => `<div class="item"><i style="color:${REGIONS[k].color};background:${REGIONS[k].color}"></i>${REGIONS[k].name}</div>`).join("") +
+      `<div class="title">Reading the galaxy</div><div class="item">rings = generations, Companions at the centre</div><div class="item">size = reports carried</div>`;
+  } else {
+    el.innerHTML = `<div class="title">Hop evidence</div>` +
+      [["#e3bd62", "attested in the biographical dictionaries"], ["#e7a33d", "recurs across collections"], ["#7c8698", "recorded in the chains only"], ["#ff4d5a", "dates make the hop impossible"]]
+        .map(([c, t]) => `<div class="item"><i class="line" style="color:${c};background:${c}"></i>${t}</div>`).join("") +
+      `<div class="title">Narrator (Ibn Hajar's rank)</div>` +
+      [[1, "Companion"], [2, "highest reliability"], [3, "reliable"], [4, "truthful"], [6, "acceptable if corroborated"], [8, "weak"]]
+        .map(([r, t]) => `<div class="item"><i style="color:${rankColor(r)};background:${rankColor(r)}"></i>${t}</div>`).join("") +
+      `<div class="title">Shape</div><div class="item">gold ring = pivot (on every version)</div><div class="item">ring width = transmission breadth</div>`;
+  }
+}
+
+// ------------------------------------------------------------- verify
+const SAMPLE_EN = "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.";
+function samples() {
+  const list = [
+    ["Exact (English)", SAMPLE_EN],
+    ["Exact (Arabic)", "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى"],
+    ["Altered by an AI", "The reward of deeds depends upon the intentions, and every person who fasts on Monday will get double the reward according to what he has intended."],
+    ["Altered (Arabic)", "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى وأحب الأعمال إلى الله الصيام"],
+    ["Synthetic test text", "Whoever shares this message with ten people will receive good news before the week is over."],
+  ];
+  $("#samples").innerHTML = list.map(([t], i) => `<button class="chip" data-i="${i}">${t}</button>`).join("");
+  $("#samples").addEventListener("click", (e) => {
+    const i = e.target.dataset.i;
+    if (i == null) return;
+    $("#quote").value = list[i][1];
+    $("#quote").dir = /[؀-ۿ]/.test(list[i][1]) ? "rtl" : "ltr";
+    if (relateReady) runVerify();
+  });
+  $("#verify-btn").addEventListener("click", runVerify);
+  $("#quote").addEventListener("input", (e) => (e.target.dir = /[؀-ۿ]/.test(e.target.value) ? "rtl" : "ltr"));
+}
+
+async function runVerify() {
+  const text = $("#quote").value;
+  if (!text.trim()) return;
+  $("#verdict").innerHTML = `<div class="note">Searching 34,457 reports in Relate…</div>`;
+  const r = await verify(text);
+  const cls = { VERIFIED: "ok", ALTERED: "alt", NOT_FOUND: "no" }[r.verdict];
+  const m = r.match || r.closest;
+  const ar = r.language === "ar";
+  let html = `<div class="verdict ${cls}"><div class="head"><span class="badge">${r.verdict.replace("_", " ")}</span></div>
+    <div class="reason">${esc(r.reason)}</div>`;
+  if (r.diff && r.diff.length) {
+    html += `<div class="diff ${ar ? "ar" : ""}">` + r.diff.map((d) =>
+      d.op === "same" ? esc(d.quote) :
+      d.op === "added" ? `<span class="add">${esc(d.quote)}</span>` :
+      d.op === "dropped" ? `<span class="drop">${esc(d.source)}</span>` :
+      `<span class="drop">${esc(d.source)}</span> <span class="chg">${esc(d.quote)}</span>`).join(" ") +
+      `</div><div class="diff-legend">red: words the quotation adds · struck: words of the report it drops</div>`;
+  }
+  if (m) {
+    html += `<div class="src"><div class="label">${r.closest ? "Closest stored report: " : ""}${esc(m.label)}</div>
+      <div class="chain">${m.versions} version${m.versions > 1 ? "s" : ""} across ${(m.collections || []).map((c) => COLLECTIONS[c] || c).join(", ")}</div>
+      <div class="stored ${ar ? "ar" : ""}">${esc(m.stored_text)}</div></div>
+      <div class="actions"><button data-trace="${esc(m.id)}">Trace its transmission in 3D →</button></div>`;
+  }
+  html += `</div>`;
+  $("#verdict").innerHTML = html;
+  const btn = $("#verdict [data-trace]");
+  if (btn) btn.addEventListener("click", () => traceReport(G.reportById.get(btn.dataset.trace)));
+}
+
+// ------------------------------------------------------------- explore
+function featured() {
+  const items = [
+    ["Sahih al-Bukhari 1 · intentions", "bukhari 1"],
+    ["Sahih Muslim 4927", "muslim 4927"],
+    ["Sunan an-Nasa'i 75 (tahwil)", "nasai 75"],
+    ["A large family", null],
+  ];
+  const big = G.families.find((f) => f.collections.length === 6 && f.size >= 18);
+  if (big) items[3][1] = G.membersOf.get(big.id)[0].id;
+  $("#featured").innerHTML = items.filter((x) => x[1]).map(([t, q]) => `<button class="chip" data-q="${esc(q)}">${esc(t)}</button>`).join("");
+  $("#featured").addEventListener("click", (e) => e.target.dataset.q && traceReport(findReport(e.target.dataset.q)));
+  $("#report-go").addEventListener("click", () => {
+    const r = findReport($("#report-q").value);
+    if (r) traceReport(r);
+    else $("#family").innerHTML = `<div class="err">No report "${esc($("#report-q").value)}". Try "bukhari 1".</div>`;
+  });
+  $("#report-q").addEventListener("keydown", (e) => e.key === "Enter" && $("#report-go").click());
+  $("#narrator-q").addEventListener("input", (e) => {
+    const hits = findNarrators(e.target.value);
+    $("#narrator-hits").innerHTML = hits.map((n) =>
+      `<li data-i="${n.idx}"><span>${esc(n.name)} <span class="sub" style="color:var(--faint)">· gen ${n.gen ?? "?"} · ${n.versions} reports</span></span><span class="ar">${esc(n.name_ar)}</span></li>`).join("");
+  });
+  $("#narrator-hits").addEventListener("click", (e) => {
+    const li = e.target.closest("li");
+    if (!li) return;
+    setMode("galaxy");
+    selectStar(+li.dataset.i);
+  });
+}
+
+async function traceReport(rep) {
+  if (!rep) return;
+  if (!relateReady) return;
+  openTab("explore");
+  const members = rep.family ? G.membersOf.get(rep.family) : [rep];
+  $("#family").innerHTML = `<div class="note">Loading ${members.length} version${members.length > 1 ? "s" : ""} into Relate…</div>`;
+  mode = "tower";
+  document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === "tower"));
+  showGalaxy(false);
+  legend("tower");
+  $("#hud").classList.add("hidden");
+  $("#card").classList.add("hidden");
+  await openFamily(members, rep.label);
+  showTower(true);
+  history.replaceState(null, "", "#" + rep.id);
+
+  const colls = [...new Set(members.map((m) => m.collection))];
+  let layers = [], pivots = [];
+  if (rep.family) {
+    layers = await query("transmission_breadth", { family: rep.family });
+    pivots = (await query("pivot_narrators", { family: rep.family })).filter((p) => p.pivot);
+  }
+  const full = layers.filter((l) => l.covers_all && l.generation != null);
+  const singles = full.filter((l) => l.breadth === 1).map((l) => l.generation);
+  const narrow = full.length ? Math.min(...full.map((l) => l.breadth)) : null;
+  const widest = Math.max(1, ...layers.map((l) => l.breadth));
+  const profile = narrow === 1
+    ? `<b>gharib</b> at generation${singles.length > 1 ? "s" : ""} ${singles.join(", ")}: one narrator carries every version there. Gharib describes scarce transmission, not weakness.`
+    : narrow === 2 ? `<b>'aziz</b>: never fewer than two narrators at any generation.`
+    : narrow ? `<b>widespread</b>: at least ${narrow} narrators at every generation in these six books.` : "";
+  $("#family").innerHTML = `
+    <div class="fam-head"><div class="title">${esc(rep.label)}</div>
+      <div class="sub">${members.length} version${members.length > 1 ? "s" : ""} of this report across ${colls.length} collection${colls.length > 1 ? "s" : ""}${rep.reconstructed ? " · tahwil routes reconstructed" : ""}</div>
+      <div class="colls">${colls.map((c) => `<span class="coll">${c}</span>`).join("")}</div>
+      ${layers.length ? `<div class="breadth">${layers.map((l) => `
+        <div class="brow ${l.covers_all && l.breadth === 1 ? "single" : ""} ${l.covers_all ? "" : "partial"}" title="${esc(l.narrators.join(", "))}">
+          <span>gen ${l.generation ?? "?"}</span><div class="bar" style="width:${Math.max(4, (l.breadth / widest) * 100)}%"></div><span>${l.breadth}</span></div>`).join("")}</div>` : ""}
+      <div class="note">${profile}</div>
+      ${pivots.length ? `<div class="pivots">Pivots: ${pivots.map((p) => `<span>${esc(p.name)}</span>`).join(" → ")}</div>` : ""}
+      <div class="note">Click any narrator in the tower, then <b>Remove</b> to see which versions survive without them.</div>
+    </div>`;
+}
+
+// ------------------------------------------------------- narrator card
+function card(n, extra = {}) {
+  if (!n) return;
+  const rank = n.rank ? G.meta.ranks[n.rank] : null;
+  const inTower = mode === "tower";
+  $("#card").innerHTML = `<button class="x" aria-label="Close">×</button>
+    <div class="name">${esc(n.name)}</div><div class="name-ar">${esc(n.name_ar)}</div>
+    <div class="meta">generation ${n.gen ?? "?"}${n.died ? ` · died ${n.died} AH` : ""}${n.cityObj ? ` · ${esc(n.cityObj.name)}` : ""}</div>
+    ${n.grade_ar ? `<div class="grade"><span class="who">Ibn Hajar · Taqrib al-Tahdhib</span><span class="ar">${esc(n.grade_ar)}</span>${rank ? `<span style="color:${rankColor(n.rank)}">rank ${n.rank} · ${rank.en}</span>` : ""}</div>` : `<div class="grade"><span class="who">No linked grade</span></div>`}
+    ${n.grade_d_ar ? `<div class="grade"><span class="who">al-Dhahabi · al-Kashif</span><span class="ar">${esc(n.grade_d_ar)}</span></div>` : ""}
+    <div class="dep">On a complete route of <b>${(n.touched || 0).toLocaleString()}</b> reports; <b>${(n.sole || 0).toLocaleString()}</b> rest on this narrator alone.
+      ${inTower && extra.through != null ? `<br>In this report: on <b>${extra.through}</b> of ${extra.total} versions.` : ""}
+      ${extra.teachers != null ? `<br><b>${extra.teachers}</b> teachers and <b>${extra.students}</b> students in the chains.` : ""}</div>
+    <div class="row">${inTower ? `<button class="danger" id="cut">Remove from this transmission</button><button id="undo">Restore</button>`
+      : `<button id="nlinks">Highlighted: teachers (gold) · students (green)</button>`}</div>`;
+  $("#card").classList.remove("hidden");
+  $("#card .x").onclick = () => { $("#card").classList.add("hidden"); clearSelection(); };
+  if (inTower) {
+    $("#cut").onclick = async () => {
+      const res = await remove(n.id);
+      const hud = $("#hud");
+      hud.className = "hud " + (res.surviving === 0 ? "dead" : "alive");
+      hud.innerHTML = `<div class="big">${res.surviving}<span class="of"> / ${res.total}</span></div>
+        <div class="sub">versions keep a complete route without ${esc(n.name)}</div>`;
+    };
+    $("#undo").onclick = () => { restore(); $("#hud").classList.add("hidden"); };
+  }
+}
+onGalaxy("select", (n, extra) => card(n, extra));
+onTower("select", (n, extra) => card(n, extra));
+
+const tip = $("#tooltip");
+function tooltip(html) {
+  if (!html) return tip.classList.add("hidden");
+  tip.innerHTML = html;
+  tip.classList.remove("hidden");
+}
+window.addEventListener("pointermove", (e) => {
+  tip.style.left = e.clientX + 14 + "px";
+  tip.style.top = e.clientY + 14 + "px";
+});
+onGalaxy("hover", (n) => tooltip(n && `${esc(n.name)}<span class="ar">${esc(n.name_ar)}</span>gen ${n.gen ?? "?"} · ${n.versions} reports${n.cityObj ? " · " + esc(n.cityObj.name) : ""}`));
+onTower("hover", (h) => {
+  if (!h) return tooltip(null);
+  if (h.id.startsWith("COMPILER:")) return tooltip(esc(COLLECTIONS[h.id.split(":")[1]]));
+  const n = h.narrator;
+  tooltip(`${esc(n?.name)}<span class="ar">${esc(n?.name_ar)}</span>gen ${n?.gen ?? "?"}${n?.died ? " · d. " + n.died + " AH" : ""} · on ${h.through} version(s)`);
+});
+
+// --------------------------------------------------------------- cypher
+async function cypherTab() {
+  const sel = $("#q-name");
+  sel.innerHTML = QUERY_NAMES.map((n) => `<option>${n}</option>`).join("") + `<option value="__custom">custom…</option>`;
+  const defaults = {
+    transmission_breadth: { family: "F-SB-HD0001" }, pivot_narrators: { family: "F-SB-HD0001" },
+    chain_surgery: { family: "F-SB-HD0001", remove: "HN08272" }, trace_routes: { id: "SB-HD0001" },
+    weakest_link: { id: "SB-HD0001" }, hop_evidence: { id: "SB-HD0001" }, chronology_flags: { limit: 10 },
+    search_matn_ar: { q: "انما الاعمال بالنيات", limit: 5 }, search_text_en: { q: "intentions reward deeds", limit: 5 },
+  };
+  const load = async () => {
+    const name = sel.value;
+    if (name === "__custom") {
+      $("#q-text").value = "MATCH (t:Narrator)-[a:TAUGHT]->(s:Narrator)\nWHERE a.evidence = 'attested'\nRETURN t.name_en AS teacher, s.name_en AS student, a.versions AS reports\nORDER BY reports DESC LIMIT 10";
+      $("#q-params").value = "{}";
+      return;
+    }
+    $("#q-text").value = await queryText(name);
+    $("#q-params").value = JSON.stringify(defaults[name] || {});
+  };
+  sel.addEventListener("change", load);
+  await load();
+  $("#q-run").addEventListener("click", async () => {
+    const out = $("#q-result");
+    try {
+      const name = sel.value;
+      const params = JSON.parse($("#q-params").value || "{}");
+      if (name === "chain_surgery" || name === "transmission_breadth" || name === "pivot_narrators" || name === "trace_routes" || name === "weakest_link" || name === "hop_evidence") {
+        // these walk TRANSMITTED hops, which the page loads per report family
+        const fam = params.family || G.reportById.get(params.id)?.family;
+        const members = fam ? G.membersOf.get(fam) : [G.reportById.get(params.id)].filter(Boolean);
+        if (members.length) await import("./db.js").then((d) => d.loadHops(members.map((m) => m.idx), fam || members[0].id));
+      }
+      if (name === "search_text_en") await import("./db.js").then((d) => d.loadEnglish());
+      const t = performance.now();
+      const rows = await cypher($("#q-text").value, params, name === "__custom" ? "custom query" : name);
+      out.innerHTML = `<div class="timing">${rows.length} rows · ${(performance.now() - t).toFixed(1)} ms round trip · Relate WASM</div>` + table(rows);
+    } catch (e) {
+      out.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    }
+  });
+}
+function table(rows) {
+  if (!rows.length) return `<div class="note">No rows.</div>`;
+  const cols = Object.keys(rows[0]);
+  const cell = (v) => esc(typeof v === "object" && v !== null ? JSON.stringify(v) : v);
+  return `<table class="rows"><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>` +
+    rows.slice(0, 200).map((r) => `<tr>${cols.map((c) => `<td>${cell(r[c])}</td>`).join("")}</tr>`).join("") + `</table>`;
+}
+function renderLog() {
+  $("#q-log").innerHTML = queryLog.slice(0, 20).map((e) => `<li><b>${esc(e.label)}</b> · ${e.rows} rows · ${e.ms.toFixed(1)} ms</li>`).join("");
+}
+
+// ---------------------------------------------------------------- deep links
+function route(hash) {
+  const rep = findReport(hash) || G.reportById.get(hash);
+  if (rep) traceReport(rep);
+}
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { $("#card").classList.add("hidden"); restore(); $("#hud").classList.add("hidden"); }
+  if (e.key === " " && e.target === document.body) controls.autoRotate = !controls.autoRotate;
+});
+
+start();
