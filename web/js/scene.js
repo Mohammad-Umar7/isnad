@@ -24,7 +24,7 @@ scene.background = new THREE.Color(0x05070c);
 scene.fog = new THREE.FogExp2(0x05070c, 0.0012);
 
 export const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.5, 6000);
-camera.position.set(0, 260, 620);
+camera.position.set(0, 520, 900);
 
 export const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -39,7 +39,7 @@ labelRenderer.setSize(window.innerWidth, window.innerHeight);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-export const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.95, 0.55, 0.08);
+export const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.72, 0.5, 0.14);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -91,8 +91,18 @@ function loop() {
 }
 requestAnimationFrame(loop);
 
+// Keep the scene centred in the space left of the side panel: shift the
+// projection, not the world, so orbiting still turns around the target.
+function frame() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (w > 900) camera.setViewOffset(w, h, 215, 0, w, h);
+  else camera.clearViewOffset();
+}
+frame();
+
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
+  frame();
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setSize(window.innerWidth, window.innerHeight);
