@@ -75,10 +75,18 @@ def main() -> int:
                    "n.link_confidence AS link, n.versions AS versions, city, "
                    "count(t) AS touched, sum(CASE WHEN t.on_all_routes THEN 1 ELSE 0 END) AS sole, n.num AS num "
                    "ORDER BY num")
+    # each narrator's most widely transmitted report (largest family they sit
+    # on a route of), so the galaxy can open a chain tower for them
+    tops = rows(db, "MATCH (n:Narrator)<-[:THROUGH]-(h:Hadith)-[:VERSION_OF]->(f:Family) "
+                    "WITH n, h, f ORDER BY f.size DESC, h.id "
+                    "RETURN n.id AS id, collect(h.id)[0] AS top")
+    top_of = {t["id"]: t["top"] for t in tops}
+    for n in nar:
+        n["top"] = top_of.get(n["id"])
     index = {n["id"]: i for i, n in enumerate(nar)}
     size = write("narrators.json", columnar(nar, ["id", "name", "name_ar", "gen", "died", "born", "rank",
                                                   "grade_ar", "rank_d", "grade_d_ar", "link", "versions",
-                                                  "city", "touched", "sole"]))
+                                                  "city", "touched", "sole", "top"]))
     print(f"  narrators.json  {len(nar):>7,}  {size / 1e6:5.2f} MB")
 
     links = rows(db, "MATCH (t:Narrator)-[a:TAUGHT]->(s:Narrator) RETURN t.id AS t, s.id AS s, a.versions AS v, "
