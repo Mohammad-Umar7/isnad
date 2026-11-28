@@ -23,3 +23,28 @@ jobs:
         run: |
           isnad stats
           isnad surgery "bukhari 1" --remove "Yahya ibn Sa'id al-Ansari"
+
+  relate-cli:
+    # The query pack must run unchanged on the official Relate binary.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Install the official Relate 1.4.0 CLI (checksum-verified)
+        run: |
+          curl -sSfL -o relate https://github.com/relatedb/relate/releases/download/v1.4.0/relate-linux-amd64
+          echo "7f39bb3a11fe68955ec5ec7ea7783bb2429e8b48dfa0bd55afbf2aefa6ba74ad  relate" | sha256sum -c -
+          chmod +x relate && ./relate --version
+      - name: Run the query pack against the committed store
+        run: |
+          set -e
+          R="./relate query --read-only -d data/isnad --mode csv"
+          $R < queries/stats.cypher
+          $R --param id=SB-HD0001 < queries/trace_routes.cypher | tee trace.csv
+          grep -q "al-Bukhari" trace.csv
+          $R --param family=F-SB-HD0001 --param remove=HN08272 < queries/chain_surgery.cypher | tee surgery.csv
+          test "$(grep -c ',false$' surgery.csv)" -eq 14
+          $R --param family=F-SB-HD0001 < queries/pivot_narrators.cypher | head -6
+          $R --param limit=5 < queries/chronology_flags.cypher
+          $R --param remove=HN08272 < queries/corpus_dependence.cypher
