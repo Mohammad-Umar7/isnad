@@ -12,8 +12,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.2.0"]
-agent = ["anthropic>=0.40.0", "mcp>=1.2.0"]
+mcp = ["mcp>=1.2.0,<2"]
+agent = ["anthropic>=0.40.0", "mcp>=1.2.0,<2"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]
