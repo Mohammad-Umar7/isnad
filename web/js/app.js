@@ -151,6 +151,7 @@ async function runVerify() {
   if (m) {
     html += `<div class="src"><div class="label">${r.closest ? "Closest stored report: " : ""}${esc(m.label)}</div>
       <div class="chain">${m.versions} version${m.versions > 1 ? "s" : ""} across ${(m.collections || []).map((c) => COLLECTIONS[c] || c).join(", ")}</div>
+      ${m.chain && m.chain.length ? `<div class="chain">chain, proven in Relate: ${m.chain.map(esc).join(" → ")}</div>` : ""}
       <div class="stored ${ar ? "ar" : ""}">${esc(m.stored_text)}</div></div>
       <div class="actions"><button data-trace="${esc(m.id)}">Trace its transmission in 3D →</button></div>`;
   }
