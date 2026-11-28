@@ -13,8 +13,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 let mode = "galaxy";
 let relateReady = false;
 let gateReady = false;
-let towerReadyResolve;
+let towerReadyResolve, linksReadyResolve;
 const towerReady = new Promise((r) => (towerReadyResolve = r));
+const linksReady = new Promise((r) => (linksReadyResolve = r));
 
 // ------------------------------------------------------------ loading
 onWorkerEvent((m) => {
@@ -35,6 +36,7 @@ onWorkerEvent((m) => {
     if (location.hash) route(location.hash.slice(1));
   }
   if (m.type === "ready") {
+    linksReadyResolve();
     $("#status").classList.add("ready");
     $("#status-text").textContent =
       `Relate 1.4.0 (WebAssembly) · ${m.nodes.toLocaleString()} nodes · ${m.rels.toLocaleString()} relationships · loaded in ${(m.ms / 1000).toFixed(1)}s, in this tab`;
@@ -164,10 +166,11 @@ function featured() {
     ["Sahih al-Bukhari 1 · intentions", "bukhari 1"],
     ["Sahih Muslim 4927", "muslim 4927"],
     ["Sunan an-Nasa'i 75 (tahwil)", "nasai 75"],
+    ["A gap the dates reveal · Tirmidhi 2069", "tirmidhi 2069"],
     ["A large family", null],
   ];
   const big = G.families.find((f) => f.collections.length === 6 && f.size >= 18);
-  if (big) items[3][1] = G.membersOf.get(big.id)[0].id;
+  if (big) items[4][1] = G.membersOf.get(big.id)[0].id;
   $("#featured").innerHTML = items.filter((x) => x[1]).map(([t, q]) => `<button class="chip" data-q="${esc(q)}">${esc(t)}</button>`).join("");
   $("#featured").addEventListener("click", (e) => e.target.dataset.q && traceReport(findReport(e.target.dataset.q)));
   $("#report-go").addEventListener("click", () => {
@@ -241,7 +244,9 @@ async function traceReport(rep) {
         `<button class="chip" data-cut="${esc(c.id)}">${esc(c.name)}${c.pivot ? " (pivot)" : ` · on ${c.versions}/${c.total}`}</button>`).join("")}
         <button class="chip" data-cut="">Restore</button></div>` : ""}
       <div class="note">Or click any narrator in the tower and choose <b>Remove</b>.</div>
+      <div id="checks"></div>
     </div>`;
+  hopChecks(rep);
   const cuts = $("#cuts");
   if (cuts) cuts.addEventListener("click", async (e) => {
     const id = e.target.dataset.cut;
@@ -252,6 +257,26 @@ async function traceReport(rep) {
     card(n, { through: carriers.find((c) => c.id === id)?.versions, total: members.length });
     await cut(n);
   });
+}
+
+// What supports each hop of the selected report, and which hops the recorded
+// dates cannot support (hop_evidence.cypher; needs the TAUGHT links, which
+// Relate loads last).
+async function hopChecks(rep) {
+  await linksReady;
+  const rows = await query("hop_evidence", { id: rep.id });
+  const el = $("#checks");
+  if (!el || !rows.length) return;
+  const count = (e) => rows.filter((r) => r.evidence === e).length;
+  const bad = rows.filter((r) => r.chronology === "impossible" || r.chronology === "implausible");
+  const who = (id) => G.byId.get(id);
+  el.innerHTML = `<h3>Hop checks · ${esc(rep.label)}</h3>
+    <div class="note">${rows.length} hops: <b>${count("attested")}</b> attested in the biographical dictionaries,
+      <b>${count("recurrent")}</b> recurrent across collections, <b>${count("recorded")}</b> recorded only.</div>` +
+    (bad.length ? bad.map((r) => {
+      const t = who(r.teacher), s = who(r.student);
+      return `<div class="note" style="color:#ffb3b7"><b style="color:#ff6b74">${esc(r.chronology)}</b>: ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born ? ` (born ${s.born} AH)` : ` (d. ${s?.died ?? "?"} AH)`}. The recorded dates leave a gap here; the chain as recorded cannot be a direct hearing.</div>`;
+    }).join("") : `<div class="note">No hop is contradicted by the recorded dates.</div>`);
 }
 
 async function cut(n) {
