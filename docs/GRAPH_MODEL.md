@@ -1,7 +1,7 @@
 # Graph model
 
 One Relate store, `data/isnad/` (directory mode), holds the whole graph:
-45,016 nodes and 573,617 relationships.
+45,016 nodes and 563,554 relationships.
 
 ```mermaid
 graph LR
