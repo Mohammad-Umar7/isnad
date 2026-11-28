@@ -147,8 +147,7 @@ def main() -> int:
         except TypeError as e:
             if "authentication" not in str(e).lower():
                 raise
-            print("No Anthropic credentials found. Put ANTHROPIC_API_KEY in .env (see .env.example),
-"
+            print("No Anthropic credentials found. Put ANTHROPIC_API_KEY in .env (see .env.example), "
                   "or try the keyless gate directly:  isnad verify \"<quotation>\"")
             return 1
         except anthropic.RateLimitError:
