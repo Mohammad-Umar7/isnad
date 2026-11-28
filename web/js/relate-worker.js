@@ -99,7 +99,7 @@ async function boot(base) {
   post({ type: "stage", name: "tower", ms: performance.now() - t0 });
 
   // Stage 3: the 30K aggregated teacher -> student links with evidence.
-  progress("links", "Loading 30,338 teacher → student links", 80);
+  progress("links", "Loading 29,964 teacher → student links", 80);
   const links = await getJSON(`${base}/links.json`);
   const L = links.rows.map((r) => ({
     t: narrators[r[0]].id, s: narrators[r[1]].id, v: r[2],
