@@ -7,7 +7,7 @@ sees are rendered from the gate's stored text, not from the model's words.
     pip install -e ".[agent]"
     cp .env.example .env            # put your ANTHROPIC_API_KEY in .env
     python examples/agent_demo.py "What did the Prophet say about intentions? Quote it with its source."
-    python examples/agent_demo.py --check "Seek knowledge even if it is in a far land, for seeking knowledge is an obligation."
+    python examples/agent_demo.py --check "The reward of deeds depends upon the intentions, and every person who fasts on Monday will get double the reward."
 
 Provider: Anthropic (Claude API). Model: claude-opus-5-5 by default; set
 ISNAD_MODEL to use another. The key is read from ANTHROPIC_API_KEY (or an
