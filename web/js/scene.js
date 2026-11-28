@@ -24,7 +24,7 @@ scene.background = new THREE.Color(0x05070c);
 scene.fog = new THREE.FogExp2(0x05070c, 0.0012);
 
 export const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.5, 6000);
-camera.position.set(0, 520, 900);
+camera.position.set(0, 760, 640);
 
 export const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;

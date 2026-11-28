@@ -52,7 +52,7 @@ const vert = `
     vColor = color; vGlow = glow;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     float tw = 0.85 + 0.15 * sin(uTime * 1.7 + position.x * 0.07 + position.z * 0.05);
-    gl_PointSize = size * tw * (380.0 / -mv.z);
+    gl_PointSize = size * tw * (520.0 / -mv.z);
     gl_Position = projectionMatrix * mv;
   }`;
 const frag = `
@@ -122,8 +122,10 @@ export function buildGalaxy() {
     for (let k = 0; k <= 128; k++) pts.push(new THREE.Vector3(Math.cos((k / 128) * Math.PI * 2) * r, -g * 3, Math.sin((k / 128) * Math.PI * 2) * r));
     galaxy.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
     if (names[g]) {
+      // fan the ring names out along a diagonal so they never stack
+      const a = Math.PI * 0.7;
       const l = label(`${g} · ${names[g]}`, "node-label ring");
-      l.position.set(0, -g * 3 + 2, r + 6);
+      l.position.set(Math.cos(a) * (r + 4), -g * 3 + 2, Math.sin(a) * (r + 4));
       galaxy.add(l);
     }
   }
@@ -201,5 +203,5 @@ export function clearSelection() {
 
 export function showGalaxy(on) {
   galaxy.visible = on;
-  if (on) flyTo([0, 520, 900], [0, -20, 0], 1800);
+  if (on) flyTo([0, 760, 640], [0, -30, 0], 1800);
 }
