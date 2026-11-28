@@ -3,9 +3,10 @@
 // "A chain is as strong as its weakest link" is a signal, not a ruling:
 // classical critics also weigh continuity, corroboration and hidden defects.
 // params: $id
-MATCH (h:Hadith {id: $id})-[:ROOT]->(root)
-MATCH p = (root) (()-[r:TRANSMITTED WHERE r.hadith = $id]->())+ (:Compiler)
-WITH p, [rel IN relationships(p) | rel.route][0] AS route,
+MATCH (h:Hadith {id: $id})-[rt:ROOT]->(root)
+WITH rt.route AS k, root
+MATCH p = (root) (()-[r:TRANSMITTED WHERE r.hadith = $id AND r.route = k]->())+ (:Compiler)
+WITH k AS route,
      [n IN nodes(p) WHERE n:Narrator AND n.rank_ibn_hajar IS NOT NULL] AS ranked,
      size([n IN nodes(p) WHERE n:Narrator AND n.rank_ibn_hajar IS NULL]) AS ungraded
 UNWIND ranked AS n

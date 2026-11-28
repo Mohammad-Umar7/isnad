@@ -4,8 +4,9 @@
 // params: $family
 MATCH (f:Family {id: $family})<-[:VERSION_OF]-(v:Hadith)
 WITH f, count(v) AS total
-MATCH (f)<-[:VERSION_OF]-(h:Hadith)-[:ROOT]->(root)
-MATCH p = (root) (()-[r:TRANSMITTED WHERE r.hadith = h.id]->())+ (:Compiler)
+MATCH (f)<-[:VERSION_OF]-(h:Hadith)-[rt:ROOT]->(root)
+WITH total, h, rt.route AS k, root
+MATCH p = (root) (()-[r:TRANSMITTED WHERE r.hadith = h.id AND r.route = k]->())+ (:Compiler)
 UNWIND nodes(p) AS n
 WITH total, n, h WHERE n:Narrator
 WITH total, n, count(DISTINCT h) AS versions
