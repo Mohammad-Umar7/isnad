@@ -1,0 +1,101 @@
+n	confidence	sh_id	sh_name	sh_gen	sh_died	sh_places	ar_id	ar_name	ar_tabaqa	ar_died	ar_places	evidence
+1	high	HN01790	الوليد بن عبد الله الزهري	5	None	الكوفة, مكة	1564	الوليد بن عبد الله بن جميع ،	5	151	الكوفة	generation,graph,lineage,places,popular_name
+2	high	HN03992	طارق بن شهاب البجلي	1	None	الكوفة	3749	طارق بن شهاب بن عبد شمس بن	None	80	الكوفة	graph,kunya,lineage,places,popular_name
+3	high	HN05627	عطاء بن أبي مسلم الخراساني	5	133	الشام, القدس, خراسان	208	عطاء بن أبي مسلم : عبد الله	5	133	الشام،بيت المقدس	death_year,generation,graph,lineage,places,popular_name
+4	high	HN05710	علباء بن أحمر اليشكري	4	None	مرو, البصرة	5272	علباء بن أحمر	4	101	مرو	generation,graph,lineage,places,popular_name
+5	high	HN06854	محمد بن الفرج الهاشمي	10	236	بغداد, دار الرقيق	10359	محمد بن الفرج بن عبد الوارث	10	236		death_year,generation,graph,lineage,popular_name
+6	high	HN08579	يوسف بن عبد الله الأنصاري	5	None	البصرة	7542	يوسف بن عبد الله بن الحارث	5	111		generation,graph,kunya,lineage,popular_name
+7	high	HN01607	القاسم بن يحيى الهلالي	8	197	واسط	6272	القاسم بن يحيى بن عطاء بن مقدم	9	197		death_year,generation,graph,popular_name
+8	high	HN03018	زكريا بن منظور القرظي	8	None	المدينة, حلب, الرقة	2538	زكريا بن منظور ، ويقال : زكريا	8	181		generation,graph,kunya,lineage,popular_name
+9	high	HN06444	قارظ بن شيبة الليثي	3	130	المدينة	14808	قارظ بن شيبة بن قارظ	3	130		death_year,generation,graph,kunya,lineage,places,popular_name
+10	high	HN06660	مالك بن أوس النصري	2	92	المدينة	1887	مالك بن أوس بن الحدثان بن سعد	1	91	المغرب	death_year,generation,graph,lineage,popular_name
+11	high	HN06062	عمرو بن أبان الأموي	5	None	المدينة	10161	عمرو بن أبان بن عثمان بن عفان	5	None		generation,graph,lineage,popular_name
+12	high	HN04827	عبد الله بن سرجس المزني	1	None	البصرة	2978	عبد الله بن سرجس	1	81	البصرة	generation,graph,lineage,places,popular_name
+13	high	HN07922	نعيم بن مسعود الأشجعي	1	36	المدينة	14573	نعيم بن مسعود بن عامر بن أنيف	1	None	المدينة،الكوفة	generation,graph,kunya,lineage,places,popular_name
+14	high	HN06188	عمرو بن كثير المكي	7	None	مكة	7972	عمرو بن كثير بن أفلح ، ويقال	7	151		generation,graph,lineage,popular_name
+15	high	HN05985	عمر بن عبيد الطنافسي	8	185	الكوفة	1479	عمر بن عبيد بن أبي أمية	8	185	الكوفة	death_year,generation,graph,lineage,places,popular_name
+16	high	HN08418	يزيد بن زريع العيشي	8	182	البصرة	656	يزيد بن زريع	8	182		death_year,generation,graph,kunya,lineage,places,popular_name
+17	high	HN07406	مروان بن عثمان الزرقي	6	None	المدينة	9610	مروان بن عثمان بن أبي سعيد بن	6	None		generation,graph,kunya,lineage,popular_name
+18	high	HN07844	نافع بن أبي نافع المدني	3	None	المدينة	10246	نافع بن أبي نافع	3	None		generation,graph,kunya,lineage,popular_name
+19	high	HN07744	موسى بن طلحة القرشي	2	103	المدينة, الكوفة	871	موسى بن طلحة بن عبيد الله	2	103	الكوفة،البصرة	death_year,generation,graph,lineage,places,popular_name
+20	high	HN05531	عثمان بن عبد الرحمن الطرائفي	9	202	حران	91	عثمان بن عبد الرحمن بن مسلم	9	202		death_year,generation,graph,lineage,popular_name
+21	high	HN07599	معبد بن سيرين الأنصاري	3	100	البصرة	16308	معبد بن سيرين	3	100		death_year,generation,graph,lineage,popular_name
+22	high	HN07779	موسى بن وردان القرشي	3	117	المدينة, مصر	2308	موسى بن وردان	3	117	مصر	death_year,generation,graph,kunya,lineage,places,popular_name
+23	high	HN06309	عيسى بن سليم العنسي	7	None	رستن, حمص	2068	عيسى بن سليم	7	140		generation,graph,kunya,lineage,popular_name
+24	high	HN04997	عبد الله بن عون المزني	6	151	البصرة	103	عبد الله بن عون بن أرطبان	6	150	البصرة	death_year,generation,graph,kunya,lineage,places,popular_name
+25	high	HN03220	سريح بن يونس المروروذي	10	None	بغداد	1478	سريج بن يونس بن إبراهيم	10	235		generation,graph,kunya,lineage,places,popular_name
+26	high	HN00116	أبو بكر بن سالم العدوي	3	None	المدينة	8573	أبو بكر بن سالم بن عبد الله	5	None		generation,graph,kunya,lineage,popular_name
+27	high	HN06565	كثير بن عبد الله المزني	6	None	المدينة	6099	كثير بن عبد الله بن عمرو بن	7	151		generation,graph,lineage,popular_name
+28	high	HN01214	الحارث بن فضيل الخطمي	6	None	المدينة	401	الحارث بن فضيل	6	121		generation,graph,kunya,popular_name
+29	high	HN01698	المنذر بن مالك العوفي	3	108	البصرة	1958	المنذر بن مالك بن قطعة	3	103		death_year,generation,graph,kunya,popular_name
+30	high	HN03672	سهل بن سعد الساعدي	1	None	المدينة	2200	سهل بن سعد بن مالك بن خالد	1	88		generation,graph,lineage,places,popular_name
+31	high	HN08230	يحيى بن المتوكل الضرير	7	167	بغداد, الكوفة	2262	يحيى بن المتوكل	8	167	بغداد	death_year,generation,graph,kunya,lineage,places,popular_name
+32	high	HN01548	الفضل بن دكين الملائي	9	218	الكوفة	438	الفضل بن دكين : عمرو بن حماد	9	218		death_year,generation,graph,kunya,places,popular_name
+33	high	HN05071	عبد الله بن محيريز الجمحي	3	99	فلسطين, الشام, القدس, مكة	53	عبد الله بن محيريز بن جنادة بن	3	99	وسكن بيت المقدس،مكة	death_year,generation,graph,kunya,lineage,places,popular_name
+34	high	HN00418	أحمد بن الحسن البغدادي	10	None	بغداد, خراسان	11655	أحمد بن الحسن بن خراش	11	242	بغداد	generation,graph,kunya,lineage,places,popular_name
+35	high	HN08217	يحيى بن إسحاق الأنصاري	5	None	المدينة	8940	يحيى بن إسحاق بن عبد الله بن	5	None		generation,graph,lineage,popular_name
+36	high	HN07100	محمد بن عبد الله الزبيرى	9	203	الأهواز, بغداد, الكوفة	225	محمد بن عبد الله بن الزبير بن	9	203		death_year,generation,graph,kunya,lineage,places,popular_name
+37	high	HN05529	عثمان بن عبد الرحمن الوقاصي	7	None	المدينة	6086	عثمان بن عبد الرحمن بن عمر بن	7	None		generation,graph,kunya,lineage,popular_name
+38	high	HN07045	محمد بن عباد	10	234	بغداد, مكة	2700	محمد بن عباد بن الزبرقان	10	234	بغداد	death_year,generation,graph,kunya,lineage,places,popular_name
+39	high	HN03936	صفوان بن أمية القرشي	1	None	مكة	2341	صفوان بن أمية بن خلف بن وهب	1	35	مكة،المدينة	generation,graph,lineage,places,popular_name
+40	high	HN02840	أبو صالح السمان	3	None	المدينة, الكوفة	490	ذكوان	3	101	الكوفة،المدينة	generation,graph,kunya,places,popular_name
+41	high	HN04638	عبد الله بن أبي زكريا الخزاعي	5	119	دمشق, الشام	5018	عبد الله بن أبي زكريا : إياس	4	117	دمشق،الشام	death_year,generation,graph,kunya,lineage,places,popular_name
+42	high	HN03343	سعيد بن سنان البرجمي	6	None	قزوين, الري, الكوفة	3339	سعيد بن سنان ، الأصغر	6	160	الري،قزوين	generation,graph,kunya,lineage,places,popular_name
+43	high	HN04230	عبد الحميد بن جعفر الأنصاري	6	153	المدينة	1040	عبد الحميد بن جعفر بن عبد الله	6	153		death_year,generation,graph,lineage,places,popular_name
+44	high	HN04304	عبد الرحمن بن الحارث القرشي	2	43	المدينة	2663	عبد الرحمن بن الحارث بن هشام بن	None	43		death_year,graph,kunya,lineage,places,popular_name
+45	high	HN08116	واسع بن حبان الأنصاري	2	None	المدينة	6864	واسع بن حبان بن منقذ بن عمرو	1	None		generation,graph,lineage,popular_name
+46	high	HN04476	عبد الرحمن بن محمد المحاربي	9	195	الكوفة	1836	عبد الرحمن بن محمد بن زياد	9	195		death_year,generation,graph,kunya,lineage,popular_name
+47	high	HN07561	معاذ بن معاذ العنبري	8	196	البصرة	1422	معاذ بن معاذ بن نصر بن حسان	9	195	البصرة	death_year,generation,graph,lineage,places,popular_name
+48	high	HN05719	علقمة بن وقاص العتواري	2	None	المدينة	18	علقمة بن وقاص بن محصن بن كلدة	2	None	المدينة	generation,graph,lineage,places,popular_name
+49	high	HN06802	محمد بن صدران الأزدي	10	243	البصرة, سليم	3330	محمد بن إبراهيم بن صدران بن سليم	10	243		death_year,generation,graph,kunya,lineage,popular_name
+50	high	HN01059	إسماعيل بن مسلم المكي	5	None	البصرة, مكة	732	إسماعيل بن مسلم	5	None	مكة،قيس (وقيس مدينة بالبطائح)	generation,graph,lineage,places,popular_name
+51	medium	HN05249	عبد الملك بن نافع الشيباني	4	None	الكوفة	3510	عبد الملك بن نافع ، ويقال :	4	101		generation,graph,lineage,popular_name
+52	medium	HN01417	الربيع بن مسلم القرشي	7	None	البصرة	3745	الربيع بن مسلم	7	167		generation,graph,kunya,popular_name
+53	medium	HN04399	عبد الرحمن بن صفوان الجمحي	1	None		4654	عبد الرحمن بن صفوان بن قدامة ،	1	None	المدينة	generation,graph,lineage,popular_name
+54	medium	HN04296	عبد الرحمن بن الأخنس الكوفي	3	None	الكوفة	1915	عبد الرحمن بن الأخنس	3	None		generation,graph,lineage,popular_name
+55	medium	HN07626	المعلى بن راشد الهذلي	8	None	البصرة	3331	معلى بن راشد	8	181		generation,graph,kunya,lineage,popular_name
+56	medium	HN02140	جعفر بن الزبير الباهلي	7	None	دمشق, البصرة, الشام	3624	جعفر بن الزبير	7	140	البصرة	generation,graph,lineage,places,popular_name
+57	medium	HN04692	عبد الله بن الحكم البلوي	6	None	مصر	4820	الحكم بن عبد الله ، وقيل :	None	None		graph,lineage,popular_name
+58	medium	HN00454	أحمد بن عاصم العباداني	11	None	عبادان, بغداد	9839	أحمد بن عاصم بن عنبسة	11	None	بغداد	generation,graph,lineage,places,popular_name
+59	medium	HN05858	عمر بن معاذ الأنصاري	1	None		16986	عمار بن معاذ بن زرارة بن عمرو	1	None	المدينة	generation,graph,kunya,lineage,popular_name
+60	medium	HN05763	علي بن خالد الدؤلي	3	None	المدينة	8582	علي بن خالد	3	None		generation,graph,lineage,popular_name
+61	medium	HN07697	مهدي بن أبي مهدي العبدي	6	None		12299	مهدي بن حرب ، وهو مهدي بن	6	None		generation,graph,lineage,popular_name
+62	medium	HN06862	محمد بن المعلى اليامي	8	None	الري, الكوفة	6740	محمد بن المعلى بن عبد الكريم	8	181	الري	generation,graph,lineage,places,popular_name
+63	medium	HN01427	الزبير بن العوام الأسدي	1	None	المدينة	666	الزبير بن العوام بن خويلد بن أسد	None	36		graph,popular_name
+64	medium	HN06414	فضاء بن خالد الأزدي	7	None	البصرة	13445	فضاء بن خالد	7	None		generation,graph,lineage,popular_name
+65	medium	HN08423	يزيد بن سعيد الكندي	1	None		8963	يزيد بن سعيد بن ثمامة بن الأسود	1	None		generation,lineage,popular_name
+66	medium	HN01781	الوليد بن صالح الضبي	9	None	الجزيرة, بغداد	5809	الوليد بن صالح	9	221	بغداد	generation,graph,kunya,places,popular_name
+67	medium	HN06962	محمد بن راشد التميمي	8	None	البصرة	13794	محمد بن راشد	8	None		generation,graph,lineage,popular_name
+68	medium	HN08576	يوسف بن سلمان الباهلي	10	None	البصرة	8265	يوسف بن سلمان	10	242	البصرة	generation,graph,kunya,lineage,places,popular_name
+69	medium	HN08273	يحيى بن سلمة الحضرمي	7	172	حضرموت, الكوفة	2319	يحيى بن سلمة بن كهيل	9	168		death_year,generation,graph,kunya,lineage,popular_name
+70	medium	HN06406	فروة بن قيس الحجازي	7	None	الحجاز	11066	فروة بن قيس	7	None		generation,graph,lineage,popular_name
+71	medium	HN03855	صالح بن أبي صالح السمان	5	None	المدينة	2568	صالح بن أبي صالح : ذكوان	5	101		generation,graph,kunya,lineage,popular_name
+72	medium	HN06777	محمد بن أبي محمد الأنصاري	6	None	المدينة	6846	محمد بن أبي محمد	6	None		generation,graph,lineage,popular_name
+73	medium	HN07999	هاشم بن سعيد البصري	8	None	البصرة, الكوفة	9288	هاشم بن سعيد	8	None	البصرة	generation,graph,kunya,lineage,places,popular_name
+74	medium	HN00464	أحمد بن عبد الله العرعري	11	None	البصرة	13215	أحمد بن عبد الله بن يوسف	11	None		generation,graph,lineage,popular_name
+75	medium	HN03275	سعيد بن أبي بردة الأشعري	5	None	الكوفة	422	سعيد بن أبي بردة : عامر بن	5	168		generation,graph,popular_name
+76	medium	HN01960	بلال بن أبي بردة الأشعري	5	None	البصرة, الكوفة	6142	بلال بن أبي بردة : عامر بن	5	120	البصرة	generation,graph,places,popular_name
+77	medium	HN00825	إبراهيم بن سعيد المدني	7	None	المدينة	17816	إبراهيم بن سعيد	7	None		generation,graph,kunya,lineage,popular_name
+78	medium	HN01566	القاسم بن أمية العقدي	10	None	البصرة	12025	القاسم بن أمية ، وغلط فيه الترمذي	10	231		generation,graph,kunya,popular_name
+79	medium	HN07051	محمد بن عبد الرحمن القشيري	7	None	الشام, القدس, الكوفة	3028	محمد بن عبد الرحمن	7	None	بيت المقدس	generation,graph,lineage,popular_name
+80	medium	HN07854	نافع بن عتبة الزهري	1	37		6647	نافع بن عتبة بن أبي وقاص :	1	None		generation,graph,lineage,popular_name
+81	medium	HN02161	جعفر بن محمد الرسعني	10	None	رأس العين, بغداد, الشام	1632	جعفر بن محمد بن الفضيل	11	251		generation,graph,kunya,lineage,popular_name
+82	medium	HN08074	هلال بن جبير البصري	5	None	البصرة	15691	هلال بن جبير ، ويقال: ابن جبر	5	None		generation,graph,lineage,popular_name
+83	medium	HN03336	سعيد بن سفيان الأسلمي	7	None	المدينة	16533	سعيد بن سفيان	7	None		generation,graph,lineage,popular_name
+84	medium	HN01863	بشر بن آدم الضرير	9	None	البصرة, بغداد	5961	بشر بن آدم	10	218	مدينة أبي جعفر	generation,graph,kunya,lineage,popular_name
+85	medium	HN07612	المعرور بن سويد الأسدي	2	120	الكوفة	541	المعرور بن سويد	2	81		death_year,generation,graph,kunya,lineage,popular_name
+86	medium	HN07836	ناجية بن كعب العنزي	3	None	الكوفة	10726	ناجية بن كعب ، ويقال : ناجية	3	81		generation,graph,kunya,lineage,popular_name
+87	medium	HN03729	سيار بن عبد الرحمن الصدفي	6	None	مصر	4033	سيار بن عبد الرحمن	6	121		generation,lineage,popular_name
+88	medium	HN06496	قطن بن كعب القطعي	6	None	البصرة, زبيد	11362	قطن بن كعب	6	141		generation,graph,kunya,lineage,popular_name
+89	medium	HN04672	عبد الله بن الأجلح الكندي	9	None	الكوفة	1214	عبد الله بن الأجلح : يحيى بن	9	191		generation,graph,kunya,popular_name
+90	medium	HN08480	يزيد بن مردانبة القرشي	5	None	أصبهان, الكوفة	6150	يزيد بن مردانبة	5	141		generation,graph,lineage,popular_name
+91	medium	HN07997	هاشم بن الوليد الهروي	10	240	هراة, بغداد, الري	9894	هاشم بن الوليد بن خالد بن محمد	None	239		death_year,graph,kunya,lineage,popular_name
+92	medium	HN07113	محمد بن عبد الله الرقي	10	235	واسط, الرقة	13381	محمد بن عبد الله بن سابور	11	230	الرقة	death_year,generation,graph,lineage,places,popular_name
+93	medium	HN03027	زكريا بن يحيى	10	None	بغداد, الكوفة	3430	زكريا بن يحيى بن عمر بن حصن	10	251	بغداد	generation,graph,kunya,lineage,places,popular_name
+94	medium	HN04443	عبد الرحمن بن عرزب الأشعري	3	None		17303	عبد الرحمن بن عرزب ، ويقال :	3	None		generation,lineage,popular_name
+95	medium	HN03971	ضبة بن محصن العنزي	3	None	البصرة	12877	ضبة بن محصن	3	81		generation,lineage,popular_name
+96	medium	HN00147	أبو حبيب بن يعلى التميمي	3	None		15838	أبو حبيب بن يعلى بن منية	4	None		generation,graph,kunya,lineage,popular_name
+97	medium	HN00578	أشعث بن عبد الرحمن الجرمي	7	None	البصرة	12458	أشعث بن عبد الرحمن	7	None		generation,graph,lineage,popular_name
+98	medium	HN02265	حبيب بن سليم العبسي	7	None	الكوفة	3708	حبيب بن سليم	7	None		generation,graph,lineage,popular_name
+99	medium	HN07631	معمر بن أبي حبيبة العدوي	5	None		15345	معمر بن أبي حبيبة ، ويقال :	5	121		generation,graph,lineage,popular_name
+100	medium	HN08224	يحيى بن الحصين البجلي	4	None		10462	يحيى بن الحصين	4	111		generation,graph,lineage,popular_name
