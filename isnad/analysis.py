@@ -1,0 +1,264 @@
+"""The analyses ISNAD offers, as plain functions over the store.
+
+Each function returns JSON-ready dicts so the CLI, the MCP server and the web
+exporter all say exactly the same thing. The Cypher lives in queries/; this
+module resolves human input ("bukhari 1", "Yahya ibn Sa'id") to ids and
+shapes the results.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .arabic import fold
+from .store import Store, shared
+
+_ARABIC = re.compile(r"[؀-ۿ]")
+
+COLLECTION_ALIASES = {
+    "SB": ["sb", "bukhari", "al-bukhari", "sahih al-bukhari", "sahih bukhari", "bukhari's sahih"],
+    "SM": ["sm", "muslim", "sahih muslim"],
+    "SD": ["sd", "abu dawud", "abi dawud", "abudawud", "sunan abi dawud", "sunan abu dawud", "dawud"],
+    "JT": ["jt", "tirmidhi", "at-tirmidhi", "al-tirmidhi", "jami at-tirmidhi", "jami al-tirmidhi"],
+    "SN": ["sn", "nasai", "nasa'i", "an-nasa'i", "al-nasa'i", "sunan an-nasa'i", "sunan al-nasa'i"],
+    "IM": ["im", "ibn majah", "ibnmajah", "sunan ibn majah", "majah"],
+}
+_ALIAS = {a: code for code, names in COLLECTION_ALIASES.items() for a in names}
+
+NARRATOR_FIELDS = (
+    "id: n.id, name: n.name_en, name_ar: n.popular_name, generation: n.generation, died: n.death_year, "
+    "born: n.birth_year, rank: n.rank_ibn_hajar, grade: n.label_ibn_hajar, grade_ar: n.grade_ibn_hajar, "
+    "dhahabi_rank: n.rank_dhahabi, dhahabi_grade_ar: n.grade_dhahabi, link: n.link_confidence, "
+    "versions: n.versions, residence: n.residence, companion: n.companion"
+)
+
+
+def _db(store: Store | None) -> Store:
+    return store or shared()
+
+
+# ---------------------------------------------------------------- resolution
+
+def resolve_report(ref: str, store: Store | None = None) -> dict | None:
+    """'SB-HD0001', 'SB:1', 'bukhari 1', 'Sahih Muslim 4927' -> Hadith props."""
+    db = _db(store)
+    ref = ref.strip()
+    if re.fullmatch(r"(SB|SM|SD|JT|SN|IM)-HD\d+", ref, re.I):
+        return db.one("MATCH (h:Hadith {id: $id}) RETURN h {.*} AS h", id=ref.upper())
+    m = re.fullmatch(r"\s*(.+?)[\s:#-]*(\d+[a-z]?)\s*", ref, re.I)
+    if not m:
+        return None
+    coll = _ALIAS.get(m.group(1).strip().lower().rstrip(":#"))
+    if not coll:
+        return None
+    row = db.one("MATCH (h:Hadith {ref: $ref}) RETURN h {.*} AS h", ref=f"{coll}:{m.group(2)}")
+    return row
+
+
+def report(ref: str, store: Store | None = None) -> dict:
+    row = resolve_report(ref, store)
+    if not row:
+        raise LookupError(f"No report {ref!r} in the store. Try 'bukhari 1' or 'SB-HD0001'.")
+    return row["h"]
+
+
+def resolve_narrator(q: str, store: Store | None = None) -> dict:
+    """Narrator id ('HN08272') or a name in English or Arabic."""
+    db = _db(store)
+    q = q.strip()
+    if re.fullmatch(r"HN\d+", q, re.I):
+        row = db.one(f"MATCH (n:Narrator {{id: $id}}) RETURN n {{{NARRATOR_FIELDS}}} AS n", id=q.upper())
+        if row:
+            return row["n"]
+    terms = fold(q) if _ARABIC.search(q) else _search_terms(q)
+    hits = db.query("find_narrator", q=terms, limit=25)
+    if not hits:
+        raise LookupError(f"No narrator matching {q!r}.")
+    best = max(hits, key=lambda h: _name_match(q, h))
+    row = db.one(f"MATCH (n:Narrator {{id: $id}}) RETURN n {{{NARRATOR_FIELDS}}} AS n", id=best["id"])
+    return row["n"]
+
+
+def _norm_name(s: str | None) -> list[str]:
+    return re.sub(r"[^a-z0-9؀-ۿ ]", " ", (s or "").lower().replace("'", "")).split()
+
+
+def _name_match(q: str, hit: dict) -> tuple:
+    """Rank name hits: exact name, then the query's words as the name's
+    opening words in order ("Malik ibn Anas" is not "Anas ibn Malik"), then
+    words in order anywhere, then prolific narrators first."""
+    if _ARABIC.search(q):
+        qt, nt = fold(q).split(), fold(hit.get("name_ar")).split()
+    else:
+        qt, nt = _norm_name(q), _norm_name(hit.get("name"))
+    exact = qt == nt
+    prefix = nt[: len(qt)] == qt
+    joined = " " + " ".join(nt) + " "
+    in_order = (" " + " ".join(qt) + " ") in joined
+    return (exact, prefix, in_order, hit.get("versions") or 0, hit.get("score") or 0)
+
+
+def _search_terms(q: str) -> str:
+    # strip apostrophes and punctuation the fulltext parser treats as syntax
+    return re.sub(r"[^\w\s]", " ", q).strip()
+
+
+def narrators_by_id(ids: list[str], store: Store | None = None) -> dict[str, dict]:
+    rows = _db(store).run(
+        f"MATCH (n:Narrator) WHERE n.id IN $ids RETURN n {{{NARRATOR_FIELDS}}} AS n", ids=list(ids)
+    )
+    return {r["n"]["id"]: r["n"] for r in rows}
+
+
+# ------------------------------------------------------------------ analyses
+
+def trace(ref: str, store: Store | None = None) -> dict:
+    """Every route of a report, each hop with its evidence and chronology,
+    and the weakest graded narrator on each route."""
+    db = _db(store)
+    h = report(ref, db)
+    paths = db.query("trace_routes", id=h["id"])
+    hops = db.query("hop_evidence", id=h["id"])
+    weakest = {w["route"]: w for w in db.query("weakest_link", id=h["id"])}
+    ids = sorted({i for p in paths for i in p["ids"] if not i.startswith("COMPILER:")})
+    people = narrators_by_id(ids, db)
+    evidence = {(x["teacher"], x["student"]): x for x in hops}
+
+    routes = []
+    for i, p in enumerate(paths):
+        steps = []
+        for a, b in zip(p["ids"], p["ids"][1:]):
+            ev = evidence.get((a, b), {})
+            steps.append({
+                "teacher": a, "student": b,
+                "evidence": ev.get("evidence") or ("compiler" if b.startswith("COMPILER:") else None),
+                "chronology": ev.get("chronology"), "gap_years": ev.get("gap_years"),
+                "hop_versions": ev.get("hop_versions"), "reconstructed": ev.get("reconstructed"),
+            })
+        w = weakest.get(p["route"])
+        routes.append({
+            "route": i,
+            "narrators": [people.get(x, {"id": x, "name": n}) for x, n in zip(p["ids"], p["names"])],
+            "hops": steps,
+            "weakest": w and {k: w[k] for k in ("id", "name", "rank", "label", "grade_ar", "ungraded")},
+            "flags": [s for s in steps if s["chronology"] in ("impossible", "implausible", "tight")],
+        })
+    return {"report": _report_card(h), "routes": routes}
+
+
+def _report_card(h: dict) -> dict:
+    keep = ("id", "label", "ref", "collection", "number", "chapter_en", "text_en", "text_ar", "matn_start",
+            "matn_end", "family", "routes", "reconstructed", "grade_ar", "elevated", "url")
+    return {k: h.get(k) for k in keep}
+
+
+def family_of(ref: str, store: Store | None = None) -> str | None:
+    h = report(ref, store)
+    return h.get("family")
+
+
+def breadth(ref: str, store: Store | None = None) -> dict:
+    """Transmission breadth per generation across all versions of a report,
+    plus its pivot narrators. Classical vocabulary is applied only to the
+    structure it describes, and only within the indexed collections."""
+    db = _db(store)
+    h = report(ref, db)
+    fam = h.get("family")
+    if not fam:
+        layers = [{"generation": n["generation"], "breadth": 1, "narrators": [n["name"]], "ids": [n["id"]],
+                   "versions": 1, "total": 1, "covers_all": True}
+                  for n in trace(ref, db)["routes"][0]["narrators"] if not n["id"].startswith("COMPILER:")]
+        versions = [{"id": h["id"], "label": h["label"], "collection": h["collection"]}]
+        pivots = [{"id": x["ids"][0], "name": x["narrators"][0]} for x in layers]
+    else:
+        layers = db.query("transmission_breadth", family=fam)
+        versions = db.query("family_versions", family=fam)
+        pivots = [p for p in db.query("pivot_narrators", family=fam) if p["pivot"]]
+    # Only generations every version passes through can be a stage of the
+    # report's transmission as a whole; a generation that appears in some
+    # routes only (a compiler's teacher of a later generation) is not.
+    graded = [l for l in layers if l["generation"] is not None and l.get("covers_all", True)]
+    narrowest = min((l["breadth"] for l in graded), default=None)
+    single = [l["generation"] for l in graded if l["breadth"] == 1]
+    if narrowest == 1:
+        profile = "gharib"
+        note = (f"At generation(s) {', '.join(map(str, single))} a single narrator carries every version in "
+                "these six books. Classically this is a gharib (singular) report at that stage. Gharib "
+                "describes how scarce the transmission is, not whether it is reliable.")
+    elif narrowest == 2:
+        profile = "aziz"
+        note = "Never fewer than two narrators at any generation in these six books (the classical 'aziz shape)."
+    elif narrowest:
+        profile = "widespread"
+        note = (f"At least {narrowest} narrators at every generation in these six books. Whether that reaches "
+                "tawatur is a scholarly judgement ISNAD does not make.")
+    else:
+        profile, note = "unknown", "Generations are not recorded for these narrators."
+    return {
+        "report": _report_card(h), "family": fam, "versions": versions,
+        "collections": sorted({v["collection"] for v in versions}),
+        "layers": layers, "narrowest": narrowest, "profile": profile, "note": note,
+        "pivots": [{"id": p["id"], "name": p["name"], "generation": p.get("generation")} for p in pivots],
+    }
+
+
+def surgery(ref: str, remove: str, store: Store | None = None) -> dict:
+    """Remove one narrator: which versions of the report keep a route?"""
+    db = _db(store)
+    h = report(ref, db)
+    who = resolve_narrator(remove, db)
+    fam = h.get("family")
+    if fam:
+        rows = db.query("chain_surgery", family=fam, remove=who["id"])
+    else:
+        rows = db.run(
+            "MATCH (h:Hadith {id: $id}) OPTIONAL MATCH (h)-[t:THROUGH]->(:Narrator {id: $x}) "
+            "RETURN h.id AS id, h.label AS label, h.routes AS routes, "
+            "CASE WHEN t IS NULL THEN h.routes ELSE h.routes - size(t.routes) END AS surviving_routes, "
+            "t IS NULL OR NOT t.on_all_routes AS survives", id=h["id"], x=who["id"])
+    survived = [r for r in rows if r["survives"]]
+    return {
+        "report": _report_card(h), "removed": who, "versions": rows,
+        "total": len(rows), "surviving": len(survived), "lost": len(rows) - len(survived),
+        "routes_before": sum(r["routes"] or 0 for r in rows),
+        "routes_after": sum(r["surviving_routes"] or 0 for r in rows),
+    }
+
+
+def dependence(narrator: str, store: Store | None = None) -> dict:
+    """Corpus-wide: how many reports rest on this narrator alone?"""
+    db = _db(store)
+    who = resolve_narrator(narrator, db)
+    row = db.query("corpus_dependence", remove=who["id"])
+    out = row[0] if row else {"touched": 0, "sole_dependence": 0, "survive_by_other_routes": 0, "examples": []}
+    return {"narrator": who, **{k: v for k, v in out.items() if k != "narrator"}}
+
+
+def narrator(q: str, store: Store | None = None) -> dict:
+    db = _db(store)
+    who = resolve_narrator(q, db)
+    prof = db.query("narrator_profile", id=who["id"])[0]
+    teachers = db.run(
+        "MATCH (t:Narrator)-[a:TAUGHT]->(n:Narrator {id: $id}) RETURN t.id AS id, t.name_en AS name, "
+        "a.versions AS versions, a.evidence AS evidence, a.chronology AS chronology "
+        "ORDER BY versions DESC LIMIT 12", id=who["id"])
+    students = db.run(
+        "MATCH (n:Narrator {id: $id})-[a:TAUGHT]->(s:Narrator) RETURN s.id AS id, s.name_en AS name, "
+        "a.versions AS versions, a.evidence AS evidence, a.chronology AS chronology "
+        "ORDER BY versions DESC LIMIT 12", id=who["id"])
+    places = [p for p in prof["places"] if p.get("city")]
+    return {"narrator": who, "grades": [g for g in prof["grades"] if g.get("critic")], "places": places,
+            "teacher_count": prof["teachers"], "student_count": prof["students"],
+            "top_teachers": teachers, "top_students": students}
+
+
+def chronology_flags(limit: int = 20, store: Store | None = None) -> list[dict]:
+    return _db(store).query("chronology_flags", limit=limit)
+
+
+def critics_disagree(limit: int = 20, store: Store | None = None) -> list[dict]:
+    return _db(store).query("critics_disagree", limit=limit)
+
+
+def stats(store: Store | None = None) -> dict:
+    return _db(store).query("stats")[0]
