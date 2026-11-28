@@ -137,8 +137,8 @@ table.rows td { padding: 5px 6px; border-bottom: 1px solid var(--line-soft); col
 .card .x { position: absolute; top: 10px; right: 12px; border: 0; background: none; color: var(--faint); font-size: 18px; cursor: pointer; flex: none; padding: 0; }
 
 /* surgery HUD ------------------------------------------------------------ */
-.hud { position: fixed; left: 50%; top: 78px; transform: translateX(-50%); text-align: center; z-index: 5; pointer-events: none; animation: rise .35s ease both; }
-.hud .big { font-size: 46px; font-weight: 700; letter-spacing: -.02em; }
+.hud { position: fixed; right: 460px; top: 96px; text-align: right; z-index: 5; pointer-events: none; max-width: 300px; }
+.hud .big { font-size: 52px; font-weight: 700; letter-spacing: -.02em; }
 .hud .big .of { color: var(--faint); font-weight: 400; font-size: 26px; }
 .hud .sub { color: var(--muted); font-size: 13px; }
 .hud.dead .big { color: var(--crimson); }
@@ -176,8 +176,7 @@ table.rows td { padding: 5px 6px; border-bottom: 1px solid var(--line-soft); col
 
 .hidden { display: none !important; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.hud { transform: translateX(-50%); }
-@keyframes riseHud { from { opacity: 0; } to { opacity: 1; } }
+@keyframes riseHud { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .hud { animation: riseHud .35s ease both; }
 
 @media (max-width: 900px) {
