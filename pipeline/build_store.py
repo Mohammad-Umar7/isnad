@@ -17,7 +17,7 @@ Graph model (see docs/GRAPH_MODEL.md for the full picture):
   (:Hadith)-[:IN_COLLECTION]->(:Collection)
   (:Hadith)-[:VERSION_OF]->(:Family)            parallel versions of one report
   (:Hadith)-[:PARALLEL {containment}]->(:Hadith)
-  (:Hadith)-[:ROOT]->(:Narrator)                first transmitter of the chain
+  (:Hadith)-[:ROOT {route}]->(:Narrator)        first transmitter of each route
   (:Hadith)-[:THROUGH {routes}]->(:Narrator)    which of the report's routes
                                                 each narrator sits on
   (:Narrator)-[:TRANSMITTED {hadith, route}]->(:Narrator|:Compiler)
@@ -207,35 +207,32 @@ def main() -> int:
 
     # reports --------------------------------------------------------------
     recon = set()
-    roots = {}
-    adj = defaultdict(lambda: defaultdict(set))
+    roots: dict[str, dict[int, str]] = defaultdict(dict)  # report -> route -> first transmitter
+    route_hops: dict[str, dict[int, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for h in hops:
-        adj[h["hadith"]][h["teacher"]].add(h["student"])
+        route_hops[h["hadith"]][h["route"]].append(h)
         if h["reconstructed"]:
             recon.add(h["hadith"])
-        if h["pos"] == 0 and h["route"] == 0:
-            roots[h["hadith"]] = h["teacher"]
-    # Enumerate each report's complete routes (root -> compiler) once, so the
-    # graph can answer "which routes does this narrator sit on?" by plain
-    # traversal: (:Hadith)-[:THROUGH {routes}]->(:Narrator).
+        if h["pos"] == 0:
+            roots[h["hadith"]][h["route"]] = h["teacher"]
+    # Each route id is one complete recorded route (see pipeline/routes.py).
+    # Record, per report, which routes each narrator sits on so the graph can
+    # answer "which routes pass through this narrator?" by plain traversal:
+    # (:Hadith)-[:THROUGH {routes}]->(:Narrator).
     routes: dict[str, list[list[str]]] = {}
-    for hid, g in adj.items():
-        found, stack = [], [(roots.get(hid), [roots.get(hid)])]
-        while stack and len(found) < 64:
-            node, path = stack.pop()
-            for nxt in sorted(g.get(node, ())):
-                if nxt.startswith("COMPILER:"):
-                    found.append(path)
-                elif nxt not in path:
-                    stack.append((nxt, path + [nxt]))
-        routes[hid] = sorted(found, key=len)
+    for hid, by_route in route_hops.items():
+        routes[hid] = []
+        for k in sorted(by_route):
+            ordered = sorted(by_route[k], key=lambda x: x["pos"])
+            routes[hid].append([x["teacher"] for x in ordered])
     through = []
     for hid, rs in routes.items():
         on: dict[str, list[int]] = defaultdict(list)
         depth: dict[str, int] = {}
         for i, path in enumerate(rs):
             for pos, n in enumerate(path):
-                on[n].append(i)
+                if i not in on[n]:
+                    on[n].append(i)
                 depth[n] = min(depth.get(n, pos), pos)
         for n, idx in on.items():
             through.append({"h": hid, "n": n, "routes": idx, "on_all": len(idx) == len(rs), "pos": depth[n]})
@@ -261,9 +258,11 @@ def main() -> int:
     run(db, "UNWIND $rows AS r CREATE (h:Hadith) SET h = r", hadith_rows, "reports (Hadith)")
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (c:Collection {code: r.collection}) "
             "CREATE (h)-[:IN_COLLECTION]->(c)", hadith_rows, "IN_COLLECTION")
-    root_rows = [{"h": k, "n": v} for k, v in roots.items()]
-    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT]->(n)",
-        root_rows, "ROOT")
+    # one ROOT per route: a report can be transmitted from more than one
+    # Companion (al-Bukhari 3207: Abu Hurayra and Malik ibn Sa'sa'a)
+    root_rows = [{"h": k, "n": n, "route": r} for k, by in roots.items() for r, n in by.items()]
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) "
+            "CREATE (h)-[:ROOT {route: r.route}]->(n)", root_rows, "ROOT (per route)")
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) "
             "CREATE (h)-[:THROUGH {routes: r.routes, on_all_routes: r.on_all, pos: r.pos}]->(n)",
         through, "THROUGH")
