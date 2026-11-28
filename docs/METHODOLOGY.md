@@ -104,7 +104,9 @@ Lifetime overlap shows only that a meeting was possible, never that it
 happened. An impossible link points at a gap in the chain (*inqita'*), a
 dating error in the sources, or a mis-identified narrator. Example: the
 chains record Qatada (born ~60 AH) hearing from Abu Hurayra (died 57 AH);
-classical critics likewise treat Qatada's reports from Abu Hurayra as broken.
+classical critics likewise treat Qatada's reports from Abu Hurayra as broken,
+and al-Tirmidhi's own text of report 2069 says so: Qatada says "*I was told*
+that Abu Hurayra said", naming no source.
 
 ## 7. Report families
 
@@ -165,6 +167,12 @@ field, never their own rewording. No model is involved anywhere in the gate.
 
 * Narrator links are probabilistic; unlinked narrators (7%) show no grade.
 * Route repair is heuristic where the dictionaries are silent.
+* Co-narrators at the same level ("Zuhayr ibn Harb *and* Abu Ghassan told us")
+  are sometimes stored by the source as consecutive chain positions. ISNAD
+  does not split these yet, so a few hops join two peers rather than a
+  teacher and a student; they show as `recorded` (never `attested`), and a
+  date check on such a hop can raise a false flag. Sahih Muslim 783 is an
+  example.
 * Families depend on wording overlap; short or formulaic reports may join
   the wrong family or none.
 * English text exists mainly for Sahih al-Bukhari; English checks of other
