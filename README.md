@@ -115,10 +115,13 @@ graph LR
 | `relate` CLI with `--param` and stdin scripts | `relate query --read-only -d data/isnad --param ... < queries/x.cypher` |
 | MCP | `relate serve --mcp` for raw Cypher, plus ISNAD's own MCP server (`isnad/mcp_server.py`) for the gate and analyses |
 
-**One query pack, four surfaces.** Every analysis is a commented `.cypher` file
-in [`queries/`](queries/). The Python package, the CLI, the MCP server and the
-browser all run those same files, and the official `relate` binary runs them
-unchanged.
+**One query pack, every surface.** Every analysis is a commented `.cypher`
+file in [`queries/`](queries/). The Python package, the CLI and the MCP server
+run all 15, and the official `relate` binary runs them unchanged. The browser
+runs the 9 that touch the graph it loads (routes, breadth, pivots, surgery,
+weakest link, hop evidence, chronology, both searches) on Relate WebAssembly;
+the other six need data the page does not load (grades as `GRADED` edges,
+places, `THROUGH`).
 
 | query | question |
 |---|---|
