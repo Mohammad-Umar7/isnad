@@ -61,7 +61,7 @@ const frag = `
   void main() {
     vec4 t = texture2D(uTex, gl_PointCoord);
     float a = t.a * mix(uDim, 1.0, vGlow);
-    gl_FragColor = vec4(vColor * (0.55 + 0.9 * vGlow), a);
+    gl_FragColor = vec4(vColor * (0.5 + 0.75 * vGlow), a * 0.9);
   }`;
 
 export function buildGalaxy() {
@@ -77,8 +77,8 @@ export function buildGalaxy() {
     c.set(REGIONS[n.region].color);
     colors.set([c.r, c.g, c.b], i * 3);
     const v = n.versions || 0;
-    sizes[i] = 3.2 + Math.log2(1 + v) * 2.1;
-    glow[i] = Math.min(1, 0.18 + Math.log10(1 + v) / 3.2) * (n.region === "unknown" ? 0.6 : 1);
+    sizes[i] = Math.min(15, 3.0 + Math.log2(1 + v) * 1.55);
+    glow[i] = Math.min(0.85, 0.16 + Math.log10(1 + v) / 3.6) * (n.region === "unknown" ? 0.55 : 1);
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -94,7 +94,7 @@ export function buildGalaxy() {
   galaxy.add(points);
 
   // teacher -> student threads (links carried by 3+ reports), faint
-  const L = G.links.filter((l) => l.versions >= 3);
+  const L = G.links.filter((l) => l.versions >= 4);
   const lp = new Float32Array(L.length * 6);
   const lc = new Float32Array(L.length * 6);
   const ca = new THREE.Color(), cb = new THREE.Color();
@@ -109,7 +109,7 @@ export function buildGalaxy() {
   lg.setAttribute("position", new THREE.BufferAttribute(lp, 3));
   lg.setAttribute("color", new THREE.BufferAttribute(lc, 3));
   linkLines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false,
+    vertexColors: true, transparent: true, opacity: 0.04, blending: THREE.AdditiveBlending, depthWrite: false,
   }));
   galaxy.add(linkLines);
 
@@ -201,5 +201,5 @@ export function clearSelection() {
 
 export function showGalaxy(on) {
   galaxy.visible = on;
-  if (on) flyTo([0, 330, 640], [0, -20, 0], 1800);
+  if (on) flyTo([0, 520, 900], [0, -20, 0], 1800);
 }
