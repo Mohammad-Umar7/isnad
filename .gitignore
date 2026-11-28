@@ -29,3 +29,7 @@ data/derived/
 
 # local dev tooling
 .claude/
+
+# Relate serve writes an auth token beside the store
+data/*.auth-token
+*.auth-token
