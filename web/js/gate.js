@@ -1,0 +1,166 @@
+// The verification gate, in the browser. A port of isnad/verify.py with the
+// same verdicts and thresholds: candidates come from Relate's fulltext
+// SEARCH (search_matn_ar.cypher / search_text_en.cypher), then each one is
+// aligned word by word with the quotation.
+//
+//   VERIFIED   the wording occurs in a stored report and its chain resolves
+//   ALTERED    a stored report matches closely but words were added/changed
+//   NOT_FOUND  no report in the indexed collections carries this wording
+//
+// NOT_FOUND never claims fabrication, and paraphrases are not diffed.
+
+import { query, loadEnglish } from "./db.js";
+import { G } from "./data.js";
+
+const ARABIC = /[؀-ۿ]/;
+const EN_STOP = new Set(("a an the and or of to in on for with by from at as is was were be been are it its this that " +
+  "these those he she they them his her their him i me my we our you your said say says saying upon unto who whom " +
+  "which what when then there so not no do did does has have had will would shall should may might can could").split(" "));
+const AR_STOP = new Set(["و", "في", "من", "علي", "الي", "عن", "ان", "قال", "ما", "لا", "يا", "ثم", "فقال", "قالت", "او", "اذا", "لم", "قد"]);
+
+export function fold(s) {
+  return (s || "")
+    .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+export const language = (t) => {
+  const letters = [...t].filter((c) => /\p{L}/u.test(c));
+  if (!letters.length) return "en";
+  return letters.filter((c) => ARABIC.test(c)).length / letters.length > 0.3 ? "ar" : "en";
+};
+
+function tokens(text, lang) {
+  const out = [];
+  for (const raw of (text || "").split(/\s+/)) {
+    const norm = lang === "ar" ? fold(raw) : raw.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]/g, "");
+    if (norm) out.push({ show: raw, norm });
+  }
+  return out;
+}
+
+function searchTerms(q, lang) {
+  const stop = lang === "ar" ? AR_STOP : EN_STOP;
+  const words = [];
+  const seen = new Set();
+  for (const t of q) {
+    if (stop.has(t.norm) || t.norm.length < 2 || seen.has(t.norm)) continue;
+    seen.add(t.norm);
+    words.push(t.norm);
+  }
+  const keep = new Set([...words].sort((a, b) => b.length - a.length).slice(0, 14));
+  return words.filter((w) => keep.has(w)).join(" ");
+}
+
+// longest common subsequence alignment -> matched pairs
+function lcs(a, b) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const pairs = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { pairs.push([i, j]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
+function align(q, src) {
+  const pairs = lcs(q.map((t) => t.norm), src.map((t) => t.norm));
+  const blocks = [];
+  for (const [i, j] of pairs) {
+    const last = blocks[blocks.length - 1];
+    if (last && last.i + last.size === i && last.j + last.size === j) last.size++;
+    else blocks.push({ i, j, size: 1 });
+  }
+  const matched = pairs.length;
+  const longest = Math.max(0, ...blocks.map((b) => b.size));
+  const anchors = blocks.filter((b) => b.size >= Math.min(3, longest));
+  const lo = anchors.length ? anchors[0].j : 0;
+  const hi = anchors.length ? anchors[anchors.length - 1].j + anchors[anchors.length - 1].size : 0;
+  return {
+    matched, longest, coverage: q.length ? matched / q.length : 0,
+    contiguous: q.length ? longest / q.length : 0, window: [lo, hi],
+    precision: hi > lo ? matched / (hi - lo) : 0,
+  };
+}
+
+function diff(q, src, [lo, hi]) {
+  const s = src.slice(lo, hi);
+  const pairs = lcs(s.map((t) => t.norm), q.map((t) => t.norm));
+  const ops = [];
+  let i = 0, j = 0;
+  const push = (op, source, quote) => {
+    const last = ops[ops.length - 1];
+    if (last && last.op === op) { last.source += source ? " " + source : ""; last.quote += quote ? " " + quote : ""; }
+    else ops.push({ op, source: source || "", quote: quote || "" });
+  };
+  for (const [pi, pj] of [...pairs, [s.length, q.length]]) {
+    const dropped = s.slice(i, pi).map((t) => t.show).join(" ");
+    const added = q.slice(j, pj).map((t) => t.show).join(" ");
+    if (dropped && added) push("changed", dropped, added);
+    else if (dropped) push("dropped", dropped, "");
+    else if (added) push("added", "", added);
+    if (pi < s.length) push("same", s[pi].show, q[pj].show);
+    i = pi + 1; j = pj + 1;
+  }
+  return ops.map((o) => ({ ...o, source: o.source.trim(), quote: o.quote.trim() }));
+}
+
+export async function verify(raw) {
+  const quote = (raw || "").trim().replace(/^["“”«»]+|["“”«»]+$/g, "").trim();
+  const lang = language(quote);
+  const q = tokens(quote, lang);
+  const base = { quote, language: lang };
+  if (q.length < 4) return { ...base, verdict: "NOT_FOUND", reason: "Too short to check: give at least four words of the text." };
+
+  let hits, field;
+  if (lang === "ar") {
+    hits = await query("search_matn_ar", { q: searchTerms(q, lang), limit: 25 });
+    field = "matn_fold";
+  } else {
+    await loadEnglish();
+    hits = await query("search_text_en", { q: searchTerms(q, lang), limit: 25 });
+    field = "text_en";
+  }
+  const scored = hits.map((h) => {
+    const src = tokens(h[field] || "", lang);
+    const a = align(q, src);
+    return { score: a.coverage * 0.7 + a.contiguous * 0.3, h, src, a };
+  }).sort((x, y) => y.score - x.score);
+  const candidates = scored.slice(0, 5).map(({ h, a }) => ({ id: h.id, label: h.label, coverage: a.coverage }));
+  const scope = lang === "ar" ? "the Arabic texts of the six collections" : "the English translations in this store";
+
+  if (!scored.length || scored[0].a.matched < 4 || scored[0].a.coverage < 0.5) {
+    return { ...base, verdict: "NOT_FOUND", candidates,
+      reason: `No report in ${scope} carries this wording. That does not show the text is fabricated, only that it cannot be presented as sourced from these collections.` };
+  }
+  const best = scored[0];
+  const rep = G.reportById.get(best.h.id);
+  const match = {
+    id: best.h.id, label: best.h.label, stored_text: best.h[field], language: lang, coverage: best.a.coverage,
+    family: rep?.family, routes: rep?.routes, versions: rep?.family ? G.membersOf.get(rep.family).length : 1,
+    collections: rep?.family ? G.familyById.get(rep.family).collections : [rep?.collection],
+  };
+  const exact = best.a.contiguous >= 0.97 || (best.a.coverage >= 0.98 && best.a.precision >= 0.95);
+  const resolved = (rep?.routes || 0) > 0;
+  if (exact && resolved) {
+    return { ...base, verdict: "VERIFIED", match, candidates,
+      reason: `The wording occurs in ${best.h.label}, whose chain resolves in the graph (${rep.routes} route${rep.routes > 1 ? "s" : ""}).` };
+  }
+  if (exact) return { ...base, verdict: "ALTERED", match, diff: [], reason: `The wording occurs in ${best.h.label}, but its chain does not resolve.` };
+  const a = best.a;
+  if (!(a.coverage >= 0.6 && a.precision >= 0.8 && a.matched >= 6 && a.longest >= 5)) {
+    return { ...base, verdict: "NOT_FOUND", candidates, closest: match,
+      reason: `No stored text carries this wording closely enough to verify it. It may paraphrase or translate ${best.h.label} differently; quote that report's stored text instead.` };
+  }
+  const ops = diff(q, best.src, a.window);
+  const added = ops.filter((d) => (d.op === "added" || d.op === "changed") && d.quote).map((d) => `“${d.quote}”`);
+  return { ...base, verdict: "ALTERED", match, candidates, diff: ops,
+    reason: `Closest report is ${best.h.label} (${Math.round(a.coverage * 100)}% of the quotation's words, in order), but the quotation ${added.length ? "adds or changes " + added.slice(0, 3).join(", ") : "differs from the stored text"}.` };
+}
