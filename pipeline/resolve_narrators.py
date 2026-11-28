@@ -64,6 +64,17 @@ def prefix_len(a: list[str], b: list[str]) -> int:
     return n
 
 
+def block_key(tokens: list[str]) -> tuple | None:
+    """Blocking key: ism + ibn/bint + father ("يحيي بن سعيد"), or for a
+    name known only by its kunya, the kunya plus the next token
+    ("ابو_هند البجلي")."""
+    if len(tokens) >= 3 and tokens[1] in ("بن", "بنت"):
+        return tuple(tokens[:3])
+    if len(tokens) >= 2 and tokens[0].startswith(("ابو_", "ام_")):
+        return tuple(tokens[:2])
+    return None
+
+
 class ArIndex:
     def __init__(self, ar: list[dict]):
         self.rows = {r["ar_id"]: r for r in ar}
@@ -79,8 +90,9 @@ class ArIndex:
             toks: set[str] = set()
             for f in forms:
                 toks |= {t for t in f if t != "بن"}
-                if len(f) >= 3 and f[1] == "بن":
-                    self.by_key[tuple(f[:3])].add(r["ar_id"])
+                key = block_key(f)
+                if key:
+                    self.by_key[key].add(r["ar_id"])
             toks |= {fold(n) for n in r.get("nisbas", [])}
             self.tokens[r["ar_id"]] = toks
             self.places[r["ar_id"]] = {fold(c) for c in r["lived"] + r["died_in"]}
@@ -88,9 +100,9 @@ class ArIndex:
     def candidates(self, sh: dict) -> set[int]:
         out: set[int] = set()
         for name in (sh.get("name_ar"), sh.get("popular_name")):
-            t = name_tokens(name)
-            if len(t) >= 3 and t[1] == "بن":
-                out |= self.by_key.get(tuple(t[:3]), set())
+            key = block_key(name_tokens(name))
+            if key:
+                out |= self.by_key.get(key, set())
         return out
 
 
