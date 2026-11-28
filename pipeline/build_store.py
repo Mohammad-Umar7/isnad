@@ -18,6 +18,8 @@ Graph model (see docs/GRAPH_MODEL.md for the full picture):
   (:Hadith)-[:VERSION_OF]->(:Family)            parallel versions of one report
   (:Hadith)-[:PARALLEL {containment}]->(:Hadith)
   (:Hadith)-[:ROOT]->(:Narrator)                first transmitter of the chain
+  (:Hadith)-[:THROUGH {routes}]->(:Narrator)    which of the report's routes
+                                                each narrator sits on
   (:Narrator)-[:TRANSMITTED {hadith, route}]->(:Narrator|:Compiler)
                                                 one hop of one recorded chain
   (:Narrator)-[:TAUGHT {evidence, versions}]->(:Narrator)
@@ -194,15 +196,39 @@ def main() -> int:
             rows, f"places ({rel})")
 
     # reports --------------------------------------------------------------
-    routes = defaultdict(set)
     recon = set()
     roots = {}
+    adj = defaultdict(lambda: defaultdict(set))
     for h in hops:
-        routes[h["hadith"]].add(h["route"])
+        adj[h["hadith"]][h["teacher"]].add(h["student"])
         if h["reconstructed"]:
             recon.add(h["hadith"])
         if h["pos"] == 0 and h["route"] == 0:
             roots[h["hadith"]] = h["teacher"]
+    # Enumerate each report's complete routes (root -> compiler) once, so the
+    # graph can answer "which routes does this narrator sit on?" by plain
+    # traversal: (:Hadith)-[:THROUGH {routes}]->(:Narrator).
+    routes: dict[str, list[list[str]]] = {}
+    for hid, g in adj.items():
+        found, stack = [], [(roots.get(hid), [roots.get(hid)])]
+        while stack and len(found) < 64:
+            node, path = stack.pop()
+            for nxt in sorted(g.get(node, ())):
+                if nxt.startswith("COMPILER:"):
+                    found.append(path)
+                elif nxt not in path:
+                    stack.append((nxt, path + [nxt]))
+        routes[hid] = sorted(found, key=len)
+    through = []
+    for hid, rs in routes.items():
+        on: dict[str, list[int]] = defaultdict(list)
+        depth: dict[str, int] = {}
+        for i, path in enumerate(rs):
+            for pos, n in enumerate(path):
+                on[n].append(i)
+                depth[n] = min(depth.get(n, pos), pos)
+        for n, idx in on.items():
+            through.append({"h": hid, "n": n, "routes": idx, "on_all": len(idx) == len(rs), "pos": depth[n]})
     coll_name = {c["code"]: c["name"] for c in collections}
     hadith_rows = []
     for h in hadith:
@@ -220,7 +246,7 @@ def main() -> int:
             "matn_fold": fold(m.get("matn_ar")), "text_en": h.get("text_en") or h.get("full_en"),
             "text_en_source": "matn" if h.get("text_en") else ("full" if h.get("full_en") else None),
             "url": h["url"], "family": m.get("family"), "chain_len": h.get("chain_len", 0),
-            "routes": len(routes.get(h["id"], ())) or 0, "reconstructed": h["id"] in recon,
+            "routes": len(routes.get(h["id"], ())), "reconstructed": h["id"] in recon,
         })
     run(db, "UNWIND $rows AS r CREATE (h:Hadith) SET h = r", hadith_rows, "reports (Hadith)")
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (c:Collection {code: r.collection}) "
@@ -228,6 +254,9 @@ def main() -> int:
     root_rows = [{"h": k, "n": v} for k, v in roots.items()]
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT]->(n)",
         root_rows, "ROOT")
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) "
+            "CREATE (h)-[:THROUGH {routes: r.routes, on_all_routes: r.on_all, pos: r.pos}]->(n)",
+        through, "THROUGH")
 
     fam_rows = [{"id": f["id"], "size": f["size"], "collections": f["collections"],
                  "n_collections": len(f["collections"]), "first": f["members"][0]} for f in families]
