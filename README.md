@@ -59,10 +59,10 @@ versions of it across all six books**, and the graph shows its shape:
 | | |
 |---|---|
 | ![The chain tower of Sahih al-Bukhari 1](docs/img/tower.jpg) | **1. Where is the transmission thin?** Generations 1, 2, 5 and 6 are carried by a single narrator each (Umar, Alqama, Muhammad ibn Ibrahim, Yahya ibn Sa'id), then it fans out to 12 narrators. Classically this is a *gharib* report at those stages, which describes scarcity, not weakness: al-Bukhari opens his *Sahih* with it. |
-| ![Removing Malik ibn Anas: 10 of 14 versions survive](docs/img/surgery-malik.jpg) | **2. Whom does the evidence depend on?** Remove Yahya ibn Sa'id: **0 of 14** versions keep a route (top image). Remove Malik ibn Anas: **10 of 14** survive, because other students of Yahya carried it too. Bottleneck versus redundancy, as one Cypher query. Corpus-wide, 490 of the 523 reports Yahya appears in rest on him alone. |
+| ![Removing Malik ibn Anas: 10 of 14 versions survive](docs/img/surgery-malik.jpg) | **2. Whom does the evidence depend on?** Remove Yahya ibn Sa'id: **0 of 14** versions keep a route (top image). Remove Malik ibn Anas: **10 of 14** survive, because other students of Yahya carried it too. Bottleneck versus redundancy, as one Cypher query. Corpus-wide, 493 of the 525 reports Yahya appears in rest on him alone. |
 | ![The gate catching an inserted clause](docs/img/verify-altered.jpg) | **3. Is this quotation sourced?** An AI adds "and the deed most beloved to Allah is fasting" to that hadith. The gate finds the closest stored report and shows exactly which words were added. A synthetic chain-letter sentence returns NOT FOUND, never "fabricated": six books are not every book. |
 
-And a fourth the graph answers by itself: **194 teacher → student links are
+And a fourth the graph answers by itself: **190 teacher → student links are
 chronologically impossible** on the recorded dates. Example: the chains have
 Qatada (born ~60 AH) hearing from Abu Hurayra (died 57 AH), a link classical
 critics also treat as broken. `isnad flags` lists them all.
@@ -87,14 +87,14 @@ transmission leave the Hijaz for Iraq, al-Sham and Khurasan.*
   WebAssembly build holds the graph **in memory** (`:memory:`), loaded from
   `web/data/`, because a static page has no filesystem.
 * **What the graph models:** 45,016 nodes (`Hadith`, `Narrator`, `Family`,
-  `Collection`, `Compiler`, `Critic`, `City`) and 563,554 relationships
+  `Collection`, `Compiler`, `Critic`, `City`) and 574,257 relationships
   (`TRANSMITTED`, `THROUGH`, `TAUGHT`, `ROOT`, `VERSION_OF`, `PARALLEL`,
   `GRADED`, `LIVED_IN`, ...). Full model: [docs/GRAPH_MODEL.md](docs/GRAPH_MODEL.md).
 
 ```mermaid
 graph LR
   H[Hadith 34,457] -- VERSION_OF --> F[Family 3,653]
-  H -- ROOT --> N[Narrator 6,786]
+  H -- "ROOT {route}" --> N[Narrator 6,786]
   H -- "THROUGH {routes}" --> N
   N -- "TRANSMITTED {hadith, route}" --> N
   N -- "TRANSMITTED" --> P[Compiler 6]
@@ -218,7 +218,7 @@ the model's words.
 
 ```bash
 python pipeline/run_all.py      # about two minutes
-pytest                           # 36 tests, including the Bukhari 1 facts
+pytest                           # 44 tests, including the Bukhari 1 facts and route identity
 ```
 
 ## Where the data lives
