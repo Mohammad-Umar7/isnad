@@ -232,7 +232,7 @@ pytest                           # 821 tests, including the Bukhari 1 facts, rou
 | path | what |
 |---|---|
 | `data/isnad/` | **the persistent Relate store** (directory mode): `manifest.json`, `nodes/*.parquet`, `relationships/*.parquet`, `wal/` |
-| [`isnad.rl`](https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.3.0) (release asset) | the same graph as a **single-file** Relate bundle, 138 MB: `relate --read-only -d isnad.rl ...` or `ISNAD_STORE=isnad.rl isnad ...` |
+| [`isnad.rl`](https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.4.0) (release asset) | the same graph as a **single-file** Relate bundle, 147 MB: `relate --read-only -d isnad.rl ...` or `ISNAD_STORE=isnad.rl isnad ...` |
 | `web/data/*.json` | the graph exported from the store for the in-browser explorer |
 | `queries/*.cypher` | the query pack shared by every surface |
 | `data/raw/`, `data/derived/` | downloaded sources and pipeline intermediates (git-ignored, rebuilt by `pipeline/run_all.py`) |

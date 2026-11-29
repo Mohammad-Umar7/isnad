@@ -13,7 +13,7 @@ ISNAD: Transmission Integrity Engine
 * Live demo (Relate WASM in the browser): https://mohammad-umar7.github.io/isnad/
 * Bukhari 1 deep link: https://mohammad-umar7.github.io/isnad/#SB-HD0001
 * Code: https://github.com/Mohammad-Umar7/isnad (topics `relate`, `relate-neo4j-hackathon`)
-* Single-file store: https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.3.0
+* Single-file store: https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.4.0
 * Video: (add the YouTube link)
 
 ## About the project
@@ -110,8 +110,9 @@ never entered". We entered it, and pointed it at AI.
   recorded date rules out, such as Ibrahim al-Nakha'i narrating from Ibn
   Mas'ud, which the classical critics also call *mursal*.
 * One query pack shared by every surface, and route identity proven: all
-  44,927 routes walk exactly one path. 821 tests run in CI against the
-  committed store, including validators over every route.
+  44,927 routes walk exactly one path. 821 tests; 783 of them run in CI against the
+  committed store (the rest need the raw sources), including validators over
+  every route.
 * A zero-install live demo with real Relate, not a mock.
 
 ### What we learned
