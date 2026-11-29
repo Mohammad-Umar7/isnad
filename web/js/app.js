@@ -284,14 +284,18 @@ function gradingHtml(rep) {
   const classes = new Set(grades.map((g) => g.class));
   const differ = (classes.has("sahih") || classes.has("hasan")) && (classes.has("daif") || classes.has("mawdu"));
   const why = (g) => gradeNotes?.[rep.idx]?.[g.by];
+  // one scholar's grade printed differently by the two sites: show both, named
+  const twice = new Set(grades.map((g) => g.by).filter((b, i, a) => a.indexOf(b) !== i));
+  const site = (g) => (ARABIC.test(g.grade) ? "islamicurdubooks.com" : "sunnah.com");
   return (differ ? `<div class="differ">Scholars differ on this report</div>` : "") +
     grades.map((g) => {
       const ar = ARABIC.test(g.grade);
       const gloss = GLOSS[g.grade.trim()];
-      return `<span class="hgrade"><span class="hg-by">${esc(GRADER[g.by] || g.by)}:</span><span class="hg ${esc(g.class)}" title="${esc(GRADER_NOTE[g.by] || "")}">` +
+      return `<span class="hgrade"><span class="hg-by">${esc(GRADER[g.by] || g.by)}${twice.has(g.by) ? ` <i>(${site(g)})</i>` : ""}:</span><span class="hg ${esc(g.class)}" title="${esc(GRADER_NOTE[g.by] || "")}">` +
         `${ar ? `<span class="ar" lang="ar" dir="rtl">${esc(g.grade)}</span>` : esc(g.grade)}${gloss && gloss !== g.grade ? ` · ${esc(gloss)}` : ""}</span>` +
         (why(g) ? `<details class="why"><summary>his reasons</summary><span class="ar" lang="ar" dir="rtl">${esc(why(g))}</span></details>` : "") + `</span>`;
     }).join("") +
+    (twice.size ? `<span class="hg-note warn-note">The two sites print ${[...twice].map((b) => GRADER[b] || b).join(", ")}'s grade differently; one of them has copied it wrong.</span>` : "") +
     `<span class="hg-note">Each grade is that scholar's, as shown on ${[...new Set(grades.map((g) => g.by === "darussalam" || (g.by === "albani" && rep.collection === "SD") ? "sunnah.com" : "islamicurdubooks.com"))].join(" and ")}. ISNAD does not grade.</span>` + noteHtml(rep);
 }
 

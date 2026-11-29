@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 · 2026-11-29 · three named graders, 499 chains corrected by hand, 17 agent tools
+
+* Grades by al-Albani and Hafiz Zubair Ali Za'i for every report of the
+  four Sunan, verbatim from the page each report was taken from
+  (islamicurdubooks.com), beside the Darussalam edition's; "scholars differ"
+  where they disagree; Za'i's own reasons one click away. Al-Albani's two
+  sources agree on 99.9%; where they do not, both are shown with their site.
+* 499 chains corrected by hand from the Arabic
+  (`data/references/chain_corrections.json`, each with the words it rests
+  on and a test): 491 rebuilt, 9 namesakes retagged, 57 with a hop the text
+  does not state removed; 5 misread narrator dates corrected. Story-framed
+  chains stopping short of their Companion: 309 → 24; links the dates rule
+  out: 23 / 26 → 18 / 6.
+* MCP: `get_report`, `report_grades`, `search_by_topic`, `report_versions`,
+  `scholars_differ`, `transmission_path`, `shared_links` (17 tools).
+
 ## 0.3.0 · 2026-11-29 · named grades, Ibn Hajar's generations, a calmer explorer
 
 * Report grades for the four Sunan, always with the scholar's name: al-Albani

@@ -111,6 +111,21 @@ Da'if"); only spelling variants of one word are unified. Al-Bukhari and
 Muslim carry no grade line; the site says what the two books set out to
 include instead.
 
+**Al-Albani and Zubair Ali Za'i, all four Sunan.** Every hadith page of the
+four Sunan on islamicurdubooks.com, the site our reports and chains come
+from, ends with «قال الشيخ الألباني: …» and «قال الشيخ زبير على زئي: …».
+`pipeline/urdubooks_grades.py` reads those two lines from the very page each
+report was taken from (same book, same number, so no matching is involved),
+keeps them verbatim (Za'i's reasons and source too: «إسناده ضعيف … انوار
+الصحيفة، صفحه 146»), and drops what is not a grade (placeholders, «سكت عنه
+الشيخ»): 38,145 grades. Al-Albani's Abu Dawud grades appear on both sites;
+they agree on 4,871 of 4,876 (99.9%), and where they disagree (5 reports,
+Abu Dawud 481-498) both are shown, each with its site, and the page says
+one site has copied it wrong. The Darussalam edition's
+grade is not Za'i's (Ibn Majah 2217: Darussalam Da'if, Za'i Sahih), so the
+three graders stay apart, and the site says "scholars differ" where one
+calls a report sound and another weak.
+
 **The compiler's own note.** Abu Dawud, al-Tirmidhi, an-Nasa'i and
 al-Bukhari often end a report with their own remark ("qala Abu Dawud: hadha
 mursal, Khalid ibn Duraik lam yudrik A'isha"; al-Tirmidhi's "hadha hadith
