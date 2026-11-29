@@ -11,6 +11,7 @@ skipped without it.
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 
@@ -18,20 +19,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived"
-HAVE_DERIVED = (DERIVED / "hops.jsonl").exists() and (DERIVED / "chains.jsonl").exists()
+# ISNAD_TEST_FROM_STORE=1 runs the store path locally, as CI does
+HAVE_DERIVED = ((DERIVED / "hops.jsonl").exists() and (DERIVED / "chains.jsonl").exists()
+                and not os.environ.get("ISNAD_TEST_FROM_STORE"))
 COMPILER_BORN = {"SB": 194, "SM": 204, "SD": 202, "JT": 209, "SN": 215, "IM": 209}  # AH
 
-# Reports whose text itself cannot be read as a direct hearing by the
-# compiler, for reasons outside the parser: the source tagged the wrong person
-# or skipped the compiler's teacher, or the text is garbled. Listed so that a
-# new failure is noticed; see docs on the audit for each.
+# Reports whose compiler's teacher fails the dates or generations because
+# the source records are wrong, not the reading of the isnad. Each must be a
+# genuine source defect; a new entry needs a one-line reason.
 KNOWN_IMPLAUSIBLE_TEACHER = {
-    "IM-HD2695",  # "haddathana abi wa Abu Mu'awiya": the father (Ibn Numayr) also tagged as Ibn Majah's teacher
-    "IM-HD3360",  # al-Jazari, Ibn Majah's teacher, coded generation 8 by the source
-    "SD-HD1371",  # Abu Dawud's "wa rawahu Malik ..." note read inside the isnad
-    "SD-HD2218",  # a note naming an early narrator after the isnad, without the Prophet
-    "SD-HD4946",  # "wa qala Wasil: huddithtu an Abi Salih": an unnamed link
-    "SM-HD4529",  # "Ibn Numayr" (the son) tagged as his father Abd Allah ibn Numayr
+    "IM-HD3360",  # Abd al-Rahman ibn Abd Allah al-Jazari, Ibn Majah's teacher (he hears Affan), coded generation 8
+    "SD-HD2218",  # Muhammad ibn al-Wazir al-Misri, Abu Dawud's teacher ("qara'tu ala"), coded generation 8
+    "JT-HD2316",  # Sulayman ibn Abd al-Jabbar, al-Tirmidhi's teacher (tabaqa 11): dictionary death 151-160 is a date error
+    "JT-HD3870",  # the same Sulayman ibn Abd al-Jabbar date error
 }
 
 
@@ -45,7 +45,12 @@ def corpus(request):
     """{hadith: {route: [hop, ...] in order}} and {narrator: (generation, died)}."""
     if HAVE_DERIVED:
         rows = _jsonl("hops.jsonl")
-        nar = {n["id"]: (n.get("generation"), n.get("death_year")) for n in _jsonl("narrators_sh.jsonl")}
+        import routes as RT
+
+        sh = {n["id"]: n for n in _jsonl("narrators_sh.jsonl")}
+        # the same dates as the store: the latest death any recorded opinion allows
+        died = RT.latest_deaths(sh, _jsonl("narrator_links.jsonl"), _jsonl("narrators_ar.jsonl"))
+        nar = {i: (n.get("generation"), died.get(i)) for i, n in sh.items()}
     else:
         store = request.getfixturevalue("store")
         rows = store.run(
@@ -53,7 +58,10 @@ def corpus(request):
             "t.id AS teacher, s.id AS student, r.reconstructed AS reconstructed, r.kind AS kind, "
             "r.inherited AS inherited, r.partial AS partial, r.via AS via")
         nar = {r["id"]: (r["g"], r["d"]) for r in
-               store.run("MATCH (n:Narrator) RETURN n.id AS id, n.generation AS g, n.death_year AS d")}
+               # the latest death any recorded opinion allows (the store's death_year
+               # is the dictionary's chosen opinion, not SemanticHadith's year)
+               store.run("MATCH (n:Narrator) RETURN n.id AS id, n.generation AS g, "
+                         "coalesce(n.death_max, n.death_year) AS d")}
     routes: dict[str, dict[int, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for r in rows:
         r.setdefault("kind", None)
@@ -111,7 +119,7 @@ def test_inferred_hops_respect_generation_order(corpus):
     for hid, rs in routes.items():
         for hs in rs.values():
             for h in hs:
-                if h["via"] in ("convergence", "attested", "generation") and not h["student"].startswith("COMPILER"):
+                if h["via"] in ("convergence", "attested", "generation", "elliptical") and not h["student"].startswith("COMPILER"):
                     gt, gs = gen(corpus, h["teacher"]), gen(corpus, h["student"])
                     if gt and gs and gt - gs >= 2:
                         bad.add((hid, h["teacher"], h["student"]))
