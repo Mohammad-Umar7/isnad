@@ -10,6 +10,14 @@
 * The compiler's own remark after a report, verbatim (4,418 reports:
   al-Tirmidhi's "hasan sahih", Abu Dawud's "this is mursal" …), shown under
   the grade.
+* Chains: a teacher's note inside the chain («قال أبو بكر: حدثنا …») no longer
+  ends it, parallel routes after a Companion are read where the text or the
+  dictionaries say where they join, and narrative chains reach their
+  Companion; 6 hops drawn from wording variants removed. 188 reports
+  changed, all read, a random 20 checked against the Arabic (20 correct).
+* Citations: 14 corrected (a record matched to a repeat elsewhere in the
+  book, sunnah.com's own mistyped numbers), Muslim's two-letter sub-numbers
+  linked to their own entry.
 * Generations are Ibn Hajar's twelve wherever the narrator is linked to his
   entry (the source differed for 11%): Bukhari 1 is gharib at generations 1,
   2, 4 and 5.
@@ -19,7 +27,7 @@
 * Explorer: legend folded by default, a shorter narrator card with the rest
   under "More", the generation chart folded, era names on the tower,
   plain-language hop checks, the honorific ﷺ drawn in one web font.
-* Graph counts in the docs corrected (46,583 nodes, 624,537 relationships).
+* Graph counts in the docs corrected (46,583 nodes, 625,663 relationships).
 
 ## 0.2.0 · 2026-11-29 · accuracy audit
 

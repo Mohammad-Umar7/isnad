@@ -41,13 +41,13 @@ marks them with double spaces) and aligns it to the source's tag (203,605 of
   `CORROBORATES`, never as hops; a compiler's citation without a chain
   (*muʿallaq*, al-Bukhari's «وقال فلان») is marked `kind: muallaq`;
 * a "with this isnad" record (بهذا الإسناد) inherits the upper chain from
-  the record it points back to, marked `inherited` (1,154 of 1,371).
+  the record it points back to, marked `inherited` (1,202 records).
 
 Only where the text gives no joining point does the parser fall back to the
 dictionaries' teacher lists or to generation order, and those hops are
-marked `reconstructed` (6,047 of 243,265 hops). Result: 44,679 routes, 7,045
-reports with more than one route, 6,272 corroborations, 355 *muʿallaq*
-routes, 321 routes that stop short of their origin (`partial`).
+marked `reconstructed` (6,171 of 244,250 hops). Result: 44,742 routes, 7,090
+reports with more than one route, 5,901 corroborations, 355 *muʿallaq*
+routes, 293 routes that stop short of their origin (`partial`).
 
 **Route identity.** Every route is stored complete under its own id and
 starts at its own `ROOT {route}` edge, so a query that follows one id walks
