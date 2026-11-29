@@ -14,7 +14,7 @@
 // that survive; the version counts come from chain_surgery.cypher, run by
 // Relate in the worker.
 
-import { THREE, scene, camera, raycaster, pointer, onFrame, onClick, label, glowTexture, flyTo } from "./scene.js";
+import { THREE, scene, camera, raycaster, pointer, onFrame, onClick, label, glowTexture, flyTo, fit } from "./scene.js";
 import { G, rankColor, COLLECTIONS } from "./data.js";
 import { cypher, loadHops, query } from "./db.js";
 
@@ -49,7 +49,8 @@ export async function openFamily(reportsInFamily, title) {
   await loadHops(reportsInFamily.map((r) => r.idx), key);
   const hops = await cypher(
     "MATCH (t)-[r:TRANSMITTED]->(s) WHERE r.hadith IN $ids " +
-      "RETURN t.id AS t, s.id AS s, r.hadith AS h, r.route AS route",
+      "RETURN t.id AS t, s.id AS s, r.hadith AS h, r.route AS route, r.kind AS kind, " +
+      "r.reconstructed AS rc, r.inherited AS inh",
     { ids },
     "tower: transmission subgraph",
   );
@@ -177,8 +178,11 @@ function build(reports, hops, title) {
     const pts = [];
     for (let i = 0; i <= 96; i++) pts.push(new THREE.Vector3(Math.cos((i / 96) * Math.PI * 2) * r, Y(g), Math.sin((i / 96) * Math.PI * 2) * r));
     tower.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), guideMat));
+    // generation labels hang off the left of each ring (right-aligned) and
+    // narrator names off the right of each node, so the two never collide
     const l = label(`gen ${g} · ${k} narrator${k > 1 ? "s" : ""}`, "node-label ring");
-    l.position.set(-(r + 22), Y(g), 0);
+    l.position.set(-(r + 10), Y(g), 0);
+    l.center.set(1, 0.5);
     tower.add(l);
   }
 
@@ -206,7 +210,7 @@ function build(reports, hops, title) {
       mesh.scale.setScalar(s);
       if (pivots.has(id) || layers.get(gen.get(id))?.length === 1) {
         const l = label(n?.name || id, "node-label pivot");
-        l.position.set(0, s + 2, 0);
+        l.center.set(0, 0.5); // left edge at the node; CSS padding clears the sphere
         // names are clickable too: easier than hitting a small sphere
         l.element.style.pointerEvents = "auto";
         l.element.style.cursor = "pointer";
@@ -238,8 +242,13 @@ function build(reports, hops, title) {
   const pairs = new Map();
   for (const h of hops) {
     const k = `${h.t}>${h.s}`;
-    if (!pairs.has(k)) pairs.set(k, { t: h.t, s: h.s, reports: new Set() });
-    pairs.get(k).reports.add(h.h);
+    if (!pairs.has(k)) pairs.set(k, { t: h.t, s: h.s, reports: new Set(), stated: false, muallaq: true });
+    const p = pairs.get(k);
+    p.reports.add(h.h);
+    // a pair is "stated" if any hop is two names side by side in a chain's
+    // text; it is mu'allaq only if every hop is a citation without a chain
+    if (!h.rc && !h.inh) p.stated = true;
+    if (h.kind !== "muallaq") p.muallaq = false;
   }
   const edges = [];
   for (const e of pairs.values()) {
@@ -252,11 +261,40 @@ function build(reports, hops, title) {
     const bad = info && BAD_CHRONO.has(info.chronology);
     const color = new THREE.Color(bad ? 0xff4d5a : EVIDENCE_COLOR[info?.evidence || "recorded"] ?? 0xe3bd62);
     if (e.s.startsWith("COMPILER:")) color.set(0xcfb072);
-    const w = 0.22 + Math.min(1.1, e.reports.size * 0.09);
+    if (e.muallaq) color.set(0x9a8fd0);
+    else if (!e.stated) color.set(0x8fa3c7);
+    const faint = e.muallaq || !e.stated;
+    const w = (faint ? 0.16 : 0.22) + Math.min(1.1, e.reports.size * 0.09) * (faint ? 0.5 : 1);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, w, 6, false),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: faint ? 0.3 : 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
     tower.add(tube);
     edges.push({ ...e, curve, tube, color, info, alive: true });
+  }
+
+  // The source of a report the source data marks as the Prophet's words
+  // (marfu', qudsi): a quiet light above the Companions, joined only to the
+  // Companions whose routes carry such a report. Nothing is drawn for a
+  // Companion's or a later figure's own words, nor for a route that stops
+  // short of a Companion.
+  const types = new Map(reports.map((r) => [r.id, r.type]));
+  const toProphet = new Set(routes
+    .filter((r) => ["marfu", "qudsi", "mixed"].includes(types.get(r.report)) && gen.get(r.nodes[0]) === 1)
+    .map((r) => r.nodes[0]));
+  if (toProphet.size) {
+    const top = new THREE.Vector3(0, Y(0) + 8, 0);
+    const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff1c4, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    orb.scale.setScalar(16);
+    orb.position.copy(top);
+    tower.add(orb);
+    const l = label("the Prophet ﷺ", "node-label prophet");
+    l.position.copy(top).add(new THREE.Vector3(0, 9, 0));
+    tower.add(l);
+    const mat = new THREE.LineDashedMaterial({ color: 0xf3d98e, transparent: true, opacity: 0.45, dashSize: 2, gapSize: 2 });
+    for (const id of toProphet) {
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([top, pos.get(id)]), mat);
+      line.computeLineDistances();
+      tower.add(line);
+    }
   }
 
   // particles flowing down every edge
@@ -272,7 +310,7 @@ function build(reports, hops, title) {
   state = { reports, reportIds, hops, routes, nodes, edges, particles, pMesh, pos, pivots, removed: null, title, gens, layers };
   restore();
   tower.visible = true;
-  flyTo([0, 30, 430], [0, -10, 0], 1700);
+  flyTo(fit([0, 30, 430]), [0, -10, 0], 1700);
 }
 
 // ------------------------------------------------------------ animate
@@ -376,5 +414,5 @@ export const currentTower = () => state;
 
 export function showTower(on) {
   tower.visible = on && !!state;
-  if (on && state) flyTo([0, 30, 430], [0, -10, 0], 1500);
+  if (on && state) flyTo(fit([0, 30, 430]), [0, -10, 0], 1500);
 }
