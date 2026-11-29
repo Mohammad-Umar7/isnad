@@ -233,7 +233,7 @@ function featured() {
     [lab("SB-HD0001", "intentions"), "SB-HD0001"],
     [lab("SM-HD4927", "intentions"), "SM-HD4927"],
     [lab("SN-HD0075", "three routes (tahwil)"), "SN-HD0075"],
-    [lab("JT-HD2069", "a gap the dates reveal"), "JT-HD2069"],
+    [lab("SD-HD5261", "a gap the dates reveal"), "SD-HD5261"],
     ["A large family", null],
   ];
   const big = G.families.find((f) => f.collections.length === 6 && f.size >= 18);
