@@ -1,57 +1,159 @@
-"""Flattened tahwil chains are re-split into routes (pipeline/routes.py)."""
+"""Routes are read from the Arabic isnad (pipeline/isnad_parse.py).
 
-from routes import split_routes
+These tests need no data files: each builds a few narrators and an isnad in
+the source's own format (tagged names set off by two spaces) and checks the
+routes the parser reads from it. The corpus-wide checks and the worked
+reports live in tests/test_route_validators.py.
+"""
+
+import isnad_parse as P
+
+NARRATORS = {
+    # id: (name, generation, death year)
+    "A1": ("الحميدي عبد الله بن الزبير", 10, 219),
+    "A2": ("سفيان بن عيينة", 8, 198),
+    "A3": ("محمد بن مسلم بن شهاب الزهري", 4, 124),
+    "A4": ("عروة بن الزبير", 3, 94),
+    "A5": ("عائشة بنت أبي بكر", 1, 57),
+    "B1": ("زهير بن حرب", 10, 234),
+    "B2": ("مالك بن عبد الواحد أبو غسان المسمعي", 10, 230),
+    "B3": ("معاذ بن هشام", 8, 200),
+    "B4": ("قتادة بن دعامة", 4, 117),
+    "B5": ("أنس بن مالك", 1, 93),
+    "C1": ("قتيبة بن سعيد", 10, 240),
+    "C2": ("الليث بن سعد", 7, 175),
+    "C3": ("محمد بن رمح", 10, 242),
+    "C4": ("نافع مولى ابن عمر", 3, 117),
+    "C5": ("عبد الله بن عمر", 1, 73),
+    "D1": ("أبو بكر بن أبي شيبة", 10, 235),
+    "D2": ("يزيد بن هارون", 9, 206),
+    "D3": ("يحيى بن سعيد الأنصاري", 6, 143),
+    "D4": ("محمد بن إبراهيم التيمي", 5, 120),
+    "E1": ("الحكم بن نافع أبو اليمان", 10, 222),
+    "E2": ("شعيب بن أبي حمزة", 7, 162),
+    "E3": ("عبيد الله بن عبد الله بن عتبة", 3, 98),
+    "E4": ("عبد الله بن عباس", 1, 68),
+    "E5": ("صالح بن كيسان", 4, 140),
+    "E6": ("يونس بن يزيد", 7, 159),
+    "E7": ("معمر بن راشد", 7, 154),
+    "F1": ("محمد بن حاتم", 10, 235),
+    "F2": ("شبابة بن سوار", 9, 206),
+    "F3": ("ورقاء بن عمر", 7, 160),
+    "G1": ("الضحاك بن مخلد أبو عاصم", 9, 212),
+    "G2": ("حيوة بن شريح", 7, 158),
+    "G3": ("عائذ الله أبو إدريس الخولاني", 2, 80),
+    "G4": ("أبو ثعلبة الخشني", 1, 75),
+    "HN02905": ("ربيعة بن يزيد الدمشقي", 4, 123),
+    "J1": ("عبد العزيز بن صهيب", 4, 130),
+}
+
+ATTESTED = {("C2", "C1"), ("C2", "C3"), ("D3", "D2"), ("D3", "C2")}
 
 
-def no_attestation(_t, _s):
-    return False
+def context():
+    nar = {}
+    for i, (name, gen, died) in NARRATORS.items():
+        parts = name.split(" أبو ")
+        nar[i] = {"id": i, "name_ar": name, "popular_name": name, "generation": gen, "death_year": died,
+                  "teknonym": ("أبو " + parts[1]) if len(parts) > 1 else None}
+    forms = {i: P.name_forms(n) for i, n in nar.items()}
+    return P.Context(nar, forms, lambda t, s: (t, s) in ATTESTED)
 
 
-def test_linear_chain_is_left_alone():
-    seq = ["umar", "alqama", "muhammad", "yahya", "sufyan", "humaydi"]
-    gens = [1, 2, 5, 6, 8, 10]
-    trunk, segments = split_routes(seq, gens, no_attestation, marker=False)
-    assert trunk == seq and segments == []
+CTX = context()
 
 
-def test_tahwil_splits_into_routes_from_the_pivot():
-    # Sunan al-Nasa'i 75: three routes, all from Yahya ibn Sa'id
-    seq = ["umar", "alqama", "muhammad", "yahya", "ibn_mubarak", "sulayman",
-           "malik", "ibn_qasim", "harith", "hammad", "yahya_habib"]
-    gens = [1, 2, 5, 6, 8, 10, 7, 9, 11, 8, 10]
-    trunk, segments = split_routes(seq, gens, no_attestation, marker=True)
-    assert trunk == ["umar", "alqama", "muhammad", "yahya"]
-    assert [s for _, s in segments] == [["ibn_mubarak", "sulayman"], ["malik", "ibn_qasim", "harith"],
-                                        ["hammad", "yahya_habib"]]
-    assert all(at == 3 for at, _ in segments)
+def parse(text, ids, hid="SB-HD9999"):
+    res = P.parse_report(hid, text, ids, CTX)
+    return res, [tuple(r) for r in P.routes_of(res)]
 
 
-def test_attested_teacher_and_route_length_choose_the_pivot():
-    # Sunan Ibn Majah 4227: Layth -> Ibn Rumh and Yazid -> Ibn Abi Shayba,
-    # both from Yahya. Yazid also heard from al-Layth, so attestation alone
-    # is ambiguous; equal route lengths settle it on Yahya.
-    seq = ["umar", "alqama", "muhammad", "yahya", "layth", "ibn_rumh", "yazid", "ibn_abi_shayba"]
-    gens = [1, 2, 5, 6, 7, 10, 9, 10]
-    attested = {("yahya", "yazid"), ("layth", "yazid")}
-    trunk, segments = split_routes(seq, gens, lambda t, s: (t, s) in attested, marker=True)
-    assert trunk[-1] == "yahya"
-    assert [s for _, s in segments] == [["layth", "ibn_rumh"], ["yazid", "ibn_abi_shayba"]]
+def test_linear_isnad():
+    text = ("حَدَّثَنَا  الْحُمَيْدِيُّ  ، قَالَ : حَدَّثَنَا  سُفْيَانُ  ، عَنِ  الزُّهْرِيِّ  ، عَنْ  عُرْوَةَ  ، "
+            "عَنْ  عَائِشَةَ  ، قَالَتْ : قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ : \" كَذَا \" .")
+    res, routes = parse(text, ["A1", "A2", "A3", "A4", "A5"])
+    assert routes == [("A5", "A4", "A3", "A2", "A1")]
+    assert res.hops[("A1", P.COMPILER)].kind == "heard"
+    assert not res.partial and not res.corroborations
 
 
-def test_one_generation_step_back_without_marker_is_not_split():
-    seq = ["a", "b", "c", "d"]
-    gens = [1, 3, 2, 4]
-    trunk, segments = split_routes(seq, gens, no_attestation, marker=False)
-    assert segments == []
+def test_co_narrators_are_siblings_not_teacher_and_student():
+    text = ("حَدَّثَنَا  زُهَيْرُ بْنُ حَرْبٍ  ،  وَأَبُو غَسَّانَ  ، قَالَا : حَدَّثَنَا  مُعَاذٌ  ، عَنْ  قَتَادَةَ  ، "
+            "عَنْ  أَنَسٍ  ، أَنَّ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ : \" كَذَا \" .")
+    res, routes = parse(text, ["B1", "B2", "B3", "B4", "B5"], "SM-HD9999")
+    assert sorted(routes) == [("B5", "B4", "B3", "B1"), ("B5", "B4", "B3", "B2")]
+    assert ("B2", "B1") not in res.hops and ("B1", "B2") not in res.hops
 
 
-def test_repeated_narrator_is_the_convergence_point():
-    # Sahih Muslim 7292: "Qutayba from al-Layth; ha; Ibn Rumh from al-Layth,
-    # from Nafi', from Ibn Umar". Al-Layth is named twice; both routes run
-    # through him and nobody heard directly from Ibn Umar without Nafi'.
-    seq = ["ibn_umar", "nafi", "layth", "ibn_rumh", "layth", "qutayba"]
-    gens = [1, 3, 7, 10, 7, 10]
-    attested = {("ibn_umar", "layth"), ("nafi", "layth")}
-    trunk, segments = split_routes(seq, gens, lambda t, s: (t, s) in attested, marker=True)
-    assert trunk == ["ibn_umar", "nafi", "layth"]
-    assert segments == [(2, ["ibn_rumh"]), (2, ["qutayba"])]
+def test_tahwil_converges_on_the_narrator_named_again():
+    # Sahih Muslim 7292: "Qutayba from al-Layth; ha; Ibn Rumh from al-Layth, from Nafi'"
+    text = ("حَدَّثَنَا  قُتَيْبَةُ بْنُ سَعِيدٍ  ، حَدَّثَنَا  لَيْثٌ  . ح وحَدَّثَنِي  مُحَمَّدُ بْنُ رُمْحٍ  ، "
+            "أَخْبَرَنَا  اللَّيْثُ  ، عَنْ  نَافِعٍ  ، عَنِ  ابْنِ عُمَرَ  ، أَنَّهُ سَمِعَ رَسُولَ اللَّهِ صَلَّى اللَّهُ "
+            "عَلَيْهِ وَسَلَّمَ يَقُولُ : \" كَذَا \" .")
+    res, routes = parse(text, ["C1", "C2", "C3", "C2", "C4", "C5"], "SM-HD9999")
+    assert sorted(routes) == [("C5", "C4", "C2", "C1"), ("C5", "C4", "C2", "C3")]
+    assert not any(h.reconstructed for h in res.hops.values())
+
+
+def test_dual_verb_after_tahwil_joins_both_routes():
+    # Sunan Ibn Majah 4227: "... Yazid ibn Harun; ha; ... al-Layth, qala: Yahya told us"
+    text = ("حَدَّثَنَا  أَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ  ، حَدَّثَنَا  يَزِيدُ بْنُ هَارُونَ  . ح وحَدَّثَنَا  "
+            "مُحَمَّدُ بْنُ رُمْحٍ  ، أَنْبَأَنَا  اللَّيْثُ بْنُ سَعْدٍ  ، قَالَا : أَنْبَأَنَا  يَحْيَى بْنُ سَعِيدٍ  ، "
+            "أَنَّ  مُحَمَّدَ بْنَ إِبْرَاهِيمَ  أَخْبَرَهُ ، قَالَ : قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ .")
+    res, routes = parse(text, ["D1", "D2", "C3", "C2", "D3", "D4"], "IM-HD9999")
+    assert sorted(routes) == [("D4", "D3", "C2", "C3"), ("D4", "D3", "D2", "D1")]
+    assert res.hops[("D3", "D2")].via == "convergence"
+
+
+def test_corroborations_after_the_matn_are_not_hops():
+    # Sahih al-Bukhari 7: "rawahu Salih ibn Kaysan wa Yunus wa Ma'mar an al-Zuhri"
+    text = ("حَدَّثَنَا  أَبُو الْيَمَانِ  ، أَخْبَرَنَا  شُعَيْبٌ  ، عَنِ  الزُّهْرِيِّ  ، أَخْبَرَنِي  "
+            "عُبَيْدُ اللَّهِ بْنُ عَبْدِ اللَّهِ  ، أَنَّ  عَبْدَ اللَّهِ بْنَ عَبَّاسٍ  أَخْبَرَهُ ، قَالَ : قَالَ رَسُولُ "
+            "اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ : \" كَذَا وَكَذَا \" . رَوَاهُ  صَالِحُ بْنُ كَيْسَانَ  ،  "
+            "وَيُونُسُ  ،  وَمَعْمَرٌ  ، عَنِ  الزُّهْرِيِّ  .")
+    res, routes = parse(text, ["E1", "E2", "A3", "E3", "E4", "E5", "E6", "E7", "A3"])
+    assert routes == [("E4", "E3", "A3", "E2", "E1")]
+    cor = {c["narrator"]: c["converges_on"] for c in res.corroborations}
+    assert cor == {"E5": "A3", "E6": "A3", "E7": "A3"}
+    assert all(c["kind"] == "corroboration" for c in res.corroborations)
+    assert not any(x in ("E5", "E6", "E7") for hop in res.hops for x in hop)
+
+
+def test_bukhari_wa_qala_is_muallaq():
+    text = ("وَقَالَ  اللَّيْثُ  ، عَنْ  نَافِعٍ  ، عَنِ  ابْنِ عُمَرَ  ، عَنِ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ "
+            "وَسَلَّمَ : \" كَذَا \" .")
+    res, routes = parse(text, ["C2", "C4", "C5"])
+    assert routes == [("C5", "C4", "C2")]
+    assert res.hops[("C2", P.COMPILER)].kind == "muallaq"
+
+
+def test_bi_hadha_al_isnad_is_partial():
+    text = "وحَدَّثَنِيهِ  مُحَمَّدُ بْنُ حَاتِمٍ  ، حَدَّثَنَا  شَبَابَةُ  ، حَدَّثَنِي  وَرْقَاءُ  ، بِهَذَا الإِسْنَادِ ."
+    res, routes = parse(text, ["F1", "F2", "F3"], "SM-HD9999")
+    assert routes == [("F3", "F2", "F1")]
+    assert res.partial
+
+
+def test_narrator_lost_at_a_broken_anchor_is_restored():
+    # Sahih al-Bukhari 5488: the source dropped Rabi'a ibn Yazid at a broken link
+    text = ("حَدَّثَنَا  أَبُو عَاصِمٍ  ، عَنْ  حَيْوَةَ بْنِ شُرَيْحٍ  ، قَالَ : سَمِعْتُ a href=\"RawyDetails.php?"
+            "RawyID=2905\"> رَبِيعَةَ بْنَ يَزِيدَ الدِّمَشْقِيَّ  ، قَالَ : أَخْبَرَنِي  أَبُو إِدْرِيسَ  ، قَالَ : "
+            "سَمِعْتُ  أَبَا ثَعْلَبَةَ  ، يَقُولُ : أَتَيْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ .")
+    res, routes = parse(text, ["G1", "G2", "G3", "G4"])
+    assert routes == [("G4", "G3", "HN02905", "G2", "G1")]
+    assert any(m.restored for m in res.mentions)
+
+
+def test_a_questioner_in_the_story_is_not_a_transmitter():
+    # Sunan Abi Dawud 1519: "an Abd al-Aziz ibn Suhayb, qala: sa'ala Qatadatu Anasan"
+    text = ("حَدَّثَنَا  مُعَاذٌ  ، عَنْ  عَبْدِ الْعَزِيزِ بْنِ صُهَيْبٍ  ، قَالَ : سَأَلَ  قَتَادَةُ   أَنَسًا  : "
+            "أَيُّ دَعْوَةٍ كَانَ يَدْعُو بِهَا رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ أَكْثَرُ ؟")
+    res, routes = parse(text, ["B3", "J1", "B4", "B5"], "SD-HD9999")
+    assert routes == [("B5", "J1", "B3")]
+    assert ("B4", "J1") not in res.hops
+
+
+def test_clean_text_repairs_entities_and_anchors():
+    text, anchors = P.clean_text('قَالَ : &quot; كَذَا &quot; سَمِعْتُ a href="RawyDetails.php?RawyID=2905"> رَبِيعَةَ')
+    assert "&quot;" not in text and "RawyDetails" not in text
+    assert list(anchors.values()) == [2905]
