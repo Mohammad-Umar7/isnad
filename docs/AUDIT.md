@@ -278,3 +278,74 @@ no chain at all because the source tagged none of their narrators.
 from before the family rebuild (45,016 nodes); they now give the store's
 own count, printed by `build_store.py`: 46,583 nodes, 625,663
 relationships.
+
+## 9. Hand corrections, the evening of 29 November
+
+The parser fixes in section 8 repair patterns. What the corpus checks still
+flagged after them is not a pattern: every case differs, and an automatic
+rule that guessed would draw links the text does not state. So these were
+read by hand, in the Arabic, one report at a time.
+
+**How.** Five reviewing passes (Claude sub-agents, each given the Arabic, the
+source's tags, the stored routes and the dictionaries) went through every
+report flagged by the date checks and by the corpus checks for missing
+narrators, side-lined narrators and story-framed chains, and proposed the
+full set of routes each text states. Nothing they proposed went in unread:
+every proposal was checked by script (only narrators the source tagged in
+that report, or named beyond doubt by the text, listed with the words that
+name them; no narrator twice; no later generation above an earlier one
+unless the text says so; every hop in the Arabic in that order), and samples
+of every batch, weighted to the proposals that remove a stored hop, were
+read again against the Arabic before merging. Where the narrator's presence
+at a scene is not stated, the link was kept only where the biographical
+dictionaries list the Companion as his teacher (the meeting al-Bukhari
+required), or for pairs beyond question (Nafi' from Ibn Umar, Ikrima from
+Ibn Abbas); one that met neither was left out. A general rule for Abu
+Dawud's «المعنى» was tried and rejected: it gave the right meeting point in 4
+of 15 reports and the wrong one in 11, so only those 4 were corrected, by
+hand.
+
+Every correction is an entry in `data/references/chain_corrections.json`
+with the Arabic words it rests on (`why`), and `tests/test_chain_corrections.py`
+checks that the store holds exactly those routes. Three kinds:
+
+| kind | reports | what it does |
+|---|---:|---|
+| routes read by hand | 491 | the full set of routes the text states replaces the parser's (`via = corrected`); 14 "with this isnad" records still take the earlier record's upper chain (`inherit`), and 11 name a narrator the source left untagged, with the words that name him (`added`) |
+| retag | 9 | the source tagged a namesake: «عبيد الله بن معاذ، حدثنا أبي» is Mu'adh ibn Mu'adh, not Bishr ibn Khalid; «ابن عون عن القاسم» is the Basran Ibn Awn (d. 151), not his namesake (d. 232) |
+| dates | 5 narrators | `data/references/date_corrections.json`: al-Bukhari's «من مات من الخمسين إلى الستين» is 150-160, not the year 50; Hisham ibn Amir's "died 3" is his father's death at Uhud; elsewhere a wrong year becomes unknown, never a guess |
+
+In 57 of the 491 a hop the stored chain drew is gone, because the text does
+not state it or places it elsewhere, for example: al-Zuhri "hearing" his own student Yunus
+(Sahih al-Bukhari 4283); Abu Dawud "hearing" Shayban, which he denies in
+the text («ولم أسمعه منه»); Hafs ibn Ghiyath "hearing" Abu Mu'awiya where
+«كل هؤلاء عن الأعمش» says all of them heard al-A'mash (Sahih Muslim
+1552e); Ikrima's mursal version carrying an inherited link to Ibn Abbas that
+al-Bukhari himself says is not corroborated (Sahih al-Bukhari 5274). The
+rest add the narrator or route the text states and the stored chain lacked:
+most often the Companion a Successor asked or heard in a scene («سألت أبا
+ذر فقال: سمعت رسول الله»), now drawn as the source.
+
+| corpus check | before section 8 | after section 8 | after the hand corrections |
+|---|---:|---:|---:|
+| route stops at a Successor while the Companion is only in the story | 309 reports | 306 | 24 |
+| tagged narrator in the isnad drawn only as a corroboration | 332 | 217 | 72 |
+| tagged narrator in the isnad on no route at all | 84 | 49 | 21 (about 10 are the retagged namesakes the check still counts) |
+| route stops at "with this isnad"-like wording, unflagged | 25 | 11 | 5 |
+| links the dates make impossible / implausible | 23 / 26 | 23 / 26 | 18 / 6 |
+
+The reports still flagged were read and left as they are, each with its
+reason in the review notes: a genuine corroboration after the chain, a scene
+the narrator could not have seen and names no source for (mursal), the
+compiler's own statement that there was no hearing («ولا أعرف لأبي السفر
+سماعا من أبي الدرداء»), or a text that does not settle the reading. The 18
+links still marked impossible are mostly the breaks the classical critics
+record themselves (Ibrahim al-Nakha'i from Ibn Mas'ud; Ibrahim telling a
+scene with Abu al-Darda'), which is what the flag is for.
+
+**Still open.** 342 reports (1%) have no chain drawn at all because the
+source tagged none of their narrators: they are shown without a tower and
+never with a wrong one. Two identity errors have no clean fix (Sunan
+an-Nasa'i 437, unsure; Sunan Abi Dawud 1163, whose right narrator has no id
+in the source). Hand reading by AI reviewers is still not a scholar's
+review, and corrections are welcome as issues.
