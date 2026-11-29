@@ -90,7 +90,7 @@ async function boot(base) {
   post({ type: "stage", name: "gate", ms: performance.now() - t0 });
 
   // Stage 2: families and chain roots, which the chain tower walks from.
-  progress("families", "Linking 3,653 report families and chain roots", 62);
+  progress("families", `Linking ${fams.length.toLocaleString("en")} report families and chain roots`, 62);
   batch("UNWIND $rows AS r CREATE (f:Family {id: r.id, size: r.size, collections: r.collections})", fams);
   batch(
     "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (f:Family {id: r.family}) CREATE (h)-[:VERSION_OF]->(f)",
@@ -103,9 +103,9 @@ async function boot(base) {
   hopsLoaded();
   post({ type: "stage", name: "tower", ms: performance.now() - t0 });
 
-  // Stage 3: the 30K aggregated teacher -> student links with evidence.
-  progress("links", "Loading 29,964 teacher → student links", 80);
+  // Stage 3: the aggregated teacher -> student links with evidence.
   const links = await getJSON(`${base}/links.json`);
+  progress("links", `Loading ${links.rows.length.toLocaleString("en")} teacher → student links`, 80);
   const L = links.rows.map((r) => ({
     t: narrators[r[0]].id, s: narrators[r[1]].id, v: r[2],
     e: links.evidence[r[3]], c: links.chronology[r[4]], nc: r[5], gap: r[6], ro: !!r[7],
