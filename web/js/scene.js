@@ -118,7 +118,7 @@ export function frame() {
 // how much further back the camera stands than on a wide screen
 export function fitScale() {
   const { free, freeH } = insets();
-  const k = window.innerWidth <= 900 ? 860 : 690; // phones: room for the region names too
+  const k = window.innerWidth <= 900 ? 860 : 800; // room for the region names around the rim
   return Math.min(3.2, Math.max(1, k / free, 600 / freeH));
 }
 export const fit = (v) => v.map((x) => x * fitScale());
