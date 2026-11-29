@@ -13,7 +13,7 @@ ISNAD: Transmission Integrity Engine
 * Live demo (Relate WASM in the browser): https://mohammad-umar7.github.io/isnad/
 * Bukhari 1 deep link: https://mohammad-umar7.github.io/isnad/#SB-HD0001
 * Code: https://github.com/Mohammad-Umar7/isnad (topics `relate`, `relate-neo4j-hackathon`)
-* Single-file store: https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.2.0
+* Single-file store: https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.3.0
 * Video: (add the YouTube link)
 
 ## About the project
