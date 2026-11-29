@@ -33,8 +33,13 @@ Rules for any answer that quotes a hadith:
 3. If ALTERED, say which words differ (from diff) and give the stored text.
 4. If NOT_FOUND, say the wording cannot be presented as sourced from the
    indexed collections. Do not call it fabricated: six books are not every book.
-5. Grades belong to the critic who gave them (Ibn Hajar, al-Dhahabi). Do not
-   turn them, or any structural result, into a ruling on authenticity.
+5. Grades belong to the scholar who gave them: Ibn Hajar and al-Dhahabi for
+   narrators; al-Albani, Zubair Ali Za'i and the Darussalam edition for
+   reports of the four Sunan. Name the scholar with every grade, report
+   disagreement as disagreement, and never turn a grade or a structural
+   result into your own ruling on authenticity.
+6. A reader who describes a hadith instead of quoting it: use
+   search_by_topic, then get_report, and quote only the stored text.
 """
 
 mcp = FastMCP("isnad", instructions=INSTRUCTIONS)
@@ -104,6 +109,68 @@ def chronology_flags(limit: int = 20) -> list[dict]:
     """Teacher -> student links that the recorded birth/death years cannot
     support: likely gaps in a chain, dating errors or mis-identified narrators."""
     return A.chronology_flags(limit)
+
+
+@mcp.tool()
+def get_report(report: str) -> dict:
+    """One report exactly as stored: its citation and links (sunnah.com and
+    the source page), whose words it records, the Arabic matn and full text,
+    the English where checked, every named grade and the compiler's own
+    remark. Quote `matn_ar` / `text_en` verbatim."""
+    return _safe(A.get_report, report)
+
+
+@mcp.tool()
+def report_grades(report: str) -> dict:
+    """The named grades of a report side by side (al-Albani, Zubair Ali Za'i,
+    the Darussalam edition; each with its source and, for Za'i, his reasons),
+    whether the scholars differ, and the compiler's own remark. ISNAD grades
+    nothing itself: present each grade with its scholar's name."""
+    def run():
+        card = A.get_report(report)
+        return {"report": card["label"], "grades": card["grades"], "summary": card["grading"],
+                "compiler_note": card.get("compiler_note")}
+    return _safe(run)
+
+
+@mcp.tool()
+def search_by_topic(words: str, limit: int = 5) -> dict:
+    """Find reports from a description rather than a quotation ("asma bint
+    abu bakr face and hands", "ablution after eating camel meat"), ranked by
+    how many of its words they hold, with their named grades. This is a
+    search, not a verification: open a result with get_report before
+    quoting it."""
+    return A.topic_search(words, limit)
+
+
+@mcp.tool()
+def report_versions(report: str) -> dict:
+    """Every version of a report across the six books, with each version's
+    first transmitters and named grades."""
+    return _safe(A.report_versions, report)
+
+
+@mcp.tool()
+def scholars_differ(collection: str = "", limit: int = 20) -> dict:
+    """Reports of the four Sunan where named scholars disagree: one grades it
+    sound (sahih / hasan), another weak or fabricated. `collection`: abu
+    dawud, tirmidhi, nasai, ibn majah, or empty for all."""
+    return A.scholars_differ(collection or None, limit)
+
+
+@mcp.tool()
+def transmission_path(teacher: str, student: str, max_steps: int = 8) -> dict:
+    """The shortest chain of stated teacher -> student links from one
+    narrator down to another (e.g. Abu Hurayra -> Malik ibn Anas), each link
+    with its evidence, its date check and a report that states it. Uses only
+    links a chain's own text states, never reconstructed ones."""
+    return _safe(A.transmission_path, teacher, student, max_steps)
+
+
+@mcp.tool()
+def shared_links(narrator_a: str, narrator_b: str, limit: int = 15) -> dict:
+    """Teachers and students two narrators have in common (stated links)."""
+    return _safe(A.shared_links, narrator_a, narrator_b, limit)
 
 
 @mcp.tool()
