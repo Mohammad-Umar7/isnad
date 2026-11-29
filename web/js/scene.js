@@ -91,19 +91,43 @@ function loop() {
 }
 requestAnimationFrame(loop);
 
-// Keep the scene centred in the space left of the side panel: shift the
-// projection, not the world, so orbiting still turns around the target.
-function frame() {
+// Keep the scene centred in the free space between the legend (left) and
+// the side panel (right): shift the projection, not the world, so orbiting
+// still turns around the target. On narrow screens the camera also stands
+// further back, so the whole galaxy or tower fits the free space.
+function insets() {
   const w = window.innerWidth, h = window.innerHeight;
-  if (w > 900) camera.setViewOffset(w, h, 215, 0, w, h);
-  else camera.clearViewOffset();
+  const panel = document.getElementById("panel");
+  if (w <= 900) {
+    // phone / tablet: the panel is a sheet at the bottom; use the space above it
+    const top = panel ? panel.getBoundingClientRect().top : h * 0.5;
+    return { left: 0, right: 0, bottom: h - top, free: w, freeH: Math.max(200, top - 110) };
+  }
+  const legend = document.getElementById("legend");
+  const right = panel ? w - panel.getBoundingClientRect().left : 430;
+  const lr = legend && !legend.classList.contains("collapsed") ? legend.getBoundingClientRect().right : 0;
+  const left = lr > 0 ? lr + 12 : 0;
+  return { left, right, bottom: 0, free: Math.max(320, w - left - right), freeH: h - 90 };
 }
+export function frame() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const { left, right, bottom } = insets();
+  camera.setViewOffset(w, h, Math.round((right - left) / 2), Math.round(bottom / 2 - (w <= 900 ? 30 : 0)), w, h);
+  camera.updateProjectionMatrix();
+}
+// how much further back the camera stands than on a wide screen
+export function fitScale() {
+  const { free, freeH } = insets();
+  const k = window.innerWidth <= 900 ? 860 : 690; // phones: room for the region names too
+  return Math.min(3.2, Math.max(1, k / free, 600 / freeH));
+}
+export const fit = (v) => v.map((x) => x * fitScale());
 frame();
+camera.position.set(...fit([0, 760, 640]));
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   frame();
-  camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setSize(window.innerWidth, window.innerHeight);
   labelRenderer.setSize(window.innerWidth, window.innerHeight);

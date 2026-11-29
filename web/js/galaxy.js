@@ -10,7 +10,7 @@
 // Read outward and you watch transmission leave the Hijaz for Iraq, al-Sham
 // and finally Khurasan and Transoxiana over two and a half centuries.
 
-import { THREE, scene, camera, raycaster, pointer, onFrame, onClick, label, glowTexture, flyTo } from "./scene.js";
+import { THREE, scene, camera, raycaster, pointer, onFrame, onClick, label, glowTexture, flyTo, fit } from "./scene.js";
 import { G, REGIONS, SECTORS } from "./data.js";
 
 export const galaxy = new THREE.Group();
@@ -203,5 +203,5 @@ export function clearSelection() {
 
 export function showGalaxy(on) {
   galaxy.visible = on;
-  if (on) flyTo([0, 760, 640], [0, -30, 0], 1800);
+  if (on) flyTo(fit([0, 760, 640]), [0, -30, 0], 1800);
 }
