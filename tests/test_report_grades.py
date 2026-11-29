@@ -112,7 +112,11 @@ def test_report_card_and_gate_carry_the_named_grade(store):
     assert [(g["scholar"], g["grade"]) for g in card["grades"]] == [("al-Albani", "Da'if"), ("Zubair Ali Za'i", "ضعيف")]
     assert "al-Albani: Da'if" in card["grading"] and "Za'i" in card["grading"] and "not ISNAD's" in card["grading"]
     bukhari = A.trace("bukhari 1", store)["report"]
-    assert bukhari["grades"] == [] and "only authentic" in bukhari["grading"]
+    # no grade per report in the two Sahihs: the site's ruling for the whole book, verbatim
+    assert bukhari["grades"] == [] and bukhari["grading"].startswith("Sahih, as a report of Sahih al-Bukhari")
+    assert "أحاديث صحيح البخاريّ كلّها صحيحة" in bukhari["grading"] and "mu'allaq" in bukhari["grading"]
+    muslim = A.trace("muslim 1907a", store)["report"]
+    assert "أحاديث صحيح مسلم كلها صحيحة" in muslim["grading"]
 
 
 def test_the_compilers_own_note_is_kept_verbatim(store):

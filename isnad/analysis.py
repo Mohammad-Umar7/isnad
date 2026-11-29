@@ -201,11 +201,16 @@ SPEAKER = {
     "none": "Not marked in the source data",
 }
 # Being in a collection is not a grading.
-_SAHIH = "Not graded by ISNAD. {c} set out to include only authentic (sahih) reports."
+# al-Bukhari and Muslim: no grade per report; the ruling islamicurdubooks.com
+# prints under every report of the two books, verbatim
+_SAHIH = ("Sahih, as a report of {c}: the scholars accepted the book as authentic, and islamicurdubooks.com "
+          "prints under every report «{r}». The ruling covers the book's connected reports, not a citation "
+          "without a full chain (mu'allaq). Not graded by ISNAD.")
 _SUNAN = ("No grade is printed for this report on sunnah.com, and ISNAD does not grade. {c} holds "
           "authentic and weak reports: check a scholar's grading.")
 GRADING = {
-    "SB": _SAHIH.format(c="Al-Bukhari"), "SM": _SAHIH.format(c="Muslim"),
+    "SB": _SAHIH.format(c="Sahih al-Bukhari", r="الحكم على الحديث: أحاديث صحيح البخاريّ كلّها صحيحة"),
+    "SM": _SAHIH.format(c="Sahih Muslim", r="الحكم على الحديث: أحاديث صحيح مسلم كلها صحيحة"),
     "SD": _SUNAN.format(c="Sunan Abi Dawud"), "JT": _SUNAN.format(c="Jami at-Tirmidhi"),
     "SN": _SUNAN.format(c="Sunan an-Nasa'i"), "IM": _SUNAN.format(c="Sunan Ibn Majah"),
 }
