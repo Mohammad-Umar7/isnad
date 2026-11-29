@@ -304,7 +304,9 @@ async function traceReport(rep) {
     : narrow ? `<b>widespread</b>: at least ${narrow} narrators at every generation in these six books.` : "";
   $("#family").innerHTML = `
     <div class="fam-head"><div class="title">${esc(rep.label)}</div>
-      <div class="sub">${members.length} version${members.length > 1 ? "s" : ""} of this report across ${colls.length} collection${colls.length > 1 ? "s" : ""}${rep.reconstructed ? " · tahwil routes reconstructed" : ""}</div>
+      <div class="sub">${members.length} version${members.length > 1 ? "s" : ""} of this report across ${colls.length} collection${colls.length > 1 ? "s" : ""}${rep.reconstructed ? " · some hops reconstructed" : ""}</div>
+      ${rep.refers && G.reportById.get(rep.refers) ? `<div class="note">This record has no wording of its own: the compiler gives another chain for ${esc(G.reportById.get(rep.refers).label)} ("with this isnad").</div>` : ""}
+      ${rep.url ? `<div class="note"><a href="${esc(rep.url)}" target="_blank" rel="noopener">Open ${esc(rep.label)} on sunnah.com ↗</a>${rep.shamela ? ` · Shamela no. ${esc(rep.shamela)}` : ""}</div>` : ""}
       <div class="colls">${colls.map((c) => `<span class="coll">${c}</span>`).join("")}</div>
       ${layers.length ? `<div class="breadth">${layers.map((l) => `
         <div class="brow ${l.covers_all && l.breadth === 1 ? "single" : ""} ${l.covers_all ? "" : "partial"}" title="${esc(l.narrators.join(", "))}">
