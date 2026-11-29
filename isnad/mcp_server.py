@@ -65,7 +65,7 @@ def trace_chain(report: str) -> dict:
     grades and, for every hop, its evidence level (attested in the
     biographical dictionaries / recurrent across collections / recorded only)
     and whether the recorded dates allow it. `report` accepts 'bukhari 1',
-    'Sahih Muslim 4927', 'SB:1' or 'SB-HD0001'."""
+    'Sahih Muslim 1907a' (sunnah.com numbering), 'SB:1' or 'SB-HD0001'."""
     return _safe(A.trace, report)
 
 

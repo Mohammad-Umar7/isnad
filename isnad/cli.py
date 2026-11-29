@@ -241,7 +241,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("stats", help="what is in the store").set_defaults(fn=cmd_stats)
     s = sub.add_parser("trace", help="every route of a report, hop by hop")
-    s.add_argument("report", help="e.g. 'bukhari 1', 'SM:4927', 'SB-HD0001'")
+    s.add_argument("report", help="e.g. 'bukhari 1', 'muslim 1907a', 'SB-HD0001'")
     s.set_defaults(fn=cmd_trace)
     s = sub.add_parser("breadth", help="transmission breadth per generation across all versions")
     s.add_argument("report")

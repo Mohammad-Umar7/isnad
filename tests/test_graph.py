@@ -57,5 +57,21 @@ def test_name_order_matters(store):
 
 
 def test_report_resolution(store):
-    assert A.report("Sahih Muslim 4927", store)["id"] == "SM-HD4927"
+    # citable (sunnah.com) numbers first; the source's Shamela number on request
+    assert A.report("Sahih Muslim 1907a", store)["id"] == "SM-HD4927"
+    assert A.report("muslim 1907", store)["id"] == "SM-HD4927"
+    assert A.report("muslim shamela 4927", store)["id"] == "SM-HD4927"
+    assert A.report("muslim 4927", store)["id"] == "SM-HD4927"  # no Abd al-Baqi 4927: Shamela
+    assert A.report("nasai 3437", store)["id"] == "SN-HD3467"
     assert A.report("tirmidhi 1647", store)["id"] == "JT-HD1647"
+
+
+def test_labels_are_citable(store):
+    """A label must be a number readers can look up: Sahih Muslim and an-Nasa'i
+    are labelled in sunnah.com's numbering, never Shamela's."""
+    r = A.report("SM-HD7292", store)
+    assert r["label"] == "Sahih Muslim 2905a" and r["shamela"] == "7292"
+    assert r["cite_url"] == "https://sunnah.com/muslim:2905a"
+    assert A.report("SB-HD0001", store)["label"] == "Sahih al-Bukhari 1"
+    missing = store.one("MATCH (h:Hadith) WHERE h.cite IS NULL RETURN count(h) AS n")["n"]
+    assert missing <= 5, f"{missing} reports have no citable number"

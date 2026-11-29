@@ -1,4 +1,7 @@
-"""The verification gate: may this quotation be presented as a sourced report?
+"""The verification gate: does this quotation's wording occur in the collections?
+
+It checks wording and source, never authenticity: a report being in a
+collection is not a grading, and the result says so.
 
 Language models produce fluent, plausible "hadith" that no collection
 contains, and attach real-sounding sources to them. The gate answers one
@@ -51,6 +54,13 @@ class Tok:
     norm: str  # compared form
 
 
+# English translations of the same text differ in the honorific and in
+# "Apostle" / "Messenger" (older and newer editions of one translation):
+# neither is an alteration of the hadith, so neither counts as a change.
+_EN_SAME = {"apostle": "messenger", "apostles": "messengers"}
+_EN_SKIP = {"pbuh", "saw", "saws", "swt"}
+
+
 def _tokens(text: str, lang: str) -> list[Tok]:
     out = []
     for raw in (text or "").split():
@@ -58,6 +68,11 @@ def _tokens(text: str, lang: str) -> list[Tok]:
             norm = fold(raw)
         else:
             norm = re.sub(r"[^a-z0-9]", "", raw.lower().replace("’", "'").replace("'", ""))
+            if norm.endswith("s") and norm[:-1] in _EN_SAME:  # "Apostle's" -> "apostles"
+                norm = norm[:-1]
+            norm = _EN_SAME.get(norm, norm)
+            if norm in _EN_SKIP:
+                continue
         if norm:
             out.append(Tok(raw, norm))
     return out
@@ -156,7 +171,8 @@ def verify(quote: str, store: Store | None = None, limit: int = 25) -> dict:
                    "contiguous": round(a["contiguous"], 3)} for _, h, _, a in scored[:5]]
 
     scope = ("the Arabic texts of the six collections in this store" if lang == "ar"
-             else "the English translations in this store (Sahih al-Bukhari, and some others)")
+             else "the English translations in this store, which cover Sahih al-Bukhari and Sunan Abi Dawud "
+                  "only (for the other four books, quote the Arabic)")
     if not scored or scored[0][3]["matched"] < 4 or scored[0][3]["coverage"] < 0.5:
         return {**base, "verdict": NOT_FOUND, "searched": scope, "candidates": candidates,
                 "reason": (f"No report in {scope} carries this wording. This does not show that the text is "
@@ -164,18 +180,24 @@ def verify(quote: str, store: Store | None = None, limit: int = 25) -> dict:
 
     _, best, src, a = scored[0]
     full = db.one("MATCH (h:Hadith {id: $id}) RETURN h.text_en AS text_en, h.text_ar AS text_ar, "
-                  "h.matn_start AS ms, h.matn_end AS me, h.collection AS collection, h.url AS url", id=best["id"])
+                  "h.matn_start AS ms, h.matn_end AS me, h.collection AS collection, h.url AS url, "
+                  "h.cite_url AS cite_url, h.shamela AS shamela, h.type AS type", id=best["id"])
     stored = full["text_en"] if lang == "en" else (
         full["text_ar"][full["ms"]:full["me"]] if full["ms"] is not None and full["ms"] >= 0 else full["text_ar"])
     chain = _chain_summary(db, best["id"])
+    from .analysis import GRADING, SPEAKER  # local: analysis imports nothing from here
     match = {"id": best["id"], "label": best["label"], "stored_text": stored, "language": lang,
-             "coverage": round(a["coverage"], 3), "url": full["url"], **chain}
+             "coverage": round(a["coverage"], 3), "url": full["url"], "cite_url": full["cite_url"],
+             "shamela": full["shamela"], "type": full["type"], "speaker": SPEAKER.get(full["type"] or "none"),
+             "grading": GRADING.get(full["collection"]), **chain}
 
     exact = a["contiguous"] >= 0.97 or (a["coverage"] >= 0.98 and a["precision"] >= 0.95)
     if exact and chain["resolved"]:
         return {**base, "verdict": VERIFIED, "match": match, "candidates": candidates,
                 "reason": (f"The wording occurs in {best['label']}, whose chain resolves in the graph "
-                           f"({chain['routes']} route(s), first transmitter {chain['first_transmitter']}).")}
+                           f"({chain['routes']} route(s), first transmitter {chain['first_transmitter']}). "
+                           "This confirms the wording and its source, not the report's authenticity: "
+                           f"{match['grading']}")}
     if exact:
         return {**base, "verdict": ALTERED, "match": match, "candidates": candidates, "diff": [],
                 "reason": f"The wording occurs in {best['label']}, but its chain does not resolve in the graph."}

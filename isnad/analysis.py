@@ -40,19 +40,34 @@ def _db(store: Store | None) -> Store:
 # ---------------------------------------------------------------- resolution
 
 def resolve_report(ref: str, store: Store | None = None) -> dict | None:
-    """'SB-HD0001', 'SB:1', 'bukhari 1', 'Sahih Muslim 4927' -> Hadith props."""
+    """'SB-HD0001', 'SB:1', 'bukhari 1', 'Sahih Muslim 2905a' -> Hadith props.
+
+    Numbers are read as the citable (sunnah.com) numbering first: 'muslim
+    2905a', or 'muslim 2905' for its first part. 'muslim shamela 7292' (or a
+    number that exists only in Shamela's numbering) finds the source's own
+    numbering, which differs for Sahih Muslim and Sunan an-Nasa'i."""
     db = _db(store)
     ref = ref.strip()
     if re.fullmatch(r"(SB|SM|SD|JT|SN|IM)-HD\d+", ref, re.I):
         return db.one("MATCH (h:Hadith {id: $id}) RETURN h {.*} AS h", id=ref.upper())
-    m = re.fullmatch(r"\s*(.+?)[\s:#-]*(\d+[a-z]?)\s*", ref, re.I)
+    m = re.fullmatch(r"\s*(.+?)[\s:#-]*(\d+)\s*([a-z]?)\s*", ref, re.I)
     if not m:
         return None
-    coll = _ALIAS.get(m.group(1).strip().lower().rstrip(":#"))
+    name = m.group(1).strip().lower().rstrip(":#").strip()
+    shamela = name.endswith("shamela")
+    coll = _ALIAS.get(name.removesuffix("shamela").strip().rstrip(":#").strip())
     if not coll:
         return None
-    row = db.one("MATCH (h:Hadith {ref: $ref}) RETURN h {.*} AS h", ref=f"{coll}:{m.group(2)}")
-    return row
+    num, letter = m.group(2), m.group(3).lower()
+    if not shamela:
+        row = db.one("MATCH (h:Hadith {cite: $c}) RETURN h {.*} AS h ORDER BY h.seq LIMIT 1",
+                     c=f"{coll}:{num}{letter}")
+        if not row and not letter:
+            row = db.one("MATCH (h:Hadith {cite_base: $c}) RETURN h {.*} AS h ORDER BY h.seq LIMIT 1",
+                         c=f"{coll}:{num}")
+        if row:
+            return row
+    return db.one("MATCH (h:Hadith {ref: $ref}) RETURN h {.*} AS h", ref=f"{coll}:{num}")
 
 
 def report(ref: str, store: Store | None = None) -> dict:
@@ -147,9 +162,31 @@ def trace(ref: str, store: Store | None = None) -> dict:
 
 
 def _report_card(h: dict) -> dict:
-    keep = ("id", "label", "ref", "collection", "number", "chapter_en", "text_en", "text_ar", "matn_start",
-            "matn_end", "family", "routes", "reconstructed", "grade_ar", "elevated", "url")
-    return {k: h.get(k) for k in keep}
+    keep = ("id", "label", "ref", "collection", "number", "shamela", "cite_url", "chapter_en", "text_en", "text_ar",
+            "matn_start", "matn_end", "family", "routes", "reconstructed", "type", "elevated", "url")
+    card = {k: h.get(k) for k in keep}
+    card["speaker"] = SPEAKER.get(h.get("type") or "none")
+    card["grading"] = GRADING.get(h.get("collection"))
+    return card
+
+
+# Whose words a report records, as the source marks it; never inferred.
+SPEAKER = {
+    "marfu": "Attributed to the Prophet (marfu')",
+    "qudsi": "Hadith qudsi: the Prophet relating from Allah",
+    "mixed": "Words of the Prophet together with a Companion's (marfu' and mawquf)",
+    "mawquf": "Words of a Companion (mawquf), not attributed to the Prophet",
+    "maqtu": "Words of a later figure (maqtu'), not attributed to the Prophet",
+    "none": "Not marked in the source data",
+}
+# Being in a collection is not a grading.
+_SAHIH = "Not graded by ISNAD. {c} set out to include only authentic (sahih) reports."
+_SUNAN = "Not graded by ISNAD. {c} holds authentic and weak reports: check a scholar's grading."
+GRADING = {
+    "SB": _SAHIH.format(c="Al-Bukhari"), "SM": _SAHIH.format(c="Muslim"),
+    "SD": _SUNAN.format(c="Sunan Abi Dawud"), "JT": _SUNAN.format(c="Jami at-Tirmidhi"),
+    "SN": _SUNAN.format(c="Sunan an-Nasa'i"), "IM": _SUNAN.format(c="Sunan Ibn Majah"),
+}
 
 
 def family_of(ref: str, store: Store | None = None) -> str | None:
