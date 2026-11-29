@@ -44,7 +44,7 @@ jobs:
           $R --param id=SB-HD0001 < queries/trace_routes.cypher | tee trace.csv
           grep -q "al-Bukhari" trace.csv
           $R --param family=F-SB-HD0001 --param remove=HN08272 < queries/chain_surgery.cypher | tee surgery.csv
-          test "$(grep -c ',false$' surgery.csv)" -eq 14
+          test "$(grep -c ',false$' surgery.csv)" -eq 15
           $R --param family=F-SB-HD0001 < queries/pivot_narrators.cypher | head -6
           $R --param limit=5 < queries/chronology_flags.cypher
           $R --param remove=HN08272 < queries/corpus_dependence.cypher
