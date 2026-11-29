@@ -105,6 +105,10 @@ def load_references() -> dict[str, dict]:
 GRADES = ROOT / "data" / "references" / "sunnah_grades.tsv"
 
 
+_DATE_FILE = ROOT / "data" / "references" / "date_corrections.json"
+DATE_FIXES = ({k: v for k, v in json.loads(_DATE_FILE.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+              if _DATE_FILE.exists() else {})
+
 URDU_GRADES = ROOT / "data" / "references" / "urdubooks_grades.tsv"
 
 
@@ -348,6 +352,12 @@ def main() -> int:
                                "mixed": bool(g.get("mixed")), "contested": bool(g.get("contested")),
                                "verdict": g.get("verdict"), "rank_min": g.get("rank_min"),
                                "rank_max": g.get("rank_max")})
+        fix = DATE_FIXES.get(n["id"])
+        if fix:
+            # a demonstrably wrong year, corrected by hand: a stated range, or unknown
+            row.update({k: v for k, v in fix.items() if k in (
+                "death_year", "death_min", "death_max", "birth_year", "birth_min", "birth_max")})
+            row["death_year_source"] = "corrected by hand: " + fix["why"]
         narrator_rows.append(row)
 
         def add_places(rel, raws):

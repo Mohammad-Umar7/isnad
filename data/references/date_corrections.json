@@ -1,0 +1,28 @@
+{
+  "_about": "Narrator dates corrected by hand where a recorded year is demonstrably wrong (it made a hop the chains state, and the dictionaries confirm, look impossible). A stated range replaces a misread year; otherwise the wrong value is removed and the date shown as unknown, never replaced by a guess. pipeline/build_store.py applies these after reading the dictionaries.",
+  "HN01004": {
+    "name": "Isma'il ibn Ibrahim ibn Muhajir al-Bajali",
+    "why": "The dictionary's «ذكره البخاري في الأوسط في فصل من مات من الخمسين إلى الستين» is al-Bukhari's section of those who died 150-160, read as the year 50. He is of the seventh generation; Waki' (b. 127) and Ibn Numayr (b. 115) heard him.",
+    "death_min": 150, "death_max": 160, "death_year": null
+  },
+  "HN05478": {
+    "name": "Utayy ibn Damra al-Sa'di",
+    "why": "The death year 147 is SemanticHadith's alone (no dictionary entry linked) and cannot be right: al-Hasan al-Basri (d. 110) narrates from him and he from Ubayy ibn Ka'b.",
+    "death_min": null, "death_max": null, "death_year": null
+  },
+  "HN04000": {
+    "name": "Talib ibn Habib al-Ansari",
+    "why": "The dictionary entry gives this narrator of the seventh generation, Musa ibn Isma'il's teacher, the death «استشهد يوم أحد», which belongs to someone else.",
+    "death_min": null, "death_max": null, "death_year": null
+  },
+  "HN08052": {
+    "name": "Hisham ibn Amir al-Ansari",
+    "why": "SemanticHadith's death year 3 is his father Amir's, who fell at Uhud; the dictionary has Hisham living into Ziyad's governorship of Basra.",
+    "death_min": null, "death_max": null, "death_year": null
+  },
+  "HN04386": {
+    "name": "Abd al-Rahman ibn Sulayman ibn al-Ghasil",
+    "why": "A single weak birth opinion («قيل: 101 هـ، أو: 102 هـ») set against his teacher Hamza ibn Abi Usayd's death under al-Walid (86-96); the dictionary itself marks the birth as disputed, and al-Bukhari's connected chains state the hearing. The birth is removed; his death (171-172) stays.",
+    "birth_min": null, "birth_max": null, "birth_year": null
+  }
+}
