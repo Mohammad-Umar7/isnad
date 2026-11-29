@@ -1,33 +1,38 @@
-"""Step 5: turn each recorded chain into transmission hops, re-splitting
-chains that the source flattened.
+"""Step 5: turn each report's isnad into transmission routes, read from the
+Arabic text itself.
 
-Compilers often give several routes for one report in a single isnad, joined
-by the tahwil marker (ح): "Abu Bakr ibn Abi Shayba told us, from Yazid ibn
-Harun; *ha*, and Muhammad ibn Rumh told us, from al-Layth; both from Yahya
-ibn Sa'id ...". SemanticHadith stores such an isnad as one linear sequence,
-which would invent hops that never happened (al-Layth -> Yazid ibn Harun).
+SemanticHadith records one flat sequence of narrator ids per report: every
+narrator it tagged in the text, in text order, matn and the compiler's notes
+included. A flat sequence invents hops: co-narrators ("Zuhayr and Abu
+Ghassan told us") become teacher and student, a ح route is glued onto the
+end of the previous one, and "Salih, Yunus and Ma'mar also narrated it from
+al-Zuhri", said after the matn, becomes a chain to al-Bukhari.
 
-We repair this with two pieces of evidence:
+pipeline/isnad_parse.py aligns each sequence position to its name in the
+Arabic and reads the connectors between names (see that module). This step
+writes the result:
 
-1. Generation order. Along a genuine route each transmitter belongs to the
-   same or a later generation than his teacher. A step *back* in generation
-   marks the start of another route. We split on any step back when the text
-   carries the tahwil marker, and on steps back of two or more generations
-   otherwise (one-generation steps back also occur in genuine chains through
-   data noise, so they are left alone).
-2. Biographical teacher lists. A new route must attach to someone on the
-   shared trunk. We attach it to the deepest trunk narrator whom the
-   dictionaries list as a teacher of the route's first transmitter, and fall
-   back to the deepest trunk narrator of an earlier generation.
+  data/derived/hops.jsonl            one row per hop of every route
+  data/derived/corroborations.jsonl  narrators named after the isnad ends
 
-Every hop records whether it came from a reconstructed route, so nothing
-downstream can mistake a repair for the source's own data.
+hops.jsonl rows:
+  hadith, route, pos, teacher, student   (student COMPILER:XX on the last hop)
+  reconstructed  the hop is not stated by this report's text (a ح route the
+                 text never joins, attached by the dictionaries' teacher lists
+                 or by generation; or an inherited upper part)
+  kind           "heard", or "muallaq" on a last hop the compiler did not
+                 hear (Bukhari's "wa qala fulan"); draw it dashed
+  inherited      the hop comes from the earlier report a "bi-hadha al-isnad"
+                 report points back to
+  partial        the route stops below the Companion because the report says
+                 "with this isnad" and the earlier isnad could not be found
+  via            text | story | speaker | convergence | attested | generation |
+                 inherited | source  (how the hop was read; see isnad_parse.py)
+  inherited_from the report an inherited hop was copied from (else null)
 
-Output: data/derived/hops.jsonl with one row per hop:
-  {hadith, route, pos, teacher, student, reconstructed}
-where student is the compiler (e.g. "COMPILER:SB") for each route's last hop.
-Each route carries its full set of hops (the shared trunk is repeated under
-every route id), so route ids identify complete recorded routes.
+Every route is a simple path from its own root to the compiler, stored
+complete under its own route id, so a query that follows one route id walks
+exactly one route.
 """
 
 from __future__ import annotations
@@ -39,20 +44,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from isnad.arabic import fold  # noqa: E402
+import isnad_parse as P  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived"
+LOOKBACK = 5        # bi-hadha al-isnad: how many earlier reports of the chapter to search
+MAX_ROUTES = 256    # per report; Muslim's longest tahwil isnads stay well below this
+MAX_PREFIXES = 8    # inherited upper parts per partial route
 
 
 def load(name):
     with (DERIVED / name).open(encoding="utf-8") as f:
         return [json.loads(l) for l in f]
-
-
-def has_tahwil(text_ar: str | None) -> bool:
-    t = " " + fold(text_ar) + " "
-    return " ح " in t or " ح و" in t
 
 
 class Attestation:
@@ -71,169 +74,139 @@ class Attestation:
         return a in self.teachers.get(b, ()) or b in self.students.get(a, ())
 
 
-def split_routes(seq, gens, attested, marker):
-    """Return (trunk, [(attach_index, segment), ...]).
+def build_context(narrators, links, ar_rows) -> P.Context:
+    ar = {r["ar_id"]: r for r in ar_rows}
+    ar_of = {l["sh_id"]: l["ar_id"] for l in links if l["ar_id"] is not None}
+    forms = {i: P.name_forms(n, [ar[ar_of[i]]] if ar_of.get(i) in ar else []) for i, n in narrators.items()}
+    return P.Context(narrators, forms, Attestation(links, ar_rows))
 
-    trunk: narrators shared by every route, root first.
-    segments: each continues from trunk[attach_index] down to the compiler.
-    """
-    n = len(seq)
-    breaks = []
-    for i in range(1, n):
-        a, b = gens[i - 1], gens[i]
-        if a and b and b < a and (marker or a - b >= 2):
-            breaks.append(i)
-    if not breaks or breaks[0] < 2:
-        return seq, []
 
-    first = breaks[0]
-    head = seq[first]
+def report_routes(res: P.Parsed, ctx: P.Context) -> list[dict]:
+    """Routes of one parsed report as {path, hops: [(t, s, attrs)]}."""
+    out = []
+    dangling = set(res.dangling)
+    for path in P.routes_of(res, MAX_ROUTES):
+        root = path[0]
+        g = ctx.gen(root)
+        partial = res.headless or root in dangling or (res.partial and g != 1 and root not in ctx.mubham)
+        hops = []
+        full = path + [P.COMPILER]
+        for t, s in zip(full, full[1:]):
+            h = res.hops[(t, s)]
+            hops.append({"teacher": t, "student": s, "via": h.via, "kind": h.kind,
+                         "reconstructed": h.reconstructed, "inherited": False})
+        out.append({"path": path, "hops": hops, "partial": partial, "report": res.hid})
+    return out
 
-    def attach(prefix_len: int, head_idx: int) -> int:
-        h = seq[head_idx]
-        for j in range(prefix_len - 1, -1, -1):
-            if attested(seq[j], h):
-                return j
-        hg = gens[head_idx]
-        for j in range(prefix_len - 1, -1, -1):
-            if gens[j] and hg and gens[j] < hg:
-                return j
-        return prefix_len - 1
 
-    # The trunk must leave at least one narrator for the first route. Among
-    # trunk narrators attested as teachers of the second route's first
-    # transmitter, prefer the one that makes the two routes most alike in
-    # length: parallel routes from one pivot span the same century to the
-    # compiler, so they rarely differ by more than a hop.
-    second_end = breaks[1] if len(breaks) > 1 else n
-    second_len = second_end - first
-    options = [j for j in range(first - 1) if attested(seq[j], head)]
-    repeat = seq.index(head) if head in seq[: first - 1] else None
-    if repeat is not None:
-        # The new route opens by naming someone already on the chain ("Qutayba
-        # from al-Layth; ha; Ibn Rumh from al-Layth from Nafi' ..."): the
-        # routes converge on that narrator, so the trunk ends there.
-        pivot = repeat
-    elif options:
-        pivot = min(options, key=lambda j: (abs((first - 1 - j) - second_len), -j))
-    else:
-        # no biographical evidence: the deepest trunk narrator of an earlier
-        # generation than the new route's first transmitter
-        pivot = attach(first - 1, first)
-    trunk = seq[: pivot + 1]
-    bounds = [pivot + 1] + breaks + [n]
-    segments = []
-    for k in range(len(bounds) - 1):
-        lo, hi = bounds[k], bounds[k + 1]
-        if lo >= hi:
+def inherit(routes: list[dict], earlier: list[list[dict]], ctx: P.Context) -> list[dict]:
+    """Give each partial route the upper part of the nearest earlier report
+    (same chapter) that names its root, when that report states one."""
+    out = []
+    for r in routes:
+        if not r["partial"]:
+            out.append(r)
             continue
-        seg = seq[lo:hi]
-        if k > 0 and seg[0] in trunk:
-            # a repeated mention of a trunk narrator: continue from him
-            at = trunk.index(seg[0])
-            seg = seg[1:]
-            if not seg:
+        x = r["path"][0]
+        prefixes: list[list[dict]] = []
+        for prev in earlier:  # nearest first
+            seen = set()
+            for pr in prev:
+                if x in pr["path"][1:]:
+                    i = pr["path"].index(x)
+                    key = tuple(pr["path"][:i])
+                    if key not in seen:
+                        seen.add(key)
+                        prefixes.append(pr)
+            if prefixes:
+                break
+        made = []
+        for pr in prefixes[:MAX_PREFIXES]:
+            i = pr["path"].index(x)
+            upper = [dict(h, reconstructed=True, inherited=True, via="inherited",
+                          inherited_from=h.get("inherited_from") or pr["report"]) for h in pr["hops"][:i]]
+            path = pr["path"][:i] + r["path"]
+            if len(set(path)) != len(path):
                 continue
-        else:
-            at = pivot if k == 0 else attach(len(trunk), lo)
-        segments.append((at, seg))
-    del head
-    return trunk, segments
+            made.append({"path": path, "hops": upper + r["hops"], "report": r["report"],
+                         "partial": pr["partial"] or (ctx.gen(path[0]) != 1 and path[0] not in ctx.mubham)})
+        out.extend(made or [r])
+    return out
 
 
 def main() -> int:
-    hadith = {h["id"]: h for h in load("hadith.jsonl")}
+    hadith = load("hadith.jsonl")
     chains = defaultdict(list)
     for r in load("chains.jsonl"):
-        chains[r["hadith"]].append(r["narrator"])
-    gen = {n["id"]: n["generation"] for n in load("narrators_sh.jsonl")}
-    attested = Attestation(load("narrator_links.jsonl"), load("narrators_ar.jsonl"))
+        chains[r["hadith"]].append((r["pos"], r["narrator"]))
+    narrators = {n["id"]: n for n in load("narrators_sh.jsonl")}
+    ctx = build_context(narrators, load("narrator_links.jsonl"), load("narrators_ar.jsonl"))
+
+    # matn.jsonl names, for most bi-hadha al-isnad reports, the earlier report
+    # they point back to (checked there to contain the convergence narrator);
+    # it is tried first, then the nearest earlier reports of the chapter
+    refers_to = {}
+    if (DERIVED / "matn.jsonl").exists():
+        refers_to = {m["id"]: m["refers_to"] for m in load("matn.jsonl") if m.get("refers_to")}
 
     stats = Counter()
-    out = (DERIVED / "hops.jsonl").open("w", encoding="utf-8")
-    for hid, seq in chains.items():
-        h = hadith[hid]
-        compiler = "COMPILER:" + h["collection"]
-        # drop immediate repeats ("from his father, from his father" is
-        # fine, but the same id twice in a row is a tagging artefact)
-        seq = [x for i, x in enumerate(seq) if i == 0 or x != seq[i - 1]]
-        gens = [gen.get(x) for x in seq]
-        marker = has_tahwil(h["text_ar"])
-        trunk, segments = split_routes(seq, gens, attested, marker)
-
-        if segments:
-            stats["split"] += 1
-            # every route complete: its share of the trunk, then its own branch
-            routes = [(trunk[: at + 1] + seg, True) for at, seg in segments]
-        else:
-            stats["linear"] += 1
-            routes = [(seq, False)] if seq else []
-        routes = normalise_routes([r for r, _ in routes])
+    order = sorted(hadith, key=lambda h: (h["collection"], h["seq"]))
+    recent: dict[str, list[list[dict]]] = defaultdict(list)  # chapter -> routes of its latest reports
+    done: dict[str, list[dict]] = {}                          # report -> its routes
+    hop_out = (DERIVED / "hops.jsonl").open("w", encoding="utf-8")
+    cor_out = (DERIVED / "corroborations.jsonl").open("w", encoding="utf-8")
+    for h in order:
+        hid = h["id"]
+        seq = [x for _, x in sorted(chains.get(hid, []))]
+        if not seq:
+            stats["no chain"] += 1
+            continue
+        res = P.parse_report(hid, h["text_ar"], seq[::-1], ctx)
+        routes = report_routes(res, ctx)
+        if any(r["partial"] for r in routes):
+            stats["partial before inheritance"] += 1
+            earlier = list(reversed(recent[h["chapter"]]))
+            if refers_to.get(hid) in done:
+                earlier = [done[refers_to[hid]]] + earlier
+            routes = inherit(routes, earlier, ctx)
+            if not any(r["partial"] for r in routes):
+                stats["completed by inheritance"] += 1
+        if not routes:
+            # nothing in the text could be read as an isnad: keep the source's
+            # sequence, flagged as reconstructed
+            stats["source fallback"] += 1
+            path = seq
+            path = [x for i, x in enumerate(path) if x not in path[:i]]
+            full = path + [P.COMPILER]
+            routes = [{"path": path, "partial": False, "report": hid,
+                       "hops": [{"teacher": t, "student": s, "via": "source", "kind": "heard",
+                                 "reconstructed": True, "inherited": False} for t, s in zip(full, full[1:])]}]
+        recent[h["chapter"]].append(routes)
+        recent[h["chapter"]] = recent[h["chapter"]][-LOOKBACK:]
+        done[hid] = routes
+        stats["reports"] += 1
         stats["routes"] += len(routes)
-
-        # Every route is emitted complete, shared trunk included, under its own
-        # route id, so a query that follows one route id walks exactly one
-        # recorded route and can never splice two branches together.
-        for r, (path, recon) in enumerate(routes):
-            for i in range(len(path) - 1):
-                out.write(json.dumps({"hadith": hid, "route": r, "pos": i, "teacher": path[i],
-                                      "student": path[i + 1], "reconstructed": recon}) + "\n")
-            out.write(json.dumps({"hadith": hid, "route": r, "pos": len(path) - 1, "teacher": path[-1],
-                                  "student": compiler, "reconstructed": recon}) + "\n")
-    out.close()
-    print(f"chains: {stats['linear']:,} linear, {stats['split']:,} re-split; {stats['routes']:,} routes "
-          f"({NORMALISED['loops']} loops cut, {NORMALISED['rooted']} partial routes given their root)")
+        stats["multi-route reports"] += len(routes) > 1
+        stats["restored narrators"] += sum(1 for m in res.mentions if m.restored)
+        stats["corroborations"] += len(res.corroborations)
+        stats["muallaq routes"] += sum(1 for r in routes if r["hops"][-1]["kind"] == "muallaq")
+        stats["partial routes"] += sum(1 for r in routes if r["partial"])
+        stats["reconstructed routes"] += sum(1 for r in routes if any(x["reconstructed"] for x in r["hops"]))
+        comp = "COMPILER:" + h["collection"]
+        for k, r in enumerate(routes):
+            for i, x in enumerate(r["hops"]):
+                hop_out.write(json.dumps({
+                    "hadith": hid, "route": k, "pos": i, "teacher": x["teacher"],
+                    "student": comp if x["student"] == P.COMPILER else x["student"],
+                    "reconstructed": x["reconstructed"], "kind": x["kind"], "inherited": x["inherited"],
+                    "partial": r["partial"], "via": x["via"],
+                    "inherited_from": x.get("inherited_from")}) + "\n")
+        for c in res.corroborations:
+            cor_out.write(json.dumps(c, ensure_ascii=False) + "\n")
+    hop_out.close()
+    cor_out.close()
+    print("routes: " + ", ".join(f"{k} {v:,}" for k, v in stats.items()))
     return 0
-
-
-NORMALISED = Counter()
-
-
-def normalise_routes(routes: list[list[str]]) -> list[tuple[list[str], bool]]:
-    """Make every route a simple path that ends at the compiler.
-
-    * Loops: the source sometimes prepends narrators the compiler mentions
-      *after* the text as corroboration ("Salih, Yunus and Ma'mar followed
-      him from al-Zuhri"), so a narrator appears twice in one route. The
-      route continues after the narrator's first appearance; we repeat that
-      until no narrator repeats.
-    * Partial routes: a route that starts mid-chain (at a narrator another
-      route reaches later) is a corroboration of that narrator; it inherits
-      the longer route's prefix up to that narrator, when that keeps the
-      route simple. A report whose routes start at different Companions
-      keeps them: each route has its own root (ROOT {route}).
-    Each entry carries its 'reconstructed' flag: False only for a single
-    route used exactly in the source's order."""
-    out = []
-    for path in routes:
-        changed = False
-        while True:
-            seen, repeat = set(), None
-            for n in path:
-                if n in seen:
-                    repeat = n
-                    break
-                seen.add(n)
-            if repeat is None:
-                break
-            path = path[path.index(repeat) + 1:]
-            changed = True
-        if changed:
-            NORMALISED["loops"] += 1
-        out.append((path, changed))
-    longest = max((p for p, _ in out), key=len, default=[])
-    fixed = []
-    for path, changed in out:
-        recon = len(routes) > 1 or changed
-        if path and longest and path[0] != longest[0] and path[0] in longest:
-            k = longest.index(path[0])
-            candidate = longest[:k] + path
-            if len(set(candidate)) == len(candidate):
-                path = candidate
-                NORMALISED["rooted"] += 1
-                recon = True
-        fixed.append((path, recon))
-    return [x for x in fixed if x[0]]
 
 
 if __name__ == "__main__":
