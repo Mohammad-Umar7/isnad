@@ -292,3 +292,16 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
   .node-label.ring { font-size: 9px; letter-spacing: .08em; padding: 0 4px; }
   .node-label.pivot { font-size: 10px; }
 }
+
+/* several named graders on one report */
+.hgrade { align-items: center; }
+.hgrade .hg-by { min-width: 104px; color: var(--muted); }
+.hg .ar { font-family: var(--ar); font-size: 14px; line-height: 1.2; }
+.differ { display: inline-block; margin-bottom: 6px; font: 600 11px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: #e9c27a; border: 1px solid rgba(233,194,122,.45); border-radius: 999px; padding: 2px 9px; }
+.why { flex-basis: 100%; margin: 2px 0 2px 112px; }
+.why > summary { cursor: pointer; font-size: 11px; color: var(--faint); list-style: none; }
+.why > summary::-webkit-details-marker { display: none; }
+.why > summary::before { content: "▸ "; }
+.why[open] > summary::before { content: "▾ "; }
+.why .ar { display: block; font-family: var(--ar); font-size: 15px; line-height: 1.8; color: var(--muted); text-align: right; }
+@media (max-width: 900px) { .hgrade .hg-by { min-width: 0; } .why { margin-left: 0; } }

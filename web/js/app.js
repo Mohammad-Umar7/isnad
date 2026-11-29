@@ -1,7 +1,7 @@
 // ISNAD explorer: wires the Relate worker, the data, the two 3D views and
 // the panels together.
 
-import { boot, onWorkerEvent, query, queryText, cypher, queryLog, QUERY_NAMES } from "./db.js";
+import { boot, onWorkerEvent, query, queryText, cypher, queryLog, QUERY_NAMES, DATA_BASE } from "./db.js";
 import { G, loadData, findReport, findNarrators, REGIONS, SECTORS, rankColor, COLLECTIONS } from "./data.js";
 import { buildGalaxy, onGalaxy, showGalaxy, select as selectStar, clearSelection } from "./galaxy.js";
 import { openFamily, onTower, remove, restore, showTower, currentTower } from "./tower.js";
@@ -173,7 +173,7 @@ async function runVerify() {
   }
   pendingVerify = false;
   $("#verdict").innerHTML = `<div class="note">Searching 34,457 reports in Relate…</div>`;
-  const r = await verify(text);
+  const [r] = await Promise.all([verify(text), gradeNotesReady]);
   const cls = { VERIFIED: "ok", ALTERED: "alt", NOT_FOUND: "no" }[r.verdict];
   const title = { VERIFIED: "Found word for word", ALTERED: "Found, but the wording was changed", NOT_FOUND: "Not found in the six books" }[r.verdict];
   // a near miss is shown in the list of related reports below, not as a source
@@ -214,7 +214,7 @@ async function runVerify() {
       r.related.map((x) => {
         const rep = G.reportById.get(x.id);
         const snip = x.text.length > 170 ? x.text.slice(0, 170).replace(/\s+\S*$/, "") + "…" : x.text;
-        return `<button class="rel" data-trace="${esc(x.id)}"><span class="rel-head"><span class="rel-label">${esc(x.label)}</span>${rep?.grades?.length ? rep.grades.map((g) => `<span class="hg ${esc(g.class)}">${esc(GRADER[g.by] || g.by)}: ${esc(g.grade)}</span>`).join("") : ""}</span>
+        return `<button class="rel" data-trace="${esc(x.id)}"><span class="rel-head"><span class="rel-label">${esc(x.label)}</span>${rep?.grades?.length ? [...rep.grades].sort((a, b) => GRADER_ORDER.indexOf(a.by) - GRADER_ORDER.indexOf(b.by)).map((g) => `<span class="hg ${esc(g.class)}">${esc(GRADER[g.by] || g.by)}: ${ARABIC.test(g.grade) ? `<span class="ar" lang="ar">${esc(g.grade)}</span>` : esc(g.grade)}</span>`).join("") : ""}</span>
           <span class="rel-text ${r.language === "ar" ? "ar" : ""}" ${r.language === "ar" ? 'dir="rtl" lang="ar"' : ""}>${esc(snip)}</span></button>`;
       }).join("") + `</details>`;
   }
@@ -246,13 +246,28 @@ const GRADING = {
   SN: "No grade printed on sunnah.com. Sunan an-Nasa'i holds authentic and weak reports.",
   IM: "No grade printed on sunnah.com. Sunan Ibn Majah holds authentic and weak reports.",
 };
-const GRADER = { albani: "al-Albani", darussalam: "Darussalam" };
+const GRADER = { albani: "al-Albani", zubair_ali_zai: "Zubair Ali Za'i", darussalam: "Darussalam" };
+const GRADER_ORDER = ["albani", "zubair_ali_zai", "darussalam"];
 const GRADER_NOTE = {
-  albani: "al-Albani's grading of Sunan Abi Dawud, as shown on sunnah.com",
+  albani: "al-Albani's grading of the Sunan, as shown on sunnah.com (Abu Dawud) or islamicurdubooks.com",
+  zubair_ali_zai: "Hafiz Zubair Ali Za'i's grading, as shown on islamicurdubooks.com, the source of this report's text",
   darussalam: "the grading printed in Darussalam's English edition, as shown on sunnah.com",
 };
-// a plain-English gloss only where the grade is a single standard term
-const GLOSS = { "Sahih": "authentic", "Hasan": "good", "Da'if": "weak", "Da'if Jiddan": "very weak", "Maudu'": "fabricated", "Mawdu'": "fabricated" };
+// a plain-English gloss only where the grade is one standard term
+const GLOSS = {
+  "Sahih": "authentic", "Hasan": "good", "Da'if": "weak", "Da'if Jiddan": "very weak", "Maudu'": "fabricated", "Mawdu'": "fabricated",
+  "صحيح": "authentic", "حسن": "good", "ضعيف": "weak", "ضعيف جدا": "very weak", "موضوع": "fabricated",
+  "حسن صحيح": "hasan sahih", "صحيح لغيره": "authentic through others", "حسن لغيره": "good through others",
+  "إسناده صحيح": "its chain is sound", "إسناده حسن": "its chain is good", "إسناده ضعيف": "its chain is weak",
+  "إسناده ضعيف جدا": "its chain is very weak", "إسناده موضوع": "its chain is fabricated",
+  "منكر": "rejected (munkar)", "شاذ": "anomalous (shadh)",
+  "بخاري ومسلم": "in al-Bukhari and Muslim", "متفق عليه": "in al-Bukhari and Muslim", "صحيح مسلم": "in Sahih Muslim",
+  "صحيح بخاري": "in Sahih al-Bukhari", "صحيح البخاري": "in Sahih al-Bukhari",
+};
+const ARABIC = /[؀-ۿ]/;
+// a grader's own reasons (Zubair Ali Za'i's), fetched once, shown under his grade
+let gradeNotes = null;
+const gradeNotesReady = fetch(`${DATA_BASE}/grade_notes.json`).then((r) => r.json()).then((j) => (gradeNotes = j)).catch(() => (gradeNotes = {}));
 // the compiler's own remark after the report, verbatim from the book
 const COMPILER = { SD: "Abu Dawud", JT: "al-Tirmidhi", SN: "al-Nasa'i", SB: "al-Bukhari" };
 function noteHtml(rep) {
@@ -265,10 +280,19 @@ function noteHtml(rep) {
 function gradingHtml(rep) {
   if (!rep) return "";
   if (!rep.grades?.length) return esc(GRADING[rep.collection] || "") + noteHtml(rep);
-  return rep.grades.map((g) =>
-    `<span class="hgrade"><span class="hg ${esc(g.class)}" title="${esc(GRADER_NOTE[g.by] || "")}">${esc(g.grade)}${GLOSS[g.grade] ? ` · ${GLOSS[g.grade]}` : ""}</span>` +
-    `<span class="hg-by">according to ${esc(GRADER[g.by] || g.by)}</span></span>`).join("") +
-    `<span class="hg-note">A scholar's grading, as shown on sunnah.com. ISNAD does not grade.</span>` + noteHtml(rep);
+  const grades = [...rep.grades].sort((a, b) => GRADER_ORDER.indexOf(a.by) - GRADER_ORDER.indexOf(b.by));
+  const classes = new Set(grades.map((g) => g.class));
+  const differ = (classes.has("sahih") || classes.has("hasan")) && (classes.has("daif") || classes.has("mawdu"));
+  const why = (g) => gradeNotes?.[rep.idx]?.[g.by];
+  return (differ ? `<div class="differ">Scholars differ on this report</div>` : "") +
+    grades.map((g) => {
+      const ar = ARABIC.test(g.grade);
+      const gloss = GLOSS[g.grade.trim()];
+      return `<span class="hgrade"><span class="hg-by">${esc(GRADER[g.by] || g.by)}:</span><span class="hg ${esc(g.class)}" title="${esc(GRADER_NOTE[g.by] || "")}">` +
+        `${ar ? `<span class="ar" lang="ar" dir="rtl">${esc(g.grade)}</span>` : esc(g.grade)}${gloss && gloss !== g.grade ? ` · ${esc(gloss)}` : ""}</span>` +
+        (why(g) ? `<details class="why"><summary>his reasons</summary><span class="ar" lang="ar" dir="rtl">${esc(why(g))}</span></details>` : "") + `</span>`;
+    }).join("") +
+    `<span class="hg-note">Each grade is that scholar's, as shown on ${[...new Set(grades.map((g) => g.by === "darussalam" || (g.by === "albani" && rep.collection === "SD") ? "sunnah.com" : "islamicurdubooks.com"))].join(" and ")}. ISNAD does not grade.</span>` + noteHtml(rep);
 }
 
 // ------------------------------------------------------------- explore
@@ -316,6 +340,7 @@ function featured() {
 
 async function traceReport(rep) {
   if (!rep) return;
+  await gradeNotesReady;
   openTab("explore");
   $("#report-q").value = rep.label; // the box always names what is open
   if (!relateReady) {
