@@ -37,6 +37,20 @@ Every hop this module emits is one of:
   inherited    'bi-hadha al-isnad': the upper part copied from the nearest
                earlier report of the chapter that names the convergence
                narrator (reconstructed and inherited)
+
+What does not end the isnad (seed-13 audit): a narrator of the chain naming
+his wording («قال أبو بكر: حدثنا أبو معاوية، عن ...»), the compiler's gloss on
+the name just given («قال أبو عبد الله: هو يحيى بن الأسود، عن ...»), a
+matn reference before the shared teacher («نحوه، قالا: حدثنا حاتم»), and a
+second chain after the Companion («عن أنس، وعن يونس عن ثابت عن أنس») when the
+text says where it joins: a narrator named again, the compiler's own hearing,
+the same speaker's «وسمعت», or, for «وعن X», the one narrator of the chain the
+dictionaries list as X's student (attested, reconstructed). A join that would
+give a shared narrator a teacher only one route states is left out. A man in
+a story who goes on to tell («ذكرنا عند إبراهيم ... فقال: حدثني الأسود») is a
+teacher step (story), and «و» before a kin word («وعمه»، «وأخوه») joins
+co-narrators. "bi-hadha al-isnad" itself still ends the isnad: what follows
+it is a variant of the earlier chain.
 """
 
 from __future__ import annotations
@@ -291,7 +305,37 @@ NOTE = {"رواه", "ورواه", "تابعه", "وتابعه", "وروي", "و�
         "واسنده", "وخالفه", "خالفه", "تابعهم", "رواهما", "ورواهما"}
 BIHADHA = re.compile(r"(?:^| )(?:ب|في )هذا (?:الاسناد|الحديث)|(?:^| )باسناد|(?:^| )بمثل(?:ه|ها| حديث)|"
                      r"(?:^| )بمعني حديث|(?:^| )نحو حديث|(?:^| )بنحو(?:ه| حديث)|(?:^| )بهذا$|"
-                     r"(?:^| )بمعناه|(?:^| )مثل حديث|(?:^| )نحوه|(?:^| )مثله|(?:^| )بهذا الاسناد")
+                     r"(?:^| )بمعناه|(?:^| )مثل حديث|(?:^| )نحوه|(?:^| )مثله|(?:^| )بهذا الاسناد|"
+                     # "with the meaning of its isnad", "with both isnads", "with this report"
+                     r"(?:^| )بمعني اسناد|(?:^| )بمثل اسناد|(?:^| )بمثل معني|(?:^| )بالاسنادين|"
+                     r"(?:^| )بهذين الاسنادين|(?:^| )بهذا المعني|(?:^| )بهذا الخبر|(?:^| )نحو خبر")
+# the "with this isnad" forms proper: the upper chain is the earlier one, so a
+# name after them is a wording variant, never the next teacher
+BIHADHA_ISNAD = re.compile(r"اسناد")
+# words a bi-hadha phrase is made of (for the rest of its connector)
+BIHADHA_WORDS = {"بهذا", "الحديث", "نحوه", "بنحوه", "مثله", "بمثله", "بمعناه", "معناه", "ومعناه", "ايضا", "نحو",
+                 "بمعني", "حديث", "حديثه", "وحديثه", "المعني", "الخبر", "بمثل", "في", "هذا", "مثل", "بنحو"}
+# a connector ends with one of these when the next name is the teacher
+TRANS_END = (STRONG | HEARD) - {"يرفعه", "رفعه", "يبلغ", "بلغني", "بلغه", "كتب", "روي", "يروي", "يرويه", "قرات",
+                                "قرئ", "قري", "قراءه", "يحدث", "تحدث", "يحدثون", "يحدثان", "حدث", "حدثت"}
+# a gloss on the narrator just named: "qala Abu Dawud: huwa ...", "ismuhu ...",
+# "ka-dha qala, wa al-sawab ...", "wa ana li-hadith Ibn Yahya atqan"
+GLOSS_HEAD = {"هو", "وهو", "اسمه", "واسمه", "يعني", "كذا", "والصواب", "وانا"}
+# words that make a note more than a gloss: an unnamed informant, another route
+NOT_IN_GLOSS = {"ح", "حدثت", "وحدثت", "اخبرت", "واخبرت", "رجل", "رجلا", "بعض", "بعضهم", "اصحابنا", "اصحابه",
+                "شيخ", "شيخا", "غير", "غيره", "الثقه", "ثقه", "فلان", "اناس", "ناس", "ارسله", "اسنده"}
+# the compiler naming himself inside his own isnad
+COMPILER_SELF = {"SB": (("قال", "ابو", "عبد", "الله"), ("قال", "محمد", "بن", "اسماعيل")),
+                 "SM": (("قال", "مسلم"),), "SD": (("قال", "ابو", "داود"),), "JT": (("قال", "ابو", "عيسي"),),
+                 "SN": (("قال", "ابو", "عبد", "الرحمن"),), "IM": (("قال", "ابو", "عبد", "الله"), ("قال", "ابن", "ماجه"))}
+# first-person hearing verbs: "wa sami'tu X" / "wa haddathatni X" repeats the
+# verb the same speaker used for an earlier name, so X is listed with him
+FIRST_SG = {"سمعت", "سمعته", "حدثني", "حدثنيه", "اخبرني", "اخبرنيه", "حدثتني", "اخبرتني", "انباني", "حدثتنيه"}
+FIRST_PL = {"حدثنا", "حدثناه", "اخبرنا", "اخبرناه", "انبانا", "سمعنا", "ثنا", "حدثتنا", "اخبرتنا"}
+# a story mention who goes on to tell: "fa-qala: haddathani", "fa-akhbarana anna", "fa-haddathahu"
+TELLS = {"حدثني", "حدثنا", "اخبرني", "اخبرنا", "سمعت", "فحدثني", "فحدثنا", "فاخبرني", "فاخبرنا", "فحدثه", "حدثه",
+         "اخبره", "فاخبره", "فحدثهم", "حدثهم", "فاخبرهم", "اخبرهم", "فاخبرتهم", "اخبرتهم", "فاخبرتني",
+         "اخبرتني", "حدثتني", "فحدثتني", "سالت", "انباني", "انبانا", "فحدثنيه", "فحدثناه"}
 CORR_CUES = NOTE | NEWBRANCH | {"وزاد", "زاد", "ويذكر", "وروي", "ورواه", "رواه", "تابعه", "وتابعه", "وعن", "وقال"}
 PROPHET_PRE = {"زوج", "صاحب", "اصحاب", "خادم", "مولي", "صحب", "عم", "بنت", "ابنه", "ربيب", "ربيبه",
                "ابن", "مولاه", "اخت", "سبط", "خال", "اخو", "صهر", "حب", "ختن", "حبيب"}
@@ -314,14 +358,72 @@ NOTE_PHRASES = (("قال", "ابو", "عيسي"), ("قال", "ابو", "داود
                 ("قال", "ابن", "ماجه"), ("قال", "ابو", "بكر"), ("قال", "مسلم"), ("قال", "محمد", "بن", "اسماعيل"))
 
 
-def note_at(ws: list[str]) -> int | None:
+def note_match(ws: list[str]) -> tuple[int | None, tuple | None]:
+    """Index of the first compiler's note in a word list, and the phrase
+    («قال أبو داود» ...) when it is one (None for رواه / تابعه ...)."""
     for i, w in enumerate(ws):
         if w in NOTE and not (w == "وقد" and (i + 1 >= len(ws) or ws[i + 1] not in ("روي", "رواه"))):
-            return i
+            return i, None
         for ph in NOTE_PHRASES:
             if tuple(ws[i:i + len(ph)]) == ph:
-                return i
+                return i, ph
+    return None, None
+
+
+def note_at(ws: list[str]) -> int | None:
+    return note_match(ws)[0]
+
+
+def split_kin(ws: list[str]) -> list[str]:
+    """"wa akhuhu", "wa ammihi", "wa khali": the conjunction و before a kin
+    word is the co-narrator conjunction; split it off."""
+    out = []
+    for w in ws:
+        if len(w) > 2 and w[0] == "و" and w[1:] in KIN:
+            out += ["و", w[1:]]
+        else:
+            out.append(w)
+    return out
+
+
+def mirror_class(w: str) -> str | None:
+    """"wa sami'tu", "wa haddathatni", "wa akhbarana": the verb class of a
+    first-person hearing verb after و (sg / pl), else None."""
+    if len(w) > 3 and w[0] == "و":
+        v = w[1:]
+        if v in FIRST_SG:
+            return "sg"
+        if v in FIRST_PL:
+            return "pl"
     return None
+
+
+def verb_class(w: str) -> str | None:
+    if w in FIRST_SG:
+        return "sg"
+    if w in FIRST_PL:
+        return "pl"
+    return mirror_class(w)
+
+
+def _strip_prefix(w: str) -> str:
+    return w[1:] if len(w) > 3 and w[0] in "لبوف" else w
+
+
+def names_narrator(ws: list[str], forms: set[str]) -> bool:
+    """Do these words name the narrator with these name forms ("li-Abi
+    Dharr", "Aba Dharr", "Ibn Umar")? A kunya or nasab needs its second word."""
+    for i, w in enumerate(ws):
+        h = _strip_prefix(w) if w[:1] in "لبوف" and w[1:3] in ("اب", "ام") else w
+        if h in ("ابو", "ابي", "ابا", "ابن", "ام", "بن"):
+            if i + 1 < len(ws) and _known(ws[i + 1], forms) and ws[i + 1] not in _STOPNAME:
+                return True
+            continue
+        x = _strip_prefix(w)
+        for t in {w, x}:
+            if len(t) >= 3 and t not in STRONG | WEAK | CONV | FILLER | _STOPNAME and _known(t, forms):
+                return True
+    return False
 
 
 # ------------------------------------------------------------------ parse
@@ -365,6 +467,10 @@ class Parsed:
     isnad_start: int = 0
     headless: bool = False             # the record starts mid-isnad (continues the previous one)
     conns: list[str] = field(default_factory=list)  # text before each mention
+    # mention index -> how a route opened after a Companion joins the chain
+    # ("again" | "heard" | "mirror" | "wa"), with the boundary kind to fall back on
+    parallel: dict[int, tuple[str, str]] = field(default_factory=dict)
+    story_at: set[int] = field(default_factory=set)  # Companions read through a questioner's sentence
 
 
 class Context:
@@ -457,29 +563,238 @@ def parse_report(hid: str, raw: str | None, ids_text_order: list[str], ctx: Cont
     isnad_end = len(ms)
     partial = False
     boundary_kind = "in_matn"
+    coll = hid[:2]
+    parallel: dict[int, tuple[str, str]] = {}
+    story_at: set[int] = set()
+    cont_bihadha: list[int] = []
+
+    def on_chain(k: int) -> list[Mention]:
+        return [x for x in ms[isnad_start:k] if x.aligned]
+
+    def chain_names(toks: list[str], k: int, upto: int | None = None) -> bool:
+        """Are these name tokens (an untagged repeat) a narrator named earlier
+        (or, with `upto`, one of the names up to that mention)?"""
+        toks = [t for t in _kunya(toks) if t not in _STOPNAME]
+        if not toks:
+            return True
+        pool = on_chain(k) + [x for x in ms[k:upto or k] if x.aligned]
+        return any(all(_known(t, ctx.forms.get(x.nid, set())) for t in toks) for x in pool)
+
+    def splices_after(k: int) -> bool:
+        """Does the route opened at k name again a narrator of the earlier
+        routes and then go on differently from them? The routes would then
+        splice into chains neither states (the earlier route would take the
+        new teacher, the new route the old one): IM-HD3154."""
+        succ: dict[str, set[str]] = defaultdict(set)
+        chain_ms = ms[isnad_start:k]
+        for a, b_ in zip(chain_ms, chain_ms[1:]):
+            succ[a.nid].add(b_.nid)
+        seen = {x.nid for x in chain_ms}
+        for i in range(k + 1, len(ms)):
+            wi = words(conns[i])
+            if prophet_at(wi) is not None or "ح" in wi or len(_unknown(wi)) >= 10:
+                return False
+            a, b_ = ms[i - 1].nid, ms[i].nid
+            if a in seen and a != b_ and succ.get(a) and b_ not in succ[a]:  # an open route converging is fine
+                return True
+        return False
+
+    def note_continues(ws: list[str], nt: int, ph: tuple | None, k: int) -> bool:
+        """A note phrase inside the isnad that does not end it (fix for SM-HD0818,
+        IM-HD2835): a narrator of the chain naming his wording («قال أبو بكر:
+        حدثنا أبو معاوية، عن ...»), the compiler's own new route after ح («ح قال
+        أبو داود: حدثنا ...», «قال أبو بكر: وقال غير عبد الأعلى ... ح وحدثنا»),
+        or a gloss on the narrator just named («قال أبو عبد الله: هو يحيى بن
+        الأسود، عن ...») followed by a transmission formula and a name of the
+        same or an earlier generation."""
+        if ph == ("وفي", "الباب") or ph == ("قال", "ابو", "الحسن"):
+            return False
+        if "ح" in ws[nt:]:
+            # the note closes one route and ح opens the compiler's next one
+            after = ws[len(ws) - ws[::-1].index("ح"):]
+            return bool(after) and set(after) <= HEARD | NEWBRANCH | FILLER and after[-1] in HEARD | NEWBRANCH \
+                and after[-1] != "وقال" and ctx.can_teach(ms[k].nid, coll) and (gen(ms[k].nid) or 0) >= 9 \
+                and not splices_after(k)
+        if ph is None:
+            return False
+        rest = ws[nt + len(ph):]
+        # the speaker's name may go on: «قال أبو بكر بن أبي شيبة: واسمه ...»
+        if rest[:1] and rest[0] in ("بن", "ابن"):
+            sp = [t for t in _kunya(list(ph[1:])) if t not in _STOPNAME]
+            who = next((x for x in on_chain(k) if sp and all(_known(t, ctx.forms.get(x.nid, set())) for t in sp)),
+                       None)
+            i = 0
+            while who is not None and i < min(len(rest), 5) and (
+                    rest[i] in ("بن", "ابن", "ابي", "ابو", "ابا") or _known(rest[i], ctx.forms.get(who.nid, set()))):
+                i += 1
+            if i:
+                ph, rest = tuple(ph) + tuple(rest[:i]), rest[i:]
+        if not rest or ws[-1] not in TRANS_END or set(rest) & NOT_IN_GLOSS:
+            return False
+        restated = False
+        prev = span_tokens(ms[k - 1].text)[:2]
+        if prev and [t for t in _kunya(rest[:3]) if t not in _STOPNAME][:len(prev)] == prev:
+            restated = True  # «قال أبو داود: أبو عبد الرحيم خالد بن أبي يزيد ...»
+        notes_in = [i for i, w in enumerate(rest) if w in NOTE]
+        if any(not (restated and rest[i] == "روي" and rest[i + 1:i + 2] == ["عنه"]) for i in notes_in):
+            return False  # "rawa / taba'a" inside: a note, except "rawa anhu X" in a gloss on him
+        g_prev, g_next = gen(ms[k - 1].nid), gen(ms[k].nid)
+        speaker = list(ph[1:])
+        self_ = ph in COMPILER_SELF.get(coll, ())
+        head = rest[0]
+        if self_ and head in HEARD and len(rest) == 1:
+            # «ح قال أبو داود: حدثنا القعنبي»: the compiler's own new route, only after ح
+            return "ح" in ws[:nt] and ctx.can_teach(ms[k].nid, coll) and (g_next or 0) >= 9 and not splices_after(k)
+        if head in HEARD or head in FIRST_PL | FIRST_SG:
+            if g_prev is None or g_next is None or g_next > g_prev:
+                return False
+            if self_ or "ح" in ws[:nt] or not chain_names(speaker, k):
+                return False
+            # what he says may repeat the teacher's name, or another chain
+            # narrator's wording («وقال ابن سهل: حدثنا», «وقال الآخران: حدثنا»); nothing else
+            sep = HEARD | STRONG | FIRST_SG | FIRST_PL | {"قال", "وقال", "الاخران", "الاخرون", "الاخرين", "الباقون"}
+            runs, run = [], []
+            for w in rest + ["عن"]:
+                if w in sep:
+                    if run:
+                        runs.append(run)
+                    run = []
+                elif w not in FILLER:
+                    run.append(w)
+            return all(chain_names(r, k, k + 2) for r in runs)
+        mubham_next = ms[k].nid in ctx.mubham
+        # a gloss is on the narrator just named; codes of one generation either
+        # way are noise, more is a different man
+        if g_prev is None or (g_next is None and not mubham_next) or (g_next is not None and g_next > g_prev + 1):
+            return False
+        wording = head in ("وهذا", "هذا") and rest[1:2] in (["لفظ"], ["حديث"]) and \
+            chain_names([w for w in rest[2:] if w not in TRANS_END and w not in FILLER], k)
+        gloss = restated or wording or (head in GLOSS_HEAD and (head != "وانا" or "اتقن" in rest))
+        body = list(rest)
+        while body and (body[-1] in TRANS_END or body[-1] in ("قال", "يقول")):
+            body.pop()  # the formula that joins the next name
+        if body[:2] == ["كذا", "قال"]:
+            body = body[2:]  # «كذا قال، والصواب ...» / «كذا قال محمد»
+        if not gloss or set(body) & {"وقال", "قال", "وحدثنا", "حدثنا", "اخبرنا", "واخبرنا", "عن", "وعن"}:
+            return False
+        return len(_unknown(body)) <= 16
+
+    def bihadha_continues(ws: list[str], b, p, k: int) -> bool:
+        """«حدثنا النفيلي وعثمان - نحوه - قالا: حدثنا حاتم», «بمعناه عن كثير»,
+        «بهذا الحديث وهذا لفظ يحيى، قالوا: حدثنا»: the phrase refers to the
+        matn of the earlier report and the isnad goes on. Never for "bi-hadha
+        al-isnad" (the upper chain is the earlier one; what follows is a
+        variant), never after other words, and only into a name of the same or
+        an earlier generation."""
+        if b.start() != 0 or p is not None or BIHADHA_ISNAD.search(" ".join(ws)) or ws[-1] not in TRANS_END:
+            return False
+        if ws[-1] == "عن" and len(ws) >= 2 and ws[-2] in ("قال", "وقال", "قالا", "وقالا", "قالوا"):
+            return False  # «بهذا الحديث، قال: عن أم سلمة»: his wording of the earlier isnad, a variant
+        g_prev, g_next = gen(ms[k - 1].nid), gen(ms[k].nid)
+        if g_prev is None or g_next is None or g_next > g_prev:
+            return False
+        rest = [w for w in ws if w not in BIHADHA_WORDS | FILLER | STRONG | HEARD | CONV | {"قال", "وقال"}]
+        if rest[:1] == ["لفظ"] or "لفظ" in ws:
+            # "wa hadha lafzu Yahya": the wording is one teacher's of the chain
+            i = ws.index("لفظ")
+            j = next((x for x in range(i + 1, len(ws)) if ws[x] in TRANS_END | CONV | {"قال", "وقال"}), len(ws))
+            if not chain_names(ws[i + 1:j], k):
+                return False
+            rest = [w for w in rest if w not in ws[i + 1:j]]
+        return not rest
+
+    def addressed(ws: list[str], p: int, k: int) -> bool:
+        """SM-HD0444 «قلت لأبي ذر: لو رأيت رسول الله ... قال أبو ذر»: the
+        Companion is addressed in the questioner's opening words, before the
+        Prophet is named, and answers later."""
+        head = ws[:min(p, 7)]
+        if not set(head) & {"قلت", "فقلت", "سالت", "فسالت", "سالنا", "قلنا", "فقلنا", "سالوا", "فسالوا"}:
+            return False
+        return names_narrator(head, ctx.forms.get(ms[k].nid, set()))
+
+    def parallel_mode(ws: list[str], k: int) -> str | None:
+        """After a Companion, a short connector and a chain of names joined by
+        transmission formulas that reaches another Companion before the matn
+        is a parallel route («عن أنس، وعن يونس عن ثابت عن أنس»)."""
+        ext = list(ws)
+        pw = words(ms[k - 1].text)
+        if pw and pw[-1] in ("وعن", "و"):  # «عن ابن عمر وعن» aligned into the name span
+            ext = [pw[-1]] + ext
+        if len(ext) > 3:
+            return None
+        # the names the earlier routes give after each narrator: once the new
+        # route names one of them again it must go on as they did, or the
+        # routes would splice into chains neither states (SD-HD1820)
+        succ: dict[str, set[str]] = defaultdict(set)
+        chain_ms = ms[isnad_start:k]
+        for a, b_ in zip(chain_ms, chain_ms[1:]):
+            succ[a.nid].add(b_.nid)
+        seen = {x.nid for x in chain_ms}
+        for i in range(k + 1, len(ms)):
+            wi = words(conns[i])
+            if prophet_at(wi) is not None or BIHADHA.search(" ".join(wi)) or note_at(wi) is not None:
+                return None
+            if len(wi) > 4 or not set(wi) & (STRONG | HEARD | {"قال", "قالت"}) or \
+                    not set(wi) <= STRONG | WEAK | HEARD | FILLER or not ms[i].aligned:
+                return None
+            prev_n = ms[i - 1].nid
+            if i - 1 > k and prev_n in seen and succ.get(prev_n) and ms[i].nid not in succ[prev_n]:
+                return None
+            if gen(ms[i].nid) == 1:
+                break
+        else:
+            return None
+        nid = ms[k].nid
+        conj = starts_with_conjunction(ms[k].text, ctx.forms.get(nid, set())) if ms[k].aligned else False
+        if any(x.nid == nid for x in on_chain(k)) and (conj or set(ext) <= {"و", "وعن", "عن"}):
+            return "again"  # «والأعمش عن أبي صالح»: named again, his students as before
+        last = ext[-1] if ext else ""
+        if (last in HEARD or last in NEWBRANCH - {"وقال"}) and ctx.can_teach(nid, coll) and \
+                (gen(nid) or 0) >= 9:
+            return "heard"  # «عن علي، حدثنا قبيصة»: the compiler's own second chain
+        if any(mirror_class(w) for w in ext):
+            return "mirror"  # «قال: وسمعت أخاه أبا بكر»
+        if set(ext) <= {"و", "وعن"} and (ext or conj):
+            return "wa"  # «وعن يونس عن ثابت»: joined only where the dictionaries say whose teacher he is
+        return None
+
     for k in range(isnad_start + 1, len(ms)):
-        ws = words(conns[k])
+        ws = split_kin(words(conns[k]))
         joined = " ".join(ws)
         b = BIHADHA.search(joined)
         p = prophet_at(ws)
-        nt = note_at(ws)
+        nt, ph = note_match(ws)
         gp, gm = gen(ms[k - 1].nid), gen(ms[k].nid)
         tail_cue = set(ws[-4:]) & CORR_CUES
         if b and (p is None or b.start() < len(" ".join(ws[:p]))):
+            if bihadha_continues(ws, b, p, k):
+                cont_bihadha.append(k)  # a route still short of a Companion takes the earlier upper chain
+                continue
             isnad_end, boundary_kind, partial = k, "wording_note", True
             break
         if p is not None:
             after = ws[p:]
             if "ح" in after and after.index("ح") <= 8:
                 continue  # "عن النبي صلى الله عليه وسلم ح وحدثنا ...": another route follows
+            if gp is not None and gp >= 2 and gm == 1 and nt is None and "ح" not in ws and addressed(ws, p, k) \
+                    and len(_unknown(ws)) < 25:
+                story_at.add(k)
+                continue
             isnad_end = k
             boundary_kind = "corroboration" if (nt is not None and nt > p) or tail_cue else "in_matn"
             break
         if nt is not None:
+            if note_continues(ws, nt, ph, k):
+                continue
             isnad_end, boundary_kind = k, "corroboration"
             break
         if "ح" not in ws and gp == 1 and gm is not None and gm >= 3:
-            isnad_end, boundary_kind = k, "corroboration" if tail_cue else "in_matn"
+            kind = "corroboration" if tail_cue else "in_matn"
+            mode = parallel_mode(ws, k)
+            if mode:
+                parallel[k] = (mode, kind)
+                continue
+            isnad_end, boundary_kind = k, kind
             break
         unknown = _unknown(ws)
         if len(unknown) >= 25 or (len(unknown) >= 10 and "ح" not in ws and
@@ -508,9 +823,15 @@ def parse_report(hid: str, raw: str | None, ids_text_order: list[str], ctx: Cont
         impossible = (g0 is not None and (g0 <= 7 or (g0 <= 8 and (no_formula or untagged)))) or \
             (d0 is not None and d0 < born and (g0 is None or g0 <= 9))
         headless = impossible and not taliq
-    res = Parsed(hid, ms, isnad_end, partial=partial, notes=notes, isnad_start=isnad_start, headless=headless,
-                 conns=list(conns))
+    res = Parsed(hid, ms, isnad_end, partial=partial or any(k < isnad_end for k in cont_bihadha), notes=notes,
+                 isnad_start=isnad_start, headless=headless,
+                 conns=list(conns), parallel={k: v for k, v in parallel.items() if k < isnad_end},
+                 story_at={k for k in story_at if k < isnad_end})
     _build(res, conns, ctx)
+    if res.isnad_end < isnad_end and res.isnad_end in res.parallel:
+        # a parallel route the text gives no join for: the isnad ends there, as before
+        boundary_kind = res.parallel[res.isnad_end][1]
+        res.partial = partial or any(k < res.isnad_end for k in cont_bihadha)
     _corroborations(res, conns, ctx, boundary_kind)
     return res
 
@@ -632,10 +953,99 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
                 return x
         return prev
 
+    def mirror_of(k: int) -> str | None:
+        """"wa sami'tu X", "wa haddathatni aydan X", "wa akhbarana X": the
+        nearest earlier name the same speaker introduced with a verb of the
+        same person; X is listed with him (shares his students)."""
+        if conns[k] != res.conns[res.isnad_start + k]:
+            return None  # a story mention was folded in: someone else may be speaking
+        ws_k = split_kin(words(conns[k]))
+        cls, at = None, -1
+        for i, w in enumerate(ws_k):
+            if mirror_class(w):
+                cls, at = mirror_class(w), i
+            elif w in STRONG | HEARD:
+                cls = None  # a formula after it: not a bare "wa sami'tu X"
+        if cls is None:
+            return None
+        if any(w not in FILLER | {"قال", "وقال", "ح"} for w in ws_k[:at]):
+            return None  # "qala Umar ibn Abi Za'ida: wa haddathana": a named speaker
+        nid, gm = ms[k].nid, gen(ms[k].nid)
+        for j in range(k - 1, -1, -1):
+            wj = words(conns[j])
+            last = next((w for w in reversed(wj) if w in STRONG | HEARD or verb_class(w)), "")
+            if verb_class(last) != cls:
+                continue
+            x = ms[j].nid
+            gx = gen(x)
+            if x == nid or not cur.get(x) or gm is None or gx is None or abs(gm - gx) > 2:
+                return None
+            if any(s != COMPILER and (gen(s) is None or gen(s) <= gm) for s in cur[x]):
+                return None
+            if COMPILER in cur[x] and not can_teach(nid):
+                return None
+            return x
+        return None
+
+    def join_sibling(nid: str, x: str) -> None:
+        for st in list(cur.get(x, ())):
+            add(nid, st, "text", hops[(x, st)].kind if st == COMPILER else "heard")
+            if st == COMPILER:
+                comp_teachers.append(nid)
+        cur[nid] = set(cur.get(x, ()))
+
+    named_at: dict[str, list[int]] = defaultdict(list)
+    for i, mm in enumerate(ms):
+        named_at[mm.nid].append(i)
+
+    def local(x: str, k: int) -> bool:
+        """Is x named only in the route being read (no earlier ح route names him,
+        no later one names him again)? A teacher given to him then belongs to
+        this route alone, not to every route the shared narrator sits on."""
+        lo = last_open or 0
+        return all(lo <= i <= k for i in named_at.get(x, ()))
+
+    cut: int | None = None
     for k, m in enumerate(ms):
         nid = m.nid
         order.setdefault(nid, k)
-        ws = words(conns[k])
+        ws = split_kin(words(conns[k]))
+        ka = res.isnad_start + k
+        if ka in res.story_at:
+            # "qultu li-Abi Dharr: law ra'aytu rasul Allah ... qala Abu Dharr": the
+            # Companion the questioner addressed is his source
+            for g in group:
+                add(nid, g, "story")
+            cur[nid] = set(group)
+            group = [nid]
+            continue
+        if ka in res.parallel:
+            # a second route after the Companion, joined only where the text
+            # names the join (or, for "wa an X", the dictionaries name X's student)
+            mode = res.parallel[ka][0]
+            if mode == "again" and (nid in teachers or nid in students) and local(nid, k):
+                group = [nid]  # "wa al-A'mash an Abi Salih": his students as before
+                continue
+            if mode == "heard":
+                open_route(nid, "heard")
+                continue
+            if mode == "mirror":
+                x = mirror_of(k)
+                if x is not None and all(local(s, k) for s in cur.get(x, ()) if s != COMPILER):
+                    join_sibling(nid, x)
+                    group = [nid]
+                    continue
+            if mode == "wa":
+                gn = gen(nid)
+                cands = [x for x in order if x != nid and x in students and gn is not None and
+                         gen(x) is not None and gn < gen(x) and ctx.attested(nid, x)]
+                if len(cands) == 1 and local(cands[0], k):
+                    add(nid, cands[0], "attested")
+                    cur[nid] = {cands[0]}
+                    group = [nid]
+                    continue
+            cut = k
+            break
         if k == 0:
             if res.headless:
                 kind0 = "muallaq"
@@ -742,6 +1152,15 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
             if kind == "muallaq" and not res.hid.startswith("SB") and "ح" not in tokens:
                 kind = "heard"  # "wa qala fulan" between Muslim's teachers is their wording
             if nid in teachers or nid in students:
+                nm_ = ms[k + 1] if k + 1 < len(ms) else None
+                said0 = next((w for w in reversed(ws) if w in HEARD | STRONG | WEAK | NEWBRANCH), "") in ("قال", "وقال")
+                if said0 and "ح" not in tokens and nm_ is not None and nid in comp_teachers and \
+                        (nm_.nid in teachers or nm_.nid in students) and gen(nm_.nid) is not None and \
+                        gen(nid) is not None and gen(nm_.nid) < gen(nid) - 3:
+                    # "wa qala Muhammad: an Abi Ghutayf": the compiler's teacher gives
+                    # his wording of a name higher up the chain, not his own teacher
+                    res.notes.append(f"wording variant {nid}")
+                    continue
                 # the new route opens by naming someone already on the chain
                 if nid in dangling:
                     dangling.remove(nid)
@@ -814,10 +1233,32 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
         if story:
             gm, gg = gen(nid), min_gen(group)
             if gm is not None and gg is not None and not (gm < gg or (gm == 1 and gg == 1)):
-                res.notes.append(f"story mention {nid}")
-                if k + 1 < len(conns):
-                    conns[k + 1] = conns[k] + " " + m.text + " " + conns[k + 1]
-                continue
+                x = mirror_of(k)
+                if x is not None:
+                    # "akhbarani abi, wa haddathatni aydan Fatima": a co-narrator
+                    join_sibling(nid, x)
+                    if x in group:
+                        group.append(nid)
+                    else:
+                        leave_open()
+                        group = [nid]
+                    continue
+                nxt = split_kin(words(conns[k + 1])) if k + 1 < len(ms) else []
+                gx = gen(ms[k + 1].nid) if k + 1 < len(ms) else None
+                # not beside the compiler's own teachers ("wa afhamani ba'dahu Ahmad":
+                # a co-teacher), and never a later generation than the man he would
+                # teach, save a Successor a Companion heard (Sahl from Marwan)
+                tells = bool(set(nxt) & TELLS) and (gm <= gg or (gg == 1 and gm == 2)) and \
+                    not tokens & {"او", "شك"} and gx is not None and gx < gm and ms[k + 1].aligned and \
+                    not any(COMPILER in cur.get(g, ()) for g in group)
+                if not tells:
+                    res.notes.append(f"story mention {nid}")
+                    if k + 1 < len(conns):
+                        conns[k + 1] = conns[k] + " " + m.text + " " + conns[k + 1]
+                    continue
+                # "dhakarna inda Ibrahim ... fa-qala: haddathani al-Aswad", "ra'aytu
+                # Marwan ... fa-akhbarana anna Zayd": the man in the story tells
+                # it; he is a teacher step (via story)
 
         # a speaker named again: "qala haddathana Abu Mu'awiya, qala Uthman: wa Jarir"
         if any(reaches(g, nid) for g in group):
@@ -868,6 +1309,9 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
     # route who is of an earlier generation and whom the dictionaries list as
     # its teacher; failing that, to the first narrator of an earlier
     # generation. Both are reconstructions and are marked so.
+    if cut is not None:
+        ms = ms[:cut]
+        res.isnad_end = res.isnad_start + cut
     seq = [m.nid for m in ms]
     trunk = seq[last_open:] if last_open is not None else seq
     for d in dangling:
@@ -997,7 +1441,7 @@ def sibling_joined(res: Parsed, k: int, ctx: Context) -> bool:
     transmission formula, or "و + haddathana" between narrators of a rank)?"""
     if k <= 0 or k >= len(res.mentions):
         return False
-    ws = words(res.conns[k])
+    ws = split_kin(words(res.conns[k]))
     t = set(ws)
     if t & (STRONG | CONV | WEAK):
         return False
