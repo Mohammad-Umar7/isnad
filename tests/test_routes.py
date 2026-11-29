@@ -47,7 +47,7 @@ NARRATORS = {
     "J1": ("عبد العزيز بن صهيب", 4, 130),
 }
 
-ATTESTED = {("C2", "C1"), ("C2", "C3"), ("D3", "D2"), ("D3", "C2")}
+ATTESTED = {("C2", "C1"), ("C2", "C3"), ("D3", "D2"), ("D3", "C2"), ("E5", "A2")}
 
 
 def context():
@@ -157,3 +157,75 @@ def test_clean_text_repairs_entities_and_anchors():
     text, anchors = P.clean_text('قَالَ : &quot; كَذَا &quot; سَمِعْتُ a href="RawyDetails.php?RawyID=2905"> رَبِيعَةَ')
     assert "&quot;" not in text and "RawyDetails" not in text
     assert list(anchors.values()) == [2905]
+
+
+# ------------------------------------------------------------------ notes, parallel routes, stories
+
+PROPHET = "، قَالَتْ : قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ : \" كَذَا \" ."
+
+
+def test_teacher_naming_his_wording_does_not_end_the_isnad():
+    # Muslim's «كلاهما عن سفيان، قال أبو بكر: حدثنا ابن عيينة، عن الزهري ...» (Sahih Muslim 368a)
+    text = ("حَدَّثَنَا  أَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ  ،  وَزُهَيْرُ بْنُ حَرْبٍ  كِلَاهُمَا ، عَنْ  سُفْيَانَ  ، "
+            "قَالَ أَبُو بَكْرٍ : حَدَّثَنَا ابْنُ عُيَيْنَةَ ، عَنِ  الزُّهْرِيِّ  ، عَنْ  عُرْوَةَ  ، عَنْ  عَائِشَةَ  " + PROPHET)
+    res, routes = parse(text, ["D1", "B1", "A2", "A3", "A4", "A5"], "SM-HD9999")
+    assert sorted(routes) == [("A5", "A4", "A3", "A2", "B1"), ("A5", "A4", "A3", "A2", "D1")]
+    assert not res.corroborations
+
+
+def test_gloss_on_a_name_does_not_end_the_isnad():
+    # «عن الزهري، قال أبو عبد الله: هو محمد بن مسلم، عن عروة» (Sunan Ibn Majah 2835)
+    text = ("حَدَّثَنَا  الْحُمَيْدِيُّ  ، حَدَّثَنَا  سُفْيَانُ  ، عَنِ  الزُّهْرِيِّ  ، قَالَ أَبُو عَبْدِ اللَّهِ : "
+            "هُوَ مُحَمَّدُ بْنُ مُسْلِمٍ ، عَنْ  عُرْوَةَ  ، عَنْ  عَائِشَةَ  " + PROPHET)
+    res, routes = parse(text, ["A1", "A2", "A3", "A4", "A5"])
+    assert routes == [("A5", "A4", "A3", "A2", "A1")]
+
+
+def test_bi_hadha_al_isnad_then_a_name_stays_a_variant():
+    # «بهذا الإسناد، وقال: عن ابن عمر»: the upper chain is the earlier one's
+    text = ("وحَدَّثَنِيهِ  مُحَمَّدُ بْنُ حَاتِمٍ  ، حَدَّثَنَا  شَبَابَةُ  ، حَدَّثَنِي  وَرْقَاءُ  ، بِهَذَا الإِسْنَادِ ، "
+            "وَقَالَ : عَنِ  ابْنِ عُمَرَ  .")
+    res, routes = parse(text, ["F1", "F2", "F3", "C5"], "SM-HD9999")
+    assert routes == [("F3", "F2", "F1")] and res.partial
+    assert ("C5", "F3") not in res.hops
+
+
+def test_narrator_named_again_after_the_companion_opens_a_route():
+    # «عن الزهري عن عروة عن عائشة، والزهري عن عبيد الله عن ابن عباس» (Sunan Ibn Majah 670)
+    text = ("حَدَّثَنَا  الْحُمَيْدِيُّ  ، حَدَّثَنَا  سُفْيَانُ  ، عَنِ  الزُّهْرِيِّ  ، عَنْ  عُرْوَةَ  ، عَنْ  عَائِشَةَ  ،  "
+            "وَالزُّهْرِيُّ  ، عَنْ  عُبَيْدِ اللَّهِ بْنِ عَبْدِ اللَّهِ  ، عَنِ  ابْنِ عَبَّاسٍ  " + PROPHET)
+    res, routes = parse(text, ["A1", "A2", "A3", "A4", "A5", "A3", "E3", "E4"])
+    assert sorted(routes) == [("A5", "A4", "A3", "A2", "A1"), ("E4", "E3", "A3", "A2", "A1")]
+
+
+def test_wa_an_after_the_companion_needs_the_dictionary():
+    # «عن عائشة، وعن صالح بن كيسان عن عبيد الله عن ابن عباس» (Sahih al-Bukhari 932): the text does
+    # not name Salih's student; the dictionaries list him as Sufyan's teacher (reconstructed)
+    tail = ("، عَنْ  عُبَيْدِ اللَّهِ بْنِ عَبْدِ اللَّهِ  ، عَنِ  ابْنِ عَبَّاسٍ  " + PROPHET)
+    head = ("حَدَّثَنَا  الْحُمَيْدِيُّ  ، حَدَّثَنَا  سُفْيَانُ  ، عَنِ  الزُّهْرِيِّ  ، عَنْ  عُرْوَةَ  ، "
+            "عَنْ  عَائِشَةَ  ، وَعَنْ  ")
+    res, routes = parse(head + "صَالِحِ بْنِ كَيْسَانَ  " + tail, ["A1", "A2", "A3", "A4", "A5", "E5", "E3", "E4"])
+    assert sorted(routes) == [("A5", "A4", "A3", "A2", "A1"), ("E4", "E3", "E5", "A2", "A1")]
+    assert res.hops[("E5", "A2")].via == "attested" and res.hops[("E5", "A2")].reconstructed
+    # no dictionary evidence for Yunus ibn Yazid: the route is left out, not guessed
+    res, routes = parse(head + "يُونُسَ  " + tail, ["A1", "A2", "A3", "A4", "A5", "E6", "E3", "E4"])
+    assert routes == [("A5", "A4", "A3", "A2", "A1")]
+    assert not any("E6" in hop for hop in res.hops)
+
+
+def test_man_in_the_story_who_tells_is_a_teacher():
+    # «قال: ذكرنا عند إبراهيم ...، فقال: حدثني الأسود» (Sahih al-Bukhari 2068)
+    text = ("حَدَّثَنَا  مُعَاذٌ  ، عَنْ  عَبْدِ الْعَزِيزِ بْنِ صُهَيْبٍ  ، قَالَ : ذَكَرْنَا عِنْدَ  قَتَادَةَ  أَمْرَ "
+            "الصَّلَاةِ ، فَقَالَ : حَدَّثَنِي  أَنَسٌ  ، أَنَّ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ : \" كَذَا \" .")
+    res, routes = parse(text, ["B3", "J1", "B4", "B5"], "SD-HD9999")
+    assert routes == [("B5", "B4", "J1", "B3")]
+    assert res.hops[("B4", "J1")].via == "story"
+
+
+def test_kin_word_is_the_co_narrator_conjunction():
+    # «عن أبيه وعمه عبيد الله بن كعب، عن كعب» (Sahih al-Bukhari 3088)
+    text = ("حَدَّثَنَا  الْحُمَيْدِيُّ  ، حَدَّثَنَا  سُفْيَانُ  ، عَنِ  الزُّهْرِيِّ  ، عَنْ  عُرْوَةَ  ، وَأَخُوهُ  "
+            "عُبَيْدُ اللَّهِ بْنُ عَبْدِ اللَّهِ  ، عَنْ  عَائِشَةَ  " + PROPHET)
+    res, routes = parse(text, ["A1", "A2", "A3", "A4", "E3", "A5"])
+    assert sorted(routes) == [("A5", "A4", "A3", "A2", "A1"), ("A5", "E3", "A3", "A2", "A1")]
+    assert ("E3", "A4") not in res.hops
