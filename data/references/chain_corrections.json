@@ -1,0 +1,323 @@
+{
+  "_about": "Chains corrected by hand, read from each report's Arabic text, where the parser drew a hop the text does not state. pipeline/routes.py replaces the parsed routes of these reports with the routes below (top narrator first, compiler last), via = corrected. Every narrator is one the source itself tagged in the text; no identity is changed and nothing is added that the text does not name. tests/test_chain_corrections.py pins them.",
+  "SB-HD1444": {
+    "why": "Two separate citations: «وقال حنظلة، عن طاوس: جنتان» (Tawus's wording) and «وقال الليث: حدثني جعفر، عن ابن هرمز، سمعت أبا هريرة». The parser merged them and drew Tawus as hearing Ja'far ibn Rabi'a and dropped al-Layth.",
+    "routes": [
+      {
+        "path": [
+          "HN04002",
+          "HN02567"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN04506",
+          "HN02148",
+          "HN06641"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD3094": {
+    "why": "«عن مالك بن أوس بن الحدثان، وكان محمد بن جبير ذكر لي ذكرا من حديثه ذلك فانطلقت حتى أدخل على مالك بن أوس فسألته»: al-Zuhri heard it from Malik ibn Aws himself, who tells what Umar said; Muhammad ibn Jubayr only mentioned part of it to al-Zuhri. The parser drew Malik ibn Aws as hearing Muhammad ibn Jubayr.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN06660",
+          "HN07272",
+          "HN06659",
+          "HN00966"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN06900",
+        "converges_on": "HN07272",
+        "kind": "corroboration"
+      }
+    ]
+  },
+  "SB-HD6404": {
+    "why": "The main chain is Amr ibn Maymun's own saying; then «قال عمر بن أبي زائدة: وحدثنا عبد الله بن أبي السفر، عن الشعبي، عن ربيع بن خثيم … فقلت للربيع: ممن سمعته؟ فقال: من عمرو بن ميمون … من ابن أبي ليلى … من أبي أيوب الأنصاري … عن النبي ﷺ», then al-Bukhari's cited variants (Ibrahim ibn Yusuf, Musa, Isma'il, Adam, al-A'mash and Husayn, Abu Muhammad al-Hadrami). The parser kept one route and drew al-Sha'bi as teaching Amr ibn Maymun.",
+    "routes": [
+      {
+        "path": [
+          "HN06207",
+          "HN06155",
+          "HN05897",
+          "HN05231",
+          "HN05060"
+        ]
+      },
+      {
+        "path": [
+          "HN02650",
+          "HN04287",
+          "HN06207",
+          "HN01405",
+          "HN04099",
+          "HN04626",
+          "HN05897",
+          "HN05231",
+          "HN05060"
+        ]
+      },
+      {
+        "path": [
+          "HN02650",
+          "HN04287",
+          "HN06207",
+          "HN06155",
+          "HN08566",
+          "HN00905"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN02650",
+          "HN04287",
+          "HN04099",
+          "HN02772",
+          "HN08186",
+          "HN07721"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN01405",
+          "HN04099",
+          "HN00989"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN01405",
+          "HN08090",
+          "HN05248",
+          "HN03795",
+          "HN00002"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN06207",
+          "HN08090",
+          "HN05248",
+          "HN03795",
+          "HN00002"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN01405",
+          "HN08090",
+          "HN03629"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN01405",
+          "HN08090",
+          "HN02395"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN02650",
+          "HN00328"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SD-HD0027": {
+    "why": "«قالا: حدثنا عبد الرزاق، قال أحمد: حدثنا معمر، أخبرني أشعث، وقال الحسن: عن أشعث»: both Ahmad and al-Hasan ibn Ali heard Abd al-Razzaq; «قال أحمد» only gives Ahmad's wording of Abd al-Razzaq's chain. The parser drew a third route with Ahmad hearing Ma'mar directly.",
+    "routes": [
+      {
+        "path": [
+          "HN05105",
+          "HN01239",
+          "HN00581",
+          "HN07633",
+          "HN04533",
+          "HN00488"
+        ]
+      },
+      {
+        "path": [
+          "HN05105",
+          "HN01239",
+          "HN00581",
+          "HN07633",
+          "HN04533",
+          "HN01284"
+        ]
+      }
+    ]
+  },
+  "SD-HD2070": {
+    "why": "«أخبرنا معمر، عن الزهري، عن عروة، وعن أيوب، عن ابن أبي مليكة بهذا الخبر»: two routes from Ma'mar, one through al-Zuhri and Urwa, one through Ayyub and Ibn Abi Mulayka, both «with this report» (the story of al-Miswar in Abu Dawud 2069, whose chain runs through neither). The parser drew Ayyub as teaching Urwa. Both routes stop where the text stops.",
+    "routes": [
+      {
+        "path": [
+          "HN05594",
+          "HN07272",
+          "HN07633",
+          "HN04533",
+          "HN07323"
+        ],
+        "partial": true
+      },
+      {
+        "path": [
+          "HN04932",
+          "HN00746",
+          "HN07633",
+          "HN04533",
+          "HN07323"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SD-HD3889": {
+    "why": "«عن الشعبي، قال العباس: عن أنس … وهذا لفظ سليمان بن داود»: only al-Abbas al-Anbari's version names Anas; Sulayman ibn Dawud's stops at al-Sha'bi (mursal). The parser gave both versions Anas.",
+    "routes": [
+      {
+        "path": [
+          "HN04099",
+          "HN04170",
+          "HN03792",
+          "HN03583"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04099",
+          "HN04170",
+          "HN03792",
+          "HN08488",
+          "HN04176"
+        ]
+      }
+    ]
+  },
+  "SD-HD2744": {
+    "why": "«القعنبي، عن مالك. ح وحدثنا عبد الله بن مسلمة ويزيد بن خالد قالا: حدثنا الليث المعنى، عن نافع، عن عبد الله بن عمر»: Malik and al-Layth both from Nafi'. The parser joined Malik to Ibn Umar directly, skipping Nafi'.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN06659",
+          "HN05085"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN06641",
+          "HN05085"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN06641",
+          "HN08411"
+        ]
+      }
+    ]
+  },
+  "SD-HD3142": {
+    "why": "«القعنبي، عن مالك. ح وحدثنا مسدد، حدثنا حماد بن زيد المعنى، عن أيوب، عن محمد بن سيرين»: Malik and Hammad both from Ayyub. The parser joined Malik to Ibn Sirin by a dictionary guess, skipping Ayyub.",
+    "routes": [
+      {
+        "path": [
+          "HN07882",
+          "HN07016",
+          "HN00746",
+          "HN06659",
+          "HN05085"
+        ]
+      },
+      {
+        "path": [
+          "HN07882",
+          "HN07016",
+          "HN00746",
+          "HN02491",
+          "HN07426"
+        ]
+      }
+    ]
+  },
+  "SD-HD4202": {
+    "why": "«مسدد، حدثنا يحيى. ح ومسدد، حدثنا سفيان المعنى، عن ابن عجلان»: Yahya al-Qattan and Sufyan both from Ibn Ajlan. The parser drew Yahya hearing Sufyan.",
+    "routes": [
+      {
+        "path": [
+          "HN04980",
+          "HN03815",
+          "HN06144",
+          "HN07172",
+          "HN08271",
+          "HN07426"
+        ]
+      },
+      {
+        "path": [
+          "HN04980",
+          "HN03815",
+          "HN06144",
+          "HN07172",
+          "HN03443",
+          "HN07426"
+        ]
+      }
+    ]
+  },
+  "SD-HD4731": {
+    "why": "«موسى بن إسماعيل، أخبرنا حماد. ح وأخبرنا عبيد الله بن معاذ، حدثنا أبي، أخبرنا شعبة المعنى، عن يعلى بن عطاء»: Hammad and Shu'ba both from Ya'la ibn Ata'. The parser drew Hammad hearing Shu'ba.",
+    "routes": [
+      {
+        "path": [
+          "HN06634",
+          "HN08161",
+          "HN08550",
+          "HN02492",
+          "HN07721"
+        ]
+      },
+      {
+        "path": [
+          "HN06634",
+          "HN08161",
+          "HN08550",
+          "HN03795",
+          "HN07561",
+          "HN05435"
+        ]
+      }
+    ]
+  }
+}
