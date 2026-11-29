@@ -1,7 +1,9 @@
 """The verification gate: does this quotation's wording occur in the collections?
 
 It checks wording and source, never authenticity: a report being in a
-collection is not a grading, and the result says so.
+collection is not a grading, and the result says so. Where sunnah.com prints
+a named scholar's grade (the four Sunan), the result carries it with the
+scholar's name; ISNAD grades nothing itself.
 
 Language models produce fluent, plausible "hadith" that no collection
 contains, and attach real-sounding sources to them. The gate answers one
@@ -185,11 +187,12 @@ def verify(quote: str, store: Store | None = None, limit: int = 25) -> dict:
     stored = full["text_en"] if lang == "en" else (
         full["text_ar"][full["ms"]:full["me"]] if full["ms"] is not None and full["ms"] >= 0 else full["text_ar"])
     chain = _chain_summary(db, best["id"])
-    from .analysis import GRADING, SPEAKER  # local: analysis imports nothing from here
+    from .analysis import SPEAKER, grading_text, report_grades  # local: analysis imports nothing from here
+    grades = report_grades(best["id"], db)
     match = {"id": best["id"], "label": best["label"], "stored_text": stored, "language": lang,
              "coverage": round(a["coverage"], 3), "url": full["url"], "cite_url": full["cite_url"],
              "shamela": full["shamela"], "type": full["type"], "speaker": SPEAKER.get(full["type"] or "none"),
-             "grading": GRADING.get(full["collection"]), **chain}
+             "grades": grades, "grading": grading_text(full["collection"], grades), **chain}
 
     exact = a["contiguous"] >= 0.97 or (a["coverage"] >= 0.98 and a["precision"] >= 0.95)
     if exact and chain["resolved"]:

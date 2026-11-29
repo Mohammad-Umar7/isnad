@@ -158,16 +158,34 @@ def trace(ref: str, store: Store | None = None) -> dict:
             "weakest": w and {k: w[k] for k in ("id", "name", "rank", "label", "grade_ar", "ungraded")},
             "flags": [s for s in steps if s["chronology"] in ("impossible", "implausible", "tight")],
         })
-    return {"report": _report_card(h), "routes": routes}
+    return {"report": _report_card(h, db), "routes": routes}
 
 
-def _report_card(h: dict) -> dict:
+def _report_card(h: dict, store: Store | None = None) -> dict:
     keep = ("id", "label", "ref", "collection", "number", "shamela", "cite_url", "chapter_en", "text_en", "text_ar",
-            "matn_start", "matn_end", "family", "routes", "reconstructed", "type", "elevated", "url")
+            "matn_start", "matn_end", "family", "routes", "reconstructed", "type", "elevated", "url", "compiler_note")
     card = {k: h.get(k) for k in keep}
     card["speaker"] = SPEAKER.get(h.get("type") or "none")
-    card["grading"] = GRADING.get(h.get("collection"))
+    card["grades"] = report_grades(h["id"], store)
+    card["grading"] = grading_text(h.get("collection"), card["grades"])
     return card
+
+
+def report_grades(hadith_id: str, store: Store | None = None) -> list[dict]:
+    """A named scholar's grade of the report, as sunnah.com prints it (the
+    four Sunan: al-Albani for Abu Dawud, Darussalam's edition for the rest).
+    ISNAD grades nothing itself."""
+    return _db(store).run(
+        "MATCH (:Hadith {id: $id})-[g:GRADED]->(c:Critic) RETURN c.id AS by, c.name AS scholar, "
+        "g.grade AS grade, g.class AS class, g.source AS source, g.url AS url ORDER BY by", id=hadith_id)
+
+
+def grading_text(collection: str | None, grades: list[dict]) -> str | None:
+    if grades:
+        said = "; ".join(f"{g['scholar']}: {g['grade']}" for g in grades)
+        return (f"{said} (as shown on sunnah.com). This is that scholar's grading, not ISNAD's: "
+                "ISNAD does not grade reports.")
+    return GRADING.get(collection)
 
 
 # Whose words a report records, as the source marks it; never inferred.
@@ -181,7 +199,8 @@ SPEAKER = {
 }
 # Being in a collection is not a grading.
 _SAHIH = "Not graded by ISNAD. {c} set out to include only authentic (sahih) reports."
-_SUNAN = "Not graded by ISNAD. {c} holds authentic and weak reports: check a scholar's grading."
+_SUNAN = ("No grade is printed for this report on sunnah.com, and ISNAD does not grade. {c} holds "
+          "authentic and weak reports: check a scholar's grading.")
 GRADING = {
     "SB": _SAHIH.format(c="Al-Bukhari"), "SM": _SAHIH.format(c="Muslim"),
     "SD": _SUNAN.format(c="Sunan Abi Dawud"), "JT": _SUNAN.format(c="Jami at-Tirmidhi"),
@@ -232,7 +251,7 @@ def breadth(ref: str, store: Store | None = None) -> dict:
     else:
         profile, note = "unknown", "Generations are not recorded for these narrators."
     return {
-        "report": _report_card(h), "family": fam, "versions": versions,
+        "report": _report_card(h, db), "family": fam, "versions": versions,
         "collections": sorted({v["collection"] for v in versions}),
         "layers": layers, "narrowest": narrowest, "profile": profile, "note": note,
         "pivots": [{"id": p["id"], "name": p["name"], "generation": p.get("generation")} for p in pivots],
@@ -255,7 +274,7 @@ def surgery(ref: str, remove: str, store: Store | None = None) -> dict:
             "t IS NULL OR NOT t.on_all_routes AS survives", id=h["id"], x=who["id"])
     survived = [r for r in rows if r["survives"]]
     return {
-        "report": _report_card(h), "removed": who, "versions": rows,
+        "report": _report_card(h, db), "removed": who, "versions": rows,
         "total": len(rows), "surviving": len(survived), "lost": len(rows) - len(survived),
         "routes_before": sum(r["routes"] or 0 for r in rows),
         "routes_after": sum(r["surviving_routes"] or 0 for r in rows),
