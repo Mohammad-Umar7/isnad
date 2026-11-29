@@ -27,7 +27,11 @@ def stored_routes(store, hid):
     return out
 
 
-@pytest.mark.parametrize("hid", sorted(FIXES))
+ROUTED = sorted(k for k, v in FIXES.items() if v.get("routes"))
+RETAGGED = sorted(k for k, v in FIXES.items() if v.get("retag"))
+
+
+@pytest.mark.parametrize("hid", ROUTED)
 def test_corrected_report_holds_exactly_its_hand_read_routes(store, hid):
     got = stored_routes(store, hid)
     assert sorted(tuple(p) for p, _ in got) == sorted(tuple(r["path"]) for r in FIXES[hid]["routes"])
@@ -63,6 +67,39 @@ def test_corrections_use_only_tagged_narrators():
         if r["hadith"] in FIXES:
             tags[r["hadith"]].add(r["narrator"])
     for hid, fix in FIXES.items():
+        if not fix.get("routes"):
+            continue
+        # a narrator the source left untagged is allowed only with the words
+        # of the text that name him (fix["added"])
+        named = tags[hid] | {a["narrator"] for a in fix.get("added", []) if a.get("text") and a.get("why")}
         for r in fix["routes"]:
-            assert set(r["path"]) <= tags[hid], hid
+            assert set(r["path"]) <= named, hid
             assert len(set(r["path"])) == len(r["path"]), hid
+
+
+@pytest.mark.parametrize("hid", RETAGGED)
+def test_a_retagged_report_names_the_right_person(store, hid):
+    on = {r["n"] for r in store.run("MATCH (n:Narrator)-[r:TRANSMITTED]->() WHERE r.hadith = $id RETURN n.id AS n "
+                                    "UNION MATCH ()-[r:TRANSMITTED]->(n:Narrator) WHERE r.hadith = $id RETURN n.id AS n",
+                                    id=hid)}
+    for wrong, right in FIXES[hid]["retag"].items():
+        assert right in on and wrong not in on, (hid, wrong, right)
+
+
+DATES = {k: v for k, v in json.loads((ROOT / "data" / "references" / "date_corrections.json")
+                                     .read_text(encoding="utf-8")).items() if not k.startswith("_")}
+
+
+@pytest.mark.parametrize("nid", sorted(DATES))
+def test_corrected_dates_are_in_the_store_and_clear_the_false_flag(store, nid):
+    n = store.one("MATCH (n:Narrator {id: $id}) RETURN n.death_min AS dmin, n.death_max AS dmax, "
+                  "n.birth_min AS bmin, n.death_year_source AS src", id=nid)
+    fix = DATES[nid]
+    if "death_min" in fix:
+        assert (n["dmin"], n["dmax"]) == (fix["death_min"], fix["death_max"])
+    if "birth_min" in fix:
+        assert n["bmin"] == fix["birth_min"]
+    assert n["src"].startswith("corrected by hand")
+    flags = store.run("MATCH (t:Narrator)-[a:TAUGHT]->(s:Narrator) WHERE (t.id = $id OR s.id = $id) "
+                      "AND a.chronology IN ['impossible', 'implausible'] RETURN t.name_en AS t, s.name_en AS s", id=nid)
+    assert not flags, flags
