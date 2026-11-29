@@ -182,3 +182,48 @@ in different words are split across several small families.
 * Grades and dates come from AR-Sanad's extracts of the dictionaries; the
   audit checked them against the classical works from memory, not page by
   page. A specialist's review would still add real value.
+* Sahih al-Bukhari 4694 (Tafsir, Surat Yusuf) is missing: the source has an
+  empty record for it, with no text and no chain, so the store holds 7,562
+  of al-Bukhari's 7,563 numbered reports.
+
+## 8. Second pass, 29 November: grades, generations, the reader's path
+
+**Generations.** The tower and the galaxy numbered generations with the
+source's own field. Checked against Ibn Hajar's *Taqrib* for the 5,603
+narrators linked to an entry, it differs for 605 (11%), mostly by one: Yahya
+ibn Sa'id al-Ansari is "of the fifth" for Ibn Hajar and 6 in the source,
+Muhammad ibn Ibrahim al-Taymi "of the fourth" and 5, Abd ibn Humayd "of the
+eleventh" and 10; 40 narrators whose companionship is a childhood sighting
+or disputed ("lahu ru'ya", "mukhtalaf fi suhbatihi") are of Ibn Hajar's first
+and the source's second, and their card says so in Ibn Hajar's words. The store now shows
+Ibn Hajar's number wherever he gives one (`generation_source`), and Bukhari 1
+reads as the classical works describe it: one narrator at generations 1, 2,
+4 and 5. The chain parser and its validators keep the source's numbers
+(`generation_sh`), so no route changed.
+
+**Report grades.** A reader asked whether the site says sahih, hasan or
+da'if. It now shows, for the four Sunan, the grade sunnah.com prints under
+each hadith, always with the scholar's name (al-Albani for Abu Dawud, the
+Darussalam edition for the other three; 18,341 grades on 18,340 reports),
+and never one of its own. The grade is taken from the entry whose Arabic text
+the report matched, not from its number, because sunnah.com repeats 51
+numbers in al-Tirmidhi alone (its two "945" entries are Sahih and Da'if).
+Under the grade the site quotes the compiler's own remark where the book
+has one (4,418 reports). The case that prompted this shows why both are
+needed: Abu Dawud 4104 ("Asma, face and hands") is Sahih for al-Albani,
+while Abu Dawud himself writes «هذا مرسل، خالد بن دريك لم يدرك عائشة»
+("this is mursal: Khalid ibn Duraik did not meet Aisha").
+
+**The reader's path.** The same reader typed a description, "asma bint abu
+bakr face and hands", into the Explore box, which takes reference numbers
+only, and then into Verify, which checks quotations word for word: neither
+led to the hadith. Explore now sends text to Verify, and Verify lists the
+reports that share the reader's words, ranked by how many of the topic
+words they hold (Abu Dawud 4104 first). The narrator card, legend and report
+panel were cut to what a first visit needs, with the rest folded; a
+walkthrough at desktop and phone sizes was screenshotted at every step.
+
+**Counts in the docs.** README and GRAPH_MODEL still gave the graph size
+from before the family rebuild (45,016 nodes); they now give the store's
+own count, printed by `build_store.py`: 46,583 nodes, 624,537
+relationships.
