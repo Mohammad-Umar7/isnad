@@ -9,7 +9,7 @@ import { verify } from "./gate.js";
 import { controls, frame } from "./scene.js";
 
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]).replace(/ﷺ/g, "<span class='saw'>ﷺ</span>");
 let mode = "galaxy";
 let relateReady = false;
 let gateReady = false;
@@ -95,6 +95,11 @@ document.querySelectorAll(".tabs button").forEach((b) => {
       x.setAttribute("aria-selected", x === b);
     });
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+    // the card and a removal belong to Explore: leaving it puts the chain back
+    if (b.dataset.tab !== "explore") {
+      $("#card").classList.add("hidden");
+      if (!$("#hud").classList.contains("hidden")) { restore(); $("#hud").classList.add("hidden"); }
+    }
   });
 });
 document.querySelectorAll(".tab").forEach((t) => {
@@ -103,9 +108,9 @@ document.querySelectorAll(".tab").forEach((t) => {
 });
 const openTab = (name) => document.querySelector(`.tabs button[data-tab="${name}"]`).click();
 
-// The legend is a small glass card that folds away; on screens narrower
-// than 1280px it starts folded so the 3D view keeps the room.
-let legendOpen = window.innerWidth >= 1280;
+// The legend is a small glass card that starts folded, so the first view is
+// the picture itself; one click opens it.
+let legendOpen = false;
 function legend(m) {
   const el = $("#legend");
   el.classList.toggle("collapsed", !legendOpen);
@@ -116,19 +121,21 @@ function legend(m) {
   el.querySelector(".legend-toggle").onclick = () => { legendOpen = !legendOpen; legend(mode); };
   frame();
 }
+// Generations are Ibn Hajar's twelve (tabaqat, in Taqrib al-Tahdhib).
+const GEN_NOTE = `<div class="gen-note"><b>Gen</b> = generation, as Ibn Hajar numbers them: <b>1</b> Companions · <b>2–6</b> Successors · <b>7–9</b> their students · <b>10–12</b> the compilers' teachers.</div>`;
 function legendBody(m) {
   if (m === "galaxy") {
-    return `<div class="title">Region of residence</div>` +
+    return `<div class="title">Colour: where they lived</div>` +
       SECTORS.concat(["unknown"]).map((k) => `<div class="item"><i style="color:${REGIONS[k].color};background:${REGIONS[k].color}"></i>${REGIONS[k].name}</div>`).join("") +
-      `<div class="title">Reading the galaxy</div><div class="item">rings = generations, Companions at the centre</div><div class="item">size = reports carried</div><div class="item">click a star to see the narrator</div>`;
+      `<div class="title">Reading it</div><div class="item">centre: Companions; outer rings: later generations</div><div class="item">bigger star: more reports pass through them</div>`;
   }
-  return `<div class="title">Hop evidence</div>` +
-      [["#e3bd62", "attested in the biographical dictionaries"], ["#e7a33d", "recurs across collections"], ["#7c8698", "recorded in the chains only"], ["#ff4d5a", "dates make the hop impossible"], ["#8fa3c7", "reconstructed, not side by side in the text"], ["#9a8fd0", "cited without a chain (muʿallaq)"]]
+  return GEN_NOTE + `<div class="title">Lines: why we believe each link</div>` +
+      [["#e3bd62", "confirmed by the biographical dictionaries"], ["#e7a33d", "found in two or more books"], ["#7c8698", "only in the chains"], ["#ff4d5a", "dates make it impossible"], ["#8fa3c7", "reconstructed (faint)"], ["#9a8fd0", "no chain given (muʿallaq)"]]
         .map(([c, t]) => `<div class="item"><i class="line" style="color:${c};background:${c}"></i>${t}</div>`).join("") +
-      `<div class="title">Narrator (Ibn Hajar's rank)</div>` +
-      [[1, "Companion"], [2, "highest reliability"], [3, "reliable"], [4, "truthful"], [6, "acceptable if corroborated"], [8, "weak"]]
+      `<div class="title">Dots: Ibn Hajar's grade</div>` +
+      [[1, "Companion"], [3, "reliable"], [4, "truthful"], [8, "weak"]]
         .map(([r, t]) => `<div class="item"><i style="color:${rankColor(r)};background:${rankColor(r)}"></i>${t}</div>`).join("") +
-      `<div class="title">Shape</div><div class="item">gold ring = pivot (on every version)</div><div class="item">ring width = transmission breadth</div><div class="item">click a narrator to remove them</div>`;
+      `<div class="item"><i class="ring-dot"></i>gold ring: every version passes through</div>`;
 }
 
 // ------------------------------------------------------------- verify
@@ -169,7 +176,8 @@ async function runVerify() {
   const r = await verify(text);
   const cls = { VERIFIED: "ok", ALTERED: "alt", NOT_FOUND: "no" }[r.verdict];
   const title = { VERIFIED: "Found word for word", ALTERED: "Found, but the wording was changed", NOT_FOUND: "Not found in the six books" }[r.verdict];
-  const m = r.match || r.closest;
+  // a near miss is shown in the list of related reports below, not as a source
+  const m = r.match;
   const ar = r.language === "ar";
   let html = `<div class="verdict ${cls}"><div class="head"><span class="badge">${r.verdict.replace("_", " ")}</span><span class="title">${title}</span></div>
     <div class="reason">${esc(r.reason)}</div>`;
@@ -186,11 +194,11 @@ async function runVerify() {
     const speaker = SPEAKER[rep?.type || "none"];
     const head = rep && (rep.type === "marfu" || rep.type === "qudsi" || rep.type === "mixed") ? ["the Prophet ﷺ"] : [];
     html += `<div class="src">
-      <div class="label">${r.closest ? "Closest stored report: " : ""}${esc(m.label)}</div>
+      <div class="label">${esc(m.label)}</div>
       <div class="ref">${rep?.url ? `<a href="${esc(rep.url)}" target="_blank" rel="noopener">Open on sunnah.com ↗</a>` : ""}${rep?.shamela ? `<span>Shamela no. ${esc(rep.shamela)}</span>` : ""}<a href="${esc(rep?.source || "#")}" target="_blank" rel="noopener">Source page ↗</a></div>
       <div class="facts">
-        <div class="fact"><span class="k">Whose words</span><span class="v">${speaker}</span></div>
-        <div class="fact"><span class="k">Grading</span><span class="v">${GRADING[rep?.collection] || ""}</span></div>
+        <div class="fact"><span class="k">Whose words</span><span class="v">${esc(speaker)}</span></div>
+        <div class="fact"><span class="k">Grading</span><span class="v">${gradingHtml(rep)}</span></div>
         <div class="fact"><span class="k">Versions</span><span class="v">${m.versions} across ${(m.collections || []).map((c) => COLLECTIONS[c] || c).join(", ")}</span></div>
       </div>
       ${m.chain && m.chain.length ? `<div class="chainline"><span class="k">Chain, walked in Relate${m.routes > 1 ? ` (first of ${m.routes} routes)` : ""}</span>
@@ -198,11 +206,23 @@ async function runVerify() {
       <div class="stored ${ar ? "ar" : ""}" ${ar ? 'dir="rtl" lang="ar"' : ""}>${esc(m.stored_text)}</div></div>
       <div class="actions"><button data-trace="${esc(m.id)}">Trace its transmission in 3D →</button></div>`;
   }
+  if (r.verdict === "NOT_FOUND" && r.related?.length) {
+    // short inputs are usually a topic search: show the list open
+    const short = text.trim().split(/\s+/).length <= 10;
+    html += `<details class="related" ${short ? "open" : ""}><summary>Searching by topic? These reports share your words</summary>
+      <div class="note">Not the same wording, so nothing above is verified. Open one to read it.</div>` +
+      r.related.map((x) => {
+        const rep = G.reportById.get(x.id);
+        const snip = x.text.length > 170 ? x.text.slice(0, 170).replace(/\s+\S*$/, "") + "…" : x.text;
+        return `<button class="rel" data-trace="${esc(x.id)}"><span class="rel-head"><span class="rel-label">${esc(x.label)}</span>${rep?.grades?.length ? rep.grades.map((g) => `<span class="hg ${esc(g.class)}">${esc(GRADER[g.by] || g.by)}: ${esc(g.grade)}</span>`).join("") : ""}</span>
+          <span class="rel-text ${r.language === "ar" ? "ar" : ""}" ${r.language === "ar" ? 'dir="rtl" lang="ar"' : ""}>${esc(snip)}</span></button>`;
+      }).join("") + `</details>`;
+  }
   html += `</div>`;
   $("#verdict").innerHTML = html;
   $("#verdict .verdict")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
-  const btn = $("#verdict [data-trace]");
-  if (btn) btn.addEventListener("click", () => traceReport(G.reportById.get(btn.dataset.trace)));
+  $("#verdict").querySelectorAll("[data-trace]").forEach((btn) =>
+    btn.addEventListener("click", () => traceReport(G.reportById.get(btn.dataset.trace))));
 }
 
 // Whose words a report records, as the source marks it (SemanticHadith's
@@ -215,15 +235,41 @@ const SPEAKER = {
   maqtu: "Words of a later figure (maqtuʿ), not attributed to the Prophet ﷺ",
   none: "Not marked in the source data",
 };
-// Being in a collection is not a grading; say what each collection is.
+// Being in a collection is not a grading. ISNAD grades nothing itself: for
+// the four Sunan it shows the grade sunnah.com prints, with the scholar's
+// name on it; otherwise it says what the collection is.
 const GRADING = {
-  SB: "Not graded here. Al-Bukhari set out to include only authentic (sahih) reports.",
-  SM: "Not graded here. Muslim set out to include only authentic (sahih) reports.",
-  SD: "Not graded here. Sunan Abi Dawud holds authentic and weak reports: check a scholar's grading.",
-  JT: "Not graded here. Jami at-Tirmidhi holds authentic and weak reports: check a scholar's grading.",
-  SN: "Not graded here. Sunan an-Nasa'i holds authentic and weak reports: check a scholar's grading.",
-  IM: "Not graded here. Sunan Ibn Majah holds authentic and weak reports: check a scholar's grading.",
+  SB: "Al-Bukhari set out to include only authentic (sahih) reports.",
+  SM: "Muslim set out to include only authentic (sahih) reports.",
+  SD: "No grade printed on sunnah.com. Sunan Abi Dawud holds authentic and weak reports.",
+  JT: "No grade printed on sunnah.com. Jami at-Tirmidhi holds authentic and weak reports.",
+  SN: "No grade printed on sunnah.com. Sunan an-Nasa'i holds authentic and weak reports.",
+  IM: "No grade printed on sunnah.com. Sunan Ibn Majah holds authentic and weak reports.",
 };
+const GRADER = { albani: "al-Albani", darussalam: "Darussalam" };
+const GRADER_NOTE = {
+  albani: "al-Albani's grading of Sunan Abi Dawud, as shown on sunnah.com",
+  darussalam: "the grading printed in Darussalam's English edition, as shown on sunnah.com",
+};
+// a plain-English gloss only where the grade is a single standard term
+const GLOSS = { "Sahih": "authentic", "Hasan": "good", "Da'if": "weak", "Da'if Jiddan": "very weak", "Maudu'": "fabricated", "Mawdu'": "fabricated" };
+// the compiler's own remark after the report, verbatim from the book
+const COMPILER = { SD: "Abu Dawud", JT: "al-Tirmidhi", SN: "al-Nasa'i", SB: "al-Bukhari" };
+function noteHtml(rep) {
+  if (!rep?.note) return "";
+  const mursal = /مرسل/.test(rep.note.replace(/[ً-ْٰ]/g, ""));
+  return `<div class="cnote"><span class="who">${COMPILER[rep.collection] || "The compiler"}'s own note, in the book:</span>
+    <span class="ar" lang="ar" dir="rtl">${esc(rep.note)}</span>
+    ${mursal ? `<span class="gloss">mursal: a link is missing from the chain, which weakens this chain.</span>` : ""}</div>`;
+}
+function gradingHtml(rep) {
+  if (!rep) return "";
+  if (!rep.grades?.length) return esc(GRADING[rep.collection] || "") + noteHtml(rep);
+  return rep.grades.map((g) =>
+    `<span class="hgrade"><span class="hg ${esc(g.class)}" title="${esc(GRADER_NOTE[g.by] || "")}">${esc(g.grade)}${GLOSS[g.grade] ? ` · ${GLOSS[g.grade]}` : ""}</span>` +
+    `<span class="hg-by">according to ${esc(GRADER[g.by] || g.by)}</span></span>`).join("") +
+    `<span class="hg-note">A scholar's grading, as shown on sunnah.com. ISNAD does not grade.</span>` + noteHtml(rep);
+}
 
 // ------------------------------------------------------------- explore
 function featured() {
@@ -241,9 +287,18 @@ function featured() {
   $("#featured").innerHTML = items.filter((x) => x[0] && x[1]).map(([t, q]) => `<button class="chip" data-q="${esc(q)}">${esc(t)}</button>`).join("");
   $("#featured").addEventListener("click", (e) => e.target.dataset.q && traceReport(findReport(e.target.dataset.q)));
   $("#report-go").addEventListener("click", () => {
-    const r = findReport($("#report-q").value);
-    if (r) traceReport(r);
-    else $("#family").innerHTML = `<div class="err">No report "${esc($("#report-q").value)}". Try "bukhari 1".</div>`;
+    const q = $("#report-q").value.trim();
+    if (!q) return;
+    const r = findReport(q);
+    if (r) return traceReport(r);
+    // words, not a reference: the reader is quoting a hadith, so check it
+    if (/[؀-ۿ]/.test(q) || q.split(/\s+/).length >= 4) {
+      openTab("verify");
+      $("#quote").value = q;
+      $("#quote").dir = /[؀-ۿ]/.test(q) ? "rtl" : "ltr";
+      return runVerify();
+    }
+    $("#family").innerHTML = `<div class="note warn-note">No report "${esc(q)}". Type a book and a number, like <b>bukhari 1</b> or <b>abu dawud 3</b>. To check a quotation, use the Verify tab.</div>`;
   });
   $("#report-q").addEventListener("keydown", (e) => e.key === "Enter" && $("#report-go").click());
   $("#narrator-q").addEventListener("input", (e) => {
@@ -262,6 +317,7 @@ function featured() {
 async function traceReport(rep) {
   if (!rep) return;
   openTab("explore");
+  $("#report-q").value = rep.label; // the box always names what is open
   if (!relateReady) {
     $("#family").innerHTML = `<div class="note">Relate is still loading the report families in this tab…</div>`;
     await towerReady;
@@ -299,26 +355,24 @@ async function traceReport(rep) {
   const narrow = full.length ? Math.min(...full.map((l) => l.breadth)) : null;
   const widest = Math.max(1, ...layers.map((l) => l.breadth));
   const profile = narrow === 1
-    ? `<b>gharib</b> at generation${singles.length > 1 ? "s" : ""} ${singles.join(", ")}: one narrator carries every version there. Gharib describes scarce transmission, not weakness.`
-    : narrow === 2 ? `<b>'aziz</b>: never fewer than two narrators at any generation.`
-    : narrow ? `<b>widespread</b>: at least ${narrow} narrators at every generation in these six books.` : "";
+    ? `<b>Gharib</b> (rare) at gen ${singles.join(", ")}: a single narrator carries every version there. Rare, not weak.`
+    : narrow === 2 ? `<b>ʿAziz</b>: at least two narrators at every generation.`
+    : narrow ? `<b>Widespread</b>: at least ${narrow} narrators at every generation in these six books.` : "";
   $("#family").innerHTML = `
     <div class="fam-head"><div class="title">${esc(rep.label)}</div>
-      <div class="sub">${members.length} version${members.length > 1 ? "s" : ""} of this report across ${colls.length} collection${colls.length > 1 ? "s" : ""}${rep.reconstructed ? " · some hops reconstructed" : ""}</div>
-      ${rep.refers && G.reportById.get(rep.refers) ? `<div class="note">This record has no wording of its own: the compiler gives another chain for ${esc(G.reportById.get(rep.refers).label)} ("with this isnad").</div>` : ""}
-      ${rep.url ? `<div class="note"><a href="${esc(rep.url)}" target="_blank" rel="noopener">Open ${esc(rep.label)} on sunnah.com ↗</a>${rep.shamela ? ` · Shamela no. ${esc(rep.shamela)}` : ""}</div>` : ""}
-      <div class="colls">${colls.map((c) => `<span class="coll">${c}</span>`).join("")}</div>
-      ${layers.length ? `<div class="breadth">${layers.map((l) => `
+      <div class="sub">${members.length} version${members.length > 1 ? "s" : ""} in ${colls.length} book${colls.length > 1 ? "s" : ""}${rep.url ? ` · <a href="${esc(rep.url)}" target="_blank" rel="noopener">sunnah.com ↗</a>` : ""}${rep.shamela ? ` · Shamela no. ${esc(rep.shamela)}` : ""}</div>
+      <div class="fam-grade">${gradingHtml(rep)}</div>
+      ${rep.refers && G.reportById.get(rep.refers) ? `<div class="note">No wording of its own: another chain for ${esc(G.reportById.get(rep.refers).label)} ("with this isnad").</div>` : ""}
+      ${profile ? `<div class="shape">${profile}</div>` : ""}
+      ${layers.length ? `<details class="fold"><summary>Narrators at each generation</summary>${GEN_NOTE}<div class="breadth">${layers.map((l) => `
         <div class="brow ${l.covers_all && l.breadth === 1 ? "single" : ""} ${l.covers_all ? "" : "partial"}" title="${esc(l.narrators.join(", "))}">
-          <span>gen ${l.generation ?? "?"}</span><div class="bar" style="width:${Math.max(4, (l.breadth / widest) * 100)}%"></div><span>${l.breadth}</span></div>`).join("")}</div>` : ""}
-      <div class="note">${profile}</div>
-      ${pivots.length ? `<div class="pivots">Pivots: ${pivots.map((p) => `<span>${esc(p.name)}</span>`).join(" → ")}</div>` : ""}
-      ${surgeryChips.length ? `<h3>Chain surgery: remove one narrator</h3><div class="chips" id="cuts">${surgeryChips.map((c) =>
-        `<button class="chip" data-cut="${esc(c.id)}">${esc(c.name)}${c.pivot ? " (pivot)" : ` · on ${c.versions}/${c.total}`}</button>`).join("")}
-        <button class="chip" data-cut="">Restore</button></div>` : ""}
-      <div class="note">Or click any narrator in the tower and choose <b>Remove</b>.</div>
+          <span>gen ${l.generation ?? "?"}</span><div class="bar" style="width:${Math.max(4, (l.breadth / widest) * 100)}%"></div><span>${l.breadth}</span></div>`).join("")}</div></details>` : ""}
+      ${surgeryChips.length ? `<h3>Remove one narrator</h3><div class="hint">Does the report still reach us without them? Pick one, or click anyone in the tower.</div><div class="chips" id="cuts">${surgeryChips.map((c) =>
+        `<button class="chip" data-cut="${esc(c.id)}">${esc(c.name)}</button>`).join("")}
+        <button class="chip ghost" data-cut="">Restore</button></div>` : ""}
       <div id="checks"></div>
     </div>`;
+  $("#examples").open = false;
   hopChecks(rep);
   const cuts = $("#cuts");
   if (cuts) cuts.addEventListener("click", async (e) => {
@@ -343,13 +397,12 @@ async function hopChecks(rep) {
   const count = (e) => rows.filter((r) => r.evidence === e).length;
   const bad = rows.filter((r) => r.chronology === "impossible" || r.chronology === "implausible");
   const who = (id) => G.byId.get(id);
-  el.innerHTML = `<h3>Hop checks · ${esc(rep.label)}</h3>
-    <div class="note">${rows.length} hops: <b>${count("attested")}</b> attested in the biographical dictionaries,
-      <b>${count("recurrent")}</b> recurrent across collections, <b>${count("recorded")}</b> recorded only.</div>` +
+  el.innerHTML = `<h3>Checks on this chain</h3>
+    <div class="note">${rows.length} links between narrators: <b>${count("attested")}</b> confirmed by the biographical dictionaries${count("recurrent") ? `, <b>${count("recurrent")}</b> found in two or more books` : ""}${count("recorded") ? `, <b>${count("recorded")}</b> only in the chains` : ""}.</div>` +
     (bad.length ? bad.map((r) => {
       const t = who(r.teacher), s = who(r.student);
-      return `<div class="note" style="color:#ffb3b7"><b style="color:#ff6b74">${esc(r.chronology)}</b>: ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born != null ? ` (born ${year(s.born)})` : ` (d. ${s?.died ?? "?"} AH)`}. By the dates the dictionaries record, this ${r.chronology === "impossible" ? "cannot be" : "is unlikely to be"} a direct hearing: a link is missing here, either in the transmission itself (a known break, or "I was told") or in the source data's reading of the chain. Read it as a question for the sources, not a verdict.</div>`;
-    }).join("") : `<div class="note">No hop is contradicted by the recorded dates.</div>`);
+      return `<div class="flag"><b>${r.chronology === "impossible" ? "Dates don't fit" : "Dates barely fit"}:</b> ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born != null ? ` (born ${year(s.born)})` : ` (d. ${s?.died ?? "?"} AH)`}. A link may be missing here: a known break, or the source data's reading. A question for the sources, not a verdict.</div>`;
+    }).join("") : `<div class="note ok-note">✓ No link is contradicted by the recorded dates.</div>`);
 }
 
 async function cut(n) {
@@ -381,19 +434,25 @@ function card(n, extra = {}) {
   if (!n) return;
   const rank = n.rank ? G.meta.ranks[n.rank] : null;
   const inTower = mode === "tower";
+  const verdict = n.mixed ? `<span style="color:#e9c27a">critics disagree</span>`
+    : rank ? `<span style="color:${rankColor(n.rank)}">${esc(n.rank_label || rank.en)}</span>` : "";
+  const shortAr = n.grade_ar && n.grade_ar.length <= 28;
   $("#card").innerHTML = `<button class="x" aria-label="Close">×</button>
     <div class="name">${esc(n.dname || n.name)}${n.exact === false ? ` <span class="approx" title="Rendered letter by letter: the Arabic name is the record">approx. spelling</span>` : ""}</div>
     <div class="name-ar" lang="ar">${esc(n.name_ar)}</div>
-    <div class="meta">generation ${n.gen ?? "?"}${n.tabaqa && n.gen && n.tabaqa !== n.gen && n.link !== "none" ? ` (Ibn Hajar: tabaqa ${n.tabaqa})` : ""}${died(n)}${n.cityObj ? ` · ${esc(n.cityObj.name)}` : ""}</div>
-    ${n.grade_ar ? `<div class="grade"><span class="who">Ibn Hajar · Taqrib al-Tahdhib</span><span class="ar" lang="ar">${esc(n.grade_ar)}</span>${n.mixed ? `<span style="color:#e9c27a">critics disagree: no single rank</span>` : rank ? `<span style="color:${rankColor(n.rank)}">rank ${n.rank} · ${esc(n.rank_label || rank.en)}</span>` : ""}</div>` : `<div class="grade"><span class="who">No linked grade</span></div>`}
-    ${n.link && n.link !== "none" ? `<div class="link-conf ${n.link}">${LINK_NOTE[n.link]}</div>` : ""}
-    ${n.grade_d_ar ? `<div class="grade"><span class="who">al-Dhahabi · al-Kashif</span><span class="ar">${esc(n.grade_d_ar)}</span></div>` : ""}
-    <div class="dep">On a complete route of <b>${(n.touched || 0).toLocaleString()}</b> reports; <b>${(n.sole || 0).toLocaleString()}</b> rest on this narrator alone.
-      ${inTower && extra.through != null ? `<br>In this report: on <b>${extra.through}</b> of ${extra.total} versions.` : ""}
-      ${extra.teachers != null ? `<br><b>${extra.teachers}</b> teachers and <b>${extra.students}</b> students in the chains.` : ""}</div>
-    <div class="row">${inTower ? `<button class="danger" id="cut">Remove from this transmission</button><button id="undo">Restore</button>`
-      : n.top ? `<button id="ntop">Trace their most widely transmitted report →</button>` : `<button disabled>Teachers gold · students green</button>`}</div>
-    ${!inTower ? `<div class="meta" style="margin-top:8px">Highlighted: teachers in gold, students in green.</div>` : ""}`;
+    <div class="meta">gen ${n.gen ?? "?"}${died(n)}${n.cityObj ? ` · ${esc(n.cityObj.name)}` : ""}</div>
+    <div class="grade-line">${n.grade_ar ? `<span class="who">Ibn Hajar:</span> ${verdict}${shortAr ? ` <span class="ar" lang="ar">${esc(n.grade_ar)}</span>` : ""}` : `<span class="who">No grade linked</span>`}${n.link === "medium" ? ` <span class="unsure" title="${esc(LINK_NOTE.medium)}">match uncertain</span>` : ""}</div>
+    ${inTower && extra.through != null ? `<div class="dep">On <b>${extra.through}</b> of the ${extra.total} versions of this report.</div>` : ""}
+    ${extra.teachers != null ? `<div class="dep"><b>${extra.teachers}</b> teachers (gold) and <b>${extra.students}</b> students (green) in the chains.</div>` : ""}
+    <div class="row">${inTower ? `<button class="danger" id="cut">Remove from this report</button><button id="undo">Restore</button>`
+      : n.top ? `<button id="ntop">Trace their most widely transmitted report →</button>` : ""}</div>
+    <details class="fold"><summary>More about this narrator</summary>
+      ${n.grade_ar ? `<div class="grade"><span class="who">Ibn Hajar · Taqrib al-Tahdhib</span><span class="ar" lang="ar">${esc(n.grade_ar)}</span></div>` : ""}
+      ${n.grade_d_ar ? `<div class="grade"><span class="who">al-Dhahabi · al-Kashif</span><span class="ar" lang="ar">${esc(n.grade_d_ar)}</span></div>` : ""}
+      ${n.link && n.link !== "none" ? `<div class="link-conf ${n.link}">${LINK_NOTE[n.link]}</div>` : ""}
+      <div class="link-conf">Generation ${n.tabaqa != null ? "as Ibn Hajar gives it" : "from the source data (no linked entry in Ibn Hajar)"}.</div>
+      <div class="link-conf">On a complete route of <b>${(n.touched || 0).toLocaleString()}</b> reports in the six books; <b>${(n.sole || 0).toLocaleString()}</b> rest on this narrator alone.</div>
+    </details>`;
   $("#card").classList.remove("hidden");
   $("#card .x").onclick = () => { $("#card").classList.add("hidden"); clearSelection(); };
   if (!inTower && n.top) $("#ntop").onclick = () => traceReport(G.reportById.get(n.top));
