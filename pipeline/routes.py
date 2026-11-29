@@ -74,11 +74,27 @@ class Attestation:
         return a in self.teachers.get(b, ()) or b in self.students.get(a, ())
 
 
+def latest_deaths(narrators, links, ar_rows) -> dict[str, int]:
+    """Latest death year any recorded opinion allows, as the store's
+    coalesce(death_max, death_year): SemanticHadith's year and AR-Sanad's
+    death_min / death_max, else AR-Sanad's chosen year."""
+    ar = {r["ar_id"]: r for r in ar_rows}
+    ar_of = {l["sh_id"]: l["ar_id"] for l in links if l.get("ar_id") is not None}
+    out = {}
+    for i, n in narrators.items():
+        a = ar.get(ar_of.get(i)) or {}
+        vals = [v for v in (n.get("death_year"), a.get("death_min"), a.get("death_max")) if v is not None]
+        d = max(vals) if vals else a.get("death_year")
+        if d is not None:
+            out[i] = d
+    return out
+
+
 def build_context(narrators, links, ar_rows) -> P.Context:
     ar = {r["ar_id"]: r for r in ar_rows}
     ar_of = {l["sh_id"]: l["ar_id"] for l in links if l["ar_id"] is not None}
     forms = {i: P.name_forms(n, [ar[ar_of[i]]] if ar_of.get(i) in ar else []) for i, n in narrators.items()}
-    return P.Context(narrators, forms, Attestation(links, ar_rows))
+    return P.Context(narrators, forms, Attestation(links, ar_rows), latest_deaths(narrators, links, ar_rows))
 
 
 def report_routes(res: P.Parsed, ctx: P.Context) -> list[dict]:

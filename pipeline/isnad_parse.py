@@ -22,7 +22,11 @@ Every hop this module emits is one of:
   story        a Companion named inside a short story before the matn
                ("sa'ala Qatadatu Anasan"); the questioner is not a hop
   speaker      a narrator named again to speak ("qala Uthman: wa Jarir"):
-               the next name is his teacher
+               the next name is his teacher, or is listed with the name
+               before him on his route
+  elliptical   a ح route opening with a name who cannot be the compiler's own
+               teacher: heard by the compiler's teacher of the previous route
+               (reconstructed)
   convergence  a ح route joining the trunk where the text says so: the same
                narrator named again, or كلاهما / جميعا / قالا ... عن X
   attested     only when the text gives no convergence point after a ح: the
@@ -89,7 +93,7 @@ def words(s: str) -> list[str]:
 
 # ------------------------------------------------------------------ names
 
-KIN = {"ابيه", "ابيها", "ابيهما", "ابيهم", "ابي", "ابوه", "اباه", "جده", "جدته", "جدي", "جدتي", "جدها",
+KIN = {"اب", "ابيه", "ابيها", "ابيهما", "ابيهم", "ابي", "ابوه", "اباه", "جده", "جدته", "جدي", "جدتي", "جدها",
        "عمه", "عمي", "عمها", "عمته", "امه", "امي", "امها", "خاله", "خالي", "خالته", "خالتي", "اخيه", "اخي",
        "اخته", "اختي", "اخيها", "ابنه", "ابنته", "مولاه", "مولاها", "مولاته", "زوجها", "جدتها", "ابيهن",
        "ابوها", "جديه", "عمتي", "عميه", "اهله", "اخوه", "اخويه", "ابويه", "ابيكم", "اخيهما", "امهما",
@@ -345,7 +349,7 @@ class Hop:
 
     @property
     def reconstructed(self) -> bool:
-        return self.via in ("attested", "generation", "source")
+        return self.via in ("attested", "generation", "elliptical", "source")
 
 
 @dataclass
@@ -367,11 +371,26 @@ class Context:
     """Narrator data the parser needs: name forms, generations, death years
     and the dictionaries' teacher lists (for the one fallback)."""
 
-    def __init__(self, narrators: dict[str, dict], forms: dict[str, set[str]], attested):
+    def __init__(self, narrators: dict[str, dict], forms: dict[str, set[str]], attested,
+                 died_by: dict[str, int] | None = None):
         self.nar = narrators
         self.forms = forms
         self.attested = attested
         self.mubham = {i for i, n in narrators.items() if n.get("name_ar") == "اسم مبهم"}
+        # latest death year any recorded opinion allows (SemanticHadith's year
+        # and the dictionary's death_min / death_max); falls back to SH's year
+        self.died_by = died_by or {}
+
+    def died(self, nid: str) -> int | None:
+        d = self.died_by.get(nid)
+        return d if d is not None else (self.nar.get(nid) or {}).get("death_year")
+
+    def can_teach(self, nid: str, collection: str) -> bool:
+        """Could this narrator have been the compiler's own teacher?"""
+        g, d = self.gen(nid), self.died(nid)
+        if g is not None and g >= 10:
+            return True  # his rank says he taught them; a contrary death year is a date error
+        return not ((g is not None and g <= 8) or (d is not None and d < COMPILER_BORN.get(collection, 0)))
 
     def gen(self, nid: str) -> int | None:
         if nid == COMPILER:
@@ -480,14 +499,14 @@ def parse_report(hid: str, raw: str | None, ids_text_order: list[str], ctx: Cont
     headless = False
     if ms and isnad_start < len(ms):
         n0 = ctx.nar.get(ms[isnad_start].nid) or {}
-        g0, d0 = n0.get("generation"), n0.get("death_year")
+        g0, d0 = n0.get("generation"), ctx.died(ms[isnad_start].nid)
         born = COMPILER_BORN.get(hid[:2], 0)
         ows0 = words(conns[isnad_start])
         no_formula = not set(ows0[-4:]) & (HEARD | MUALLAQ)
         untagged = len(_unknown(ows)) >= 2
         taliq = bool(set(ows0[-4:]) & MUALLAQ) and not set(ows0) & HEARD  # "wa qala fulan": muallaq, complete
         impossible = (g0 is not None and (g0 <= 7 or (g0 <= 8 and (no_formula or untagged)))) or \
-            (d0 is not None and d0 < born)
+            (d0 is not None and d0 < born and (g0 is None or g0 <= 9))
         headless = impossible and not taliq
     res = Parsed(hid, ms, isnad_end, partial=partial, notes=notes, isnad_start=isnad_start, headless=headless,
                  conns=list(conns))
@@ -556,12 +575,15 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
     cur: dict[str, set[str]] = {}       # students given to a narrator at his latest mention
     last_open: int | None = None
     speaker: str | None = None          # "qala Uthman: wa Jarir": the next name is his teacher
+    speaker_last: str | None = None     # the name the speaker's "wa Y" is listed with
+    heads: list[str] = []               # the compiler's teacher opening each route
     k = 0
 
     def open_route(m: str, kind: str) -> None:
         nonlocal group, last_open
         add(m, COMPILER, "text", kind)
         comp_teachers.append(m)
+        heads.append(m)
         cur[m] = {COMPILER}
         group = [m]
         last_open = k
@@ -569,9 +591,7 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
     born = COMPILER_BORN.get(res.hid[:2], 0)
 
     def can_teach(x: str) -> bool:
-        n = ctx.nar.get(x) or {}
-        g, d = n.get("generation"), n.get("death_year")
-        return not ((g is not None and g <= 8) or (d is not None and d < born))
+        return ctx.can_teach(x, res.hid[:2])
 
     def leave_open() -> None:
         # a route that already reached a Companion is complete, not open
@@ -641,6 +661,18 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
 
         if speaker is not None:
             gs, gn = gen(speaker), gen(nid)
+            sib = not tokens & (STRONG | WEAK | CONV | HEARD | NEWBRANCH) and (has_wa or conj)
+            if sib and speaker_last is not None:
+                # "qala Uthman: wa Jarir", "qala al-Hasan fi hadithihi: wa Malik":
+                # Y is listed with the name before the speaker, on his route
+                tgt = [x for x in cur.get(speaker_last, ()) if x == speaker or reaches(x, speaker)]
+                if tgt:
+                    for x in tgt:
+                        add(nid, x, "speaker")
+                    cur[nid] = set(tgt)
+                    group = [speaker_last, nid]
+                    speaker = speaker_last = None
+                    continue
             if gs is None or gn is None or gn >= gs - 3:
                 # a narrator named again speaks: the next name is his teacher
                 add(nid, speaker, "speaker")
@@ -696,6 +728,16 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
                     group = [nid]
                     last_open = k
                     continue
+            if not can_teach(nid) and nid not in teachers and nid not in students and heads:
+                # elliptical tahwil: "Abu Kurayb ... ha haddathana al-Husayn ibn
+                # Ali ...": a name who cannot be the compiler's own teacher heard
+                # by the compiler's teacher of the previous route (reconstructed)
+                target = next((h for h in reversed(heads) if ctx.attested(nid, h)), heads[-1])
+                add(nid, target, "elliptical")
+                cur[nid] = {target}
+                group = [nid]
+                last_open = k
+                continue
             kind = _opener_kind(after_h)
             if kind == "muallaq" and not res.hid.startswith("SB") and "ح" not in tokens:
                 kind = "heard"  # "wa qala fulan" between Muslim's teachers is their wording
@@ -718,9 +760,7 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
         co_teacher = False
         if cue and cue != "وقال" and nearest == cue and not has_conv and group:
             gp_, gm_ = gen(group[-1]), gen(nid)
-            nn = ctx.nar.get(nid) or {}
-            cannot_teach = (gm_ is not None and gm_ <= 8) or \
-                (nn.get("death_year") is not None and nn["death_year"] < COMPILER_BORN.get(res.hid[:2], 0))
+            cannot_teach = not can_teach(nid)
             co_teacher = gp_ is not None and gm_ is not None and abs(gp_ - gm_) <= 1 and \
                 not (COMPILER in cur.get(group[-1], ()) and cannot_teach)
         if has_wa and not has_trans or (conj and not has_strong and not has_conv) or co_teacher:
@@ -753,7 +793,11 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
         if said in ("قال", "وقال") and gn is not None and group and not has_conv and can_teach(nid) and \
                 ((gn >= 9 and siblings_of_compiler) or (gn >= 10 and (min_gen(group) or 0) < gn)):
             if nid in comp_teachers:
-                group = [nid]
+                # the compiler's teacher named again: the next name is his teacher,
+                # or listed with the name before him
+                speaker_last = group[-1] if group and group[-1] != nid else None
+                leave_open()
+                group, speaker = [], nid
             elif all(COMPILER in cur.get(g, ()) for g in group):
                 add(nid, COMPILER, "text", "heard")
                 comp_teachers.append(nid)
@@ -777,6 +821,7 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
 
         # a speaker named again: "qala haddathana Abu Mu'awiya, qala Uthman: wa Jarir"
         if any(reaches(g, nid) for g in group):
+            speaker_last = group[-1] if group else None
             leave_open()
             group, speaker = [], nid
             continue
