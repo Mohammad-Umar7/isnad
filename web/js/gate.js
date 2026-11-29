@@ -63,6 +63,36 @@ function searchTerms(q, lang) {
   return words.filter((w) => keep.has(w)).join(" ");
 }
 
+// Topic search, for a reader who describes a hadith instead of quoting it
+// ("asma bint abu bakr face and hands abu dawood"): drop name particles and
+// book names, search the remaining words, and rank the reports by how many
+// of them they contain (fulltext order breaks ties); a named book comes first.
+const PARTICLES = new Set(["bint", "ibn", "bin", "abu", "abi", "umm", "ابن", "بن", "بنت", "ابو", "ابي", "ام"]);
+const BOOK_WORDS = { bukhari: "SB", muslim: "SM", dawud: "SD", dawood: "SD", daud: "SD", dawd: "SD", tirmidhi: "JT",
+  tirmizi: "JT", nasai: "SN", nasaai: "SN", majah: "IM", majah_: "IM", sunan: null, sahih: null, hadith: null, hadees: null };
+async function topicSearch(q, lang, closeFirst) {
+  const stop = lang === "ar" ? AR_STOP : EN_STOP;
+  let book = null;
+  const terms = [];
+  for (const t of q) {
+    if (t.norm in BOOK_WORDS) { book = BOOK_WORDS[t.norm] || book; continue; }
+    if (stop.has(t.norm) || PARTICLES.has(t.norm) || t.norm.length < 2 || terms.includes(t.norm)) continue;
+    terms.push(t.norm);
+  }
+  if (!terms.length) return [];
+  const field = lang === "ar" ? "matn_fold" : "text_en";
+  const rows = await query(lang === "ar" ? "search_matn_ar" : "search_text_en", { q: terms.join(" "), limit: 40 });
+  const stem = (w) => (lang === "ar" ? w : w.replace(/(es|s)$/, ""));
+  const want = terms.map(stem);
+  const ranked = rows.map((h, rank) => {
+    const have = new Set(tokens(h[field] || "", lang).map((t) => stem(t.norm)));
+    const n = want.filter((w) => have.has(w)).length + (book && h.id.startsWith(book + "-") ? 0.5 : 0);
+    return { h, n, rank };
+  }).sort((a, b) => b.n - a.n || a.rank - b.rank).map((x) => x.h);
+  const order = closeFirst ? [closeFirst, ...ranked.filter((h) => h.id !== closeFirst.id)] : ranked;
+  return order.slice(0, 5).map((h) => ({ id: h.id, label: h.label, text: h[field] || "" }));
+}
+
 // longest common subsequence alignment -> matched pairs
 function lcs(a, b) {
   const n = a.length, m = b.length;
@@ -127,7 +157,11 @@ export async function verify(raw) {
   const lang = language(quote);
   const q = tokens(quote, lang);
   const base = { quote, language: lang };
-  if (q.length < 4) return { ...base, verdict: "NOT_FOUND", reason: "Too short to check: give at least four words of the text." };
+  if (q.length < 4) {
+    if (lang !== "ar") await loadEnglish();
+    return { ...base, verdict: "NOT_FOUND", related: q.length ? await topicSearch(q, lang, null) : [],
+      reason: "Too short to check as a quotation: give at least four words of the text." };
+  }
 
   let hits, field;
   if (lang === "ar") {
@@ -144,11 +178,12 @@ export async function verify(raw) {
     return { score: a.coverage * 0.7 + a.contiguous * 0.3, h, src, a };
   }).sort((x, y) => y.score - x.score);
   const candidates = scored.slice(0, 5).map(({ h, a }) => ({ id: h.id, label: h.label, coverage: a.coverage }));
+
   const scope = lang === "ar" ? "the Arabic texts of the six collections"
     : "the English translations in this store, which cover Sahih al-Bukhari and Sunan Abi Dawud only (for the other four books, paste the Arabic)";
 
   if (!scored.length || scored[0].a.matched < 4 || scored[0].a.coverage < 0.5) {
-    return { ...base, verdict: "NOT_FOUND", candidates,
+    return { ...base, verdict: "NOT_FOUND", candidates, related: await topicSearch(q, lang, null),
       reason: `No report in ${scope} carries this wording. That does not show the text is fabricated, only that it cannot be presented as sourced from these collections.` };
   }
   const best = scored[0];
@@ -176,8 +211,8 @@ export async function verify(raw) {
   if (exact) return { ...base, verdict: "ALTERED", match, diff: [], reason: `The wording occurs in ${best.h.label}, but its chain does not resolve.` };
   const a = best.a;
   if (!(a.coverage >= 0.6 && a.precision >= 0.8 && a.matched >= 6 && a.longest >= 5)) {
-    return { ...base, verdict: "NOT_FOUND", candidates, closest: match,
-      reason: `No stored text carries this wording closely enough to verify it. It may paraphrase or translate ${best.h.label} differently; quote that report's stored text instead.` };
+    return { ...base, verdict: "NOT_FOUND", candidates, closest: match, related: await topicSearch(q, lang, best.a.contiguous >= 0.6 ? best.h : null),
+      reason: `No stored report carries this wording closely enough to verify it as a quotation. It may be a paraphrase, another translation, or a description of a hadith: the reports below share its words.` };
   }
   const ops = diff(q, best.src, a.window);
   const added = ops.filter((d) => (d.op === "added" || d.op === "changed") && d.quote).map((d) => `“${d.quote}”`);
