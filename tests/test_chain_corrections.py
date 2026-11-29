@@ -43,7 +43,7 @@ def test_corrected_report_holds_exactly_its_hand_read_routes(store, hid):
     for path, hops in got:
         # an inheriting entry may carry the upper chain of the record it
         # points back to, above the hand-read part, marked inherited
-        tail = next((w for w in want if tuple(path[-len(w):]) == w), None)
+        tail = max((w for w in want if tuple(path[-len(w):]) == w), key=len, default=None)
         assert tail is not None, (hid, path)
         upper = hops[:len(path) - len(tail)]
         assert all(h["via"] == "inherited" for h in upper)

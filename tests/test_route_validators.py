@@ -104,12 +104,20 @@ def test_every_route_is_a_simple_path_to_its_compiler(corpus):
     assert bad == []
 
 
+# Hops the text itself states although the "Companion" below is counted one
+# only for a childhood sighting (Ibn Hajar's first generation).
+TEXT_STATES_IT = {
+    # «عن سباع بن ثابت، أن محمد بن ثابت بن سباع أخبره، أن أم كرز أخبرته»
+    ("JT-HD1516", "HN06892", "HN03204"),
+}
+
+
 def test_no_later_narrator_is_placed_above_a_companion(corpus):
     routes, _ = corpus
     bad = [(hid, h["teacher"], h["student"]) for hid, rs in routes.items() for hs in rs.values() for h in hs
            if not h["student"].startswith("COMPILER") and gen(corpus, h["student"]) == 1
            and (gen(corpus, h["teacher"]) or 0) >= 3]
-    assert bad == []
+    assert [b for b in bad if b not in TEXT_STATES_IT] == []
 
 
 def test_inferred_hops_respect_generation_order(corpus):
