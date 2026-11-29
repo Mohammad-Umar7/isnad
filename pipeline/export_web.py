@@ -74,7 +74,9 @@ def main() -> int:
                    "n.grade_ibn_hajar AS grade_ar, n.rank_dhahabi AS rank_d, n.grade_dhahabi AS grade_d_ar, "
                    "n.link_confidence AS link, n.versions AS versions, city, "
                    "count(t) AS touched, sum(CASE WHEN t.on_all_routes THEN 1 ELSE 0 END) AS sole, n.num AS num, "
-                   "n.tabaqa AS tabaqa, n.death_year_source AS died_src "
+                   "n.tabaqa AS tabaqa, n.death_year_source AS died_src, n.death_min AS died_min, "
+                   "n.death_max AS died_max, n.mixed_ibn_hajar AS mixed, n.disputed_ibn_hajar AS disputed, "
+                   "n.name_en_exact AS exact, n.name_en_disambig AS dname, n.label_ibn_hajar AS rank_label "
                    "ORDER BY num")
     # each narrator's most widely transmitted report (largest family they sit
     # on a route of), so the galaxy can open a chain tower for them
@@ -87,7 +89,9 @@ def main() -> int:
     index = {n["id"]: i for i, n in enumerate(nar)}
     size = write("narrators.json", columnar(nar, ["id", "name", "name_ar", "gen", "died", "born", "rank",
                                                   "grade_ar", "rank_d", "grade_d_ar", "link", "versions",
-                                                  "city", "touched", "sole", "top", "tabaqa", "died_src"]))
+                                                  "city", "touched", "sole", "top", "tabaqa", "died_src", "died_min",
+                                                  "died_max", "mixed", "disputed", "exact", "dname",
+                                                  "rank_label"]))
     print(f"  narrators.json  {len(nar):>7,}  {size / 1e6:5.2f} MB")
 
     links = rows(db, "MATCH (t:Narrator)-[a:TAUGHT]->(s:Narrator) RETURN t.id AS t, s.id AS s, a.versions AS v, "
