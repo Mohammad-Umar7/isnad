@@ -15,7 +15,7 @@ def test_exact_english_is_verified(store):
     assert r["verdict"] == VERIFIED
     assert r["match"]["label"] == "Sahih al-Bukhari 1"
     assert "intentions" in r["match"]["stored_text"]
-    assert r["match"]["versions"] == 14
+    assert r["match"]["versions"] == 15
 
 
 def test_exact_arabic_is_verified(store):
@@ -46,7 +46,7 @@ def test_paraphrase_is_not_diffed(store):
     r = verify("Actions are judged by intentions, and each person gets what they intended.", store)
     assert r["verdict"] == NOT_FOUND
     assert "diff" not in r
-    assert r["closest"]["versions"] == 14
+    assert r["closest"]["versions"] == 15
 
 
 def test_too_short(store):
