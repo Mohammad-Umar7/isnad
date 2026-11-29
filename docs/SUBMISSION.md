@@ -63,7 +63,7 @@ never entered". We entered it, and pointed it at AI.
   never from chain text or stock phrases.
 * **Chains read from the Arabic isnad:** co-narrators ("A and B told us"),
   tahwil routes, narrators named after the text (stored as corroborations,
-  never hops) and "with this isnad" records, 44,684 routes in all.
+  never hops) and "with this isnad" records, 44,679 routes in all.
 * **Citable numbers:** every report matched to its sunnah.com entry by its
   Arabic text (99.95%), so "Sahih Muslim 2905a" is what readers can look up.
 * Everything lands in one **Relate store in directory mode** (Parquet shards,
@@ -98,11 +98,11 @@ never entered". We entered it, and pointed it at AI.
   sample of 36 after: 34 correct, 1 minor, 1 source error), narrator grades
   and dates corrected, report families rebuilt. Before and after figures are
   published, including what is still imperfect.
-* The graph flags 24 links that the chains' own text states and every
+* The graph flags 23 links that the chains' own text states and every
   recorded date rules out, such as Ibrahim al-Nakha'i narrating from Ibn
   Mas'ud, which the classical critics also call *mursal*.
 * One query pack shared by every surface, and route identity proven: all
-  44,684 routes walk exactly one path. 244 tests run in CI against the
+  44,679 routes walk exactly one path. 244 tests run in CI against the
   committed store, including validators over every route.
 * A zero-install live demo with real Relate, not a mock.
 

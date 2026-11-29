@@ -139,7 +139,7 @@ The site used to advertise **190** teacher → student links the dates make
 impossible. The audit found **161 of them false**: 129 came from the chain
 errors above, 27 from date parsing, 5 from wrong identities. A flag is now
 raised only when every recorded opinion rules the hearing out, and only for
-hops stated in a chain's own text. **24** remain. The best known are the
+hops stated in a chain's own text. **23** remain. The best known are the
 classical breaks the critics themselves record (Ibrahim al-Nakha'i from Ibn
 Mas'ud, Ata' ibn Yasar from Mu'adh); a few come from the source leaving out
 a "from his father" link (Aisha → Hisham ibn Urwa, where the text has Urwa).

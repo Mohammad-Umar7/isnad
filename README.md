@@ -62,7 +62,7 @@ versions of it across all six books**, and the graph shows its shape:
 | ![Removing Malik ibn Anas: 11 of 15 versions survive](docs/img/surgery-malik.jpg) | **2. Whom does the evidence depend on?** Remove Yahya ibn Sa'id: **0 of 15** versions keep a route (top image). Remove Malik ibn Anas: **11 of 15** survive, because other students of Yahya carried it too. Bottleneck versus redundancy, as one Cypher query. Corpus-wide, 485 of the 514 reports Yahya appears in rest on him alone. |
 | ![The gate catching an inserted clause](docs/img/verify-altered.jpg) | **3. Is this quotation sourced?** An AI adds "and the deed most beloved to Allah is fasting" to that hadith. The gate finds the closest stored report and shows exactly which words were added. A synthetic chain-letter sentence returns NOT FOUND, never "fabricated": six books are not every book. |
 
-And a fourth the graph answers by itself: **24 teacher → student links,
+And a fourth the graph answers by itself: **23 teacher → student links,
 stated in the chains' own text, are impossible on every date the dictionaries
 record.** Example: Sunan Abi Dawud 5261 has Ibrahim al-Nakha'i (born 38 or
 50 AH) narrating from Ibn Mas'ud (died 32 AH), a link the classical critics
@@ -241,7 +241,7 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 2. **Parse** AR-Sanad: 18,298 dictionary entries with Ibn Hajar's and al-Dhahabi's grades, dates, places and teacher lists.
 3. **Link narrators** across the two sources with attribute scoring plus a vote from the transmission graph itself (if X heard from Y, X's dictionary entry should list Y): 5,668 narrators linked, covering **94.0%** of chain positions. A reviewed sample of 100 links found 89 correct, 11 ambiguous, 0 wrong ([docs/VALIDATION.md](docs/VALIDATION.md)).
 4. **Find report families** by comparing matn wording across all six books: 5,218 families, 3,327 spanning several collections, none larger than 25.
-5. **Read every chain from the Arabic isnad**: co-narrators, *tahwil* routes, corroborations named after the text and "with this isnad" records, giving 44,684 routes. A fresh hand-read sample of 36 chains: 34 correct, 1 minor, 1 wrong (a source tagging error). See [docs/AUDIT.md](docs/AUDIT.md).
+5. **Read every chain from the Arabic isnad**: co-narrators, *tahwil* routes, corroborations named after the text and "with this isnad" records, giving 44,679 routes. A fresh hand-read sample of 36 chains: 34 correct, 1 minor, 1 wrong (a source tagging error). See [docs/AUDIT.md](docs/AUDIT.md).
 6. **Build the store** with evidence levels and chronology on every link.
 7. **Export** for the browser.
 

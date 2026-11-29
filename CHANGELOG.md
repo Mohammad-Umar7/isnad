@@ -15,7 +15,7 @@ Full write-up with before and after figures: [docs/AUDIT.md](docs/AUDIT.md).
   guards, "critics disagree" for mixed verdicts; dates as intervals with
   Ibn Hajar's chosen year; 8 wrong identity links vetoed.
 * Chronology flags only on stated hops and on every recorded opinion: 190
-  → 24.
+  → 23.
 * Report families rebuilt without chain text or stock phrases: 3,653 →
   5,218, largest 60 → 25. Bukhari 1 now has 15 versions (0 of 15 without
   Yahya ibn Sa'id, 11 of 15 without Malik ibn Anas).

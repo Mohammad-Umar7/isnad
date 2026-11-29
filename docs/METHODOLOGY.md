@@ -45,9 +45,9 @@ marks them with double spaces) and aligns it to the source's tag (203,605 of
 
 Only where the text gives no joining point does the parser fall back to the
 dictionaries' teacher lists or to generation order, and those hops are
-marked `reconstructed` (6,033 of 243,218 hops). Result: 44,684 routes, 7,047
-reports with more than one route, 6,272 corroborations, 353 *muʿallaq*
-routes, 318 routes that stop short of their origin (`partial`).
+marked `reconstructed` (6,047 of 243,265 hops). Result: 44,679 routes, 7,045
+reports with more than one route, 6,272 corroborations, 355 *muʿallaq*
+routes, 321 routes that stop short of their origin (`partial`).
 
 **Route identity.** Every route is stored complete under its own id and
 starts at its own `ROOT {route}` edge, so a query that follows one id walks
@@ -119,11 +119,11 @@ For each pair, the recorded years (AH) are checked:
 
 | status | rule | links |
 |---|---|---|
-| `impossible` | on every recorded opinion, the student was born after the teacher died (hops stated in the text only) | 24 |
-| `implausible` | even the most favourable reading puts the student's death over a century after the teacher's (stated hops only) | 29 |
-| `tight` | 80 to 100 years apart on the most favourable reading | 105 |
-| `ok` | otherwise | 20,297 |
-| `unknown` | a year is missing | 6,165 |
+| `impossible` | on every recorded opinion, the student was born after the teacher died (hops stated in the text only) | 23 |
+| `implausible` | even the most favourable reading puts the student's death over a century after the teacher's (stated hops only) | 28 |
+| `tight` | 80 to 100 years apart on the most favourable reading | 106 |
+| `ok` | otherwise | 20,302 |
+| `unknown` | a year is missing | 6,163 |
 
 Years are intervals over every opinion the dictionary records (decades,
 "after 90", births counted from the start of revelation), never the first

@@ -34,10 +34,10 @@ graph LR
 
 | type | count | meaning |
 |---|---:|---|
-| `TRANSMITTED` | 243,218 | one hop of one route read from the Arabic isnad, teacher → student (or → compiler), with `hadith`, `route`, `pos`, `via` (text, convergence, inherited, attested, generation …), `reconstructed`, `inherited`, `partial`, and `kind` (`muallaq` on a compiler's citation without a chain) |
+| `TRANSMITTED` | 243,265 | one hop of one route read from the Arabic isnad, teacher → student (or → compiler), with `hadith`, `route`, `pos`, `via` (text, convergence, inherited, attested, generation …), `reconstructed`, `inherited`, `partial`, and `kind` (`muallaq` on a compiler's citation without a chain) |
 | `THROUGH` | 197,380 | report → narrator, with the indices of the report's routes the narrator sits on and `on_all_routes` |
-| `TAUGHT` | 26,620 | every stated hop aggregated per pair: `versions`, `collections`, `evidence` (attested / recurrent / recorded), `chronology` (on date intervals, stated hops only), `gap_years`, `reconstructed_only`, `stated_versions` |
-| `ROOT` | 44,684 | report → the first transmitter of each route (`route` id, `partial` when the text stops short of the origin); a report can have several Companions as roots |
+| `TAUGHT` | 26,622 | every stated hop aggregated per pair: `versions`, `collections`, `evidence` (attested / recurrent / recorded), `chronology` (on date intervals, stated hops only), `gap_years`, `reconstructed_only`, `stated_versions` |
+| `ROOT` | 44,679 | report → the first transmitter of each route (`route` id, `partial` when the text stops short of the origin); a report can have several Companions as roots |
 | `CORROBORATES` | 6,272 | narrator → report: named by the compiler after the chain ("Salih and Yunus also related it"), never a hop |
 | `REFERS_TO` | 2,343 | report → report: a "with this isnad" record with no wording of its own, pointing at the one it repeats |
 | `VERSION_OF` | 16,043 | report → its family of parallel versions |
@@ -54,7 +54,7 @@ graph LR
   included, and starts at its own `ROOT {route}`, so a quantified path
   pattern walks exactly one recorded route and can never splice two:
   `(root) (()-[r:TRANSMITTED WHERE r.hadith = $id AND r.route = k]->())+ (:Compiler)`.
-  A test checks that all 44,684 route ids walk exactly one path.
+  A test checks that all 44,679 route ids walk exactly one path.
 * **`TAUGHT` is the network view** of the same hops: one edge per pair, the
   place to hang evidence and chronology without repeating them 200K times.
 * **`THROUGH` is a precomputed membership edge** for one question asked
