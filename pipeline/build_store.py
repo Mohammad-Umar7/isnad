@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -63,6 +64,53 @@ CRITICS = [
 def load(name):
     with (DERIVED / name).open(encoding="utf-8") as f:
         return [json.loads(l) for l in f]
+
+
+REFERENCES = ROOT / "data" / "references" / "sunnah_com.tsv"
+
+
+def load_references() -> dict[str, dict]:
+    """Citable numbers from pipeline/references.py (committed TSV)."""
+    if not REFERENCES.exists():
+        print(f"  !! {REFERENCES.relative_to(ROOT)} missing: run pipeline/references.py; "
+              "labels fall back to the source's own numbering")
+        return {}
+    lines = REFERENCES.read_text(encoding="utf-8").splitlines()
+    cols = lines[0].split("\t")
+    return {r["id"]: r for r in (dict(zip(cols, l.split("\t"))) for l in lines[1:] if l)}
+
+
+def english(h: dict, rf: dict) -> str | None:
+    """The English text used for display and for the English gate.
+
+    The source carries two English texts. Its short matn text is attached to
+    the neighbouring hadith for about 6% of al-Bukhari (Bukhari 3 holds the
+    text of Bukhari 4), so it is not used. The full text ("Narrated X: ...")
+    is used only where pipeline/references.py found it to match the same
+    hadith on sunnah.com; an English text that cannot be shown to belong to
+    its hadith is left out rather than shown."""
+    full = h.get("full_en")
+    try:
+        ok = float(rf.get("en_match") or 0) >= 0.6
+    except ValueError:
+        ok = False
+    return full if full and ok else None
+
+
+# Whose words a report records, from the source's hadith type. Reports the
+# source does not mark stay None: the type is never guessed.
+TYPES = {"مرفوع": "marfu", "موقوف": "mawquf", "مقطوع": "maqtu", "قدسي": "qudsi"}
+
+
+def report_type(type_ar: str | None) -> str | None:
+    if not type_ar:
+        return None
+    kinds = {TYPES[k] for k in TYPES if k in type_ar}
+    if not kinds:
+        return None
+    if kinds == {"marfu", "mawquf"}:
+        return "mixed"
+    return kinds.pop() if len(kinds) == 1 else "mixed"
 
 
 def batched(rows, size=BATCH):
@@ -125,6 +173,8 @@ def main() -> int:
         "CREATE INDEX city_key FOR (c:City) ON (c.key)",
         "CREATE INDEX critic_id FOR (c:Critic) ON (c.id)",
         "CREATE INDEX hadith_ref FOR (h:Hadith) ON (h.ref)",
+        "CREATE INDEX hadith_cite FOR (h:Hadith) ON (h.cite)",
+        "CREATE INDEX hadith_cite_base FOR (h:Hadith) ON (h.cite_base)",
     ]:
         db.execute(stmt)
 
@@ -237,21 +287,32 @@ def main() -> int:
         for n, idx in on.items():
             through.append({"h": hid, "n": n, "routes": idx, "on_all": len(idx) == len(rs), "pos": depth[n]})
     coll_name = {c["code"]: c["name"] for c in collections}
+    refs = load_references()
     hadith_rows = []
     for h in hadith:
         m = matn.get(h["id"], {})
         ch = chapters.get(h["chapter"], {})
         text_ar = clean(h["text_ar"])
         start = text_ar.find(m["matn_ar"]) if m.get("matn_ar") else -1
+        rf = refs.get(h["id"]) or {}
+        cite = rf.get("cite") or None
+        base = re.match(r"\d+", cite).group() if cite and cite[0].isdigit() else None
+        kind = report_type(h.get("type_ar"))
         hadith_rows.append({
             "id": h["id"], "collection": h["collection"], "ref": f"{h['collection']}:{h['ref']}",
-            "number": h["ref"], "seq": h["seq"], "label": f"{coll_name[h['collection']]} {h['ref']}",
+            "number": h["ref"], "seq": h["seq"],
+            # the citable label (sunnah.com numbering); the source's own
+            # Shamela number stays in `number` / `shamela`
+            "label": rf.get("label") or f"{coll_name[h['collection']]} {h['ref']}",
+            "cite": f"{h['collection']}:{cite}" if cite else None,
+            "cite_base": f"{h['collection']}:{base}" if base else None,
+            "cite_url": rf.get("url") or None, "shamela": rf.get("shamela") or None,
             "chapter_en": ch.get("title_en"), "chapter_ar": ch.get("title_ar"),
-            "elevated": (h.get("type_ar") or "").strip() == "مرفوع", "type_ar": h.get("type_ar"),
-            "grade_ar": h.get("grade_ar"), "text_ar": text_ar,
+            "type": kind, "elevated": kind in ("marfu", "qudsi", "mixed"), "type_ar": h.get("type_ar"),
+            "text_ar": text_ar,
             "matn_start": start, "matn_end": start + len(m["matn_ar"]) if start >= 0 else -1,
-            "matn_fold": fold(m.get("matn_ar")), "text_en": h.get("text_en") or h.get("full_en"),
-            "text_en_source": "matn" if h.get("text_en") else ("full" if h.get("full_en") else None),
+            "matn_fold": fold(m.get("matn_ar")), "text_en": english(h, rf),
+            "text_en_source": "full" if english(h, rf) else None,
             "url": h["url"], "family": m.get("family"), "chain_len": h.get("chain_len", 0),
             "routes": len(routes.get(h["id"], ())), "reconstructed": h["id"] in recon,
         })
@@ -279,22 +340,35 @@ def main() -> int:
 
     # transmission hops ----------------------------------------------------
     coll_of = {h["id"]: h["collection"] for h in hadith}
+    # kind: "heard" (a stated hearing) or "muallaq" (the compiler cites the
+    # narrator without a chain to him); inherited: taken from the record a
+    # "bi-hadha al-isnad" note points back to; partial: the text stops short
+    # of the report's origin. Older hops.jsonl files lack them.
+    for h in hops:
+        h.setdefault("kind", "heard")
+        h.setdefault("inherited", False)
+        h.setdefault("partial", False)
     to_narr = [dict(h, c=coll_of[h["hadith"]]) for h in hops if not h["student"].startswith("COMPILER:")]
     to_comp = [dict(h, c=coll_of[h["hadith"]]) for h in hops if h["student"].startswith("COMPILER:")]
     run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.teacher}), (s:Narrator {id: r.student}) "
             "CREATE (t)-[:TRANSMITTED {hadith: r.hadith, route: r.route, pos: r.pos, collection: r.c, "
-            "reconstructed: r.reconstructed}]->(s)", to_narr, "TRANSMITTED (narrator)")
+            "reconstructed: r.reconstructed, kind: r.kind, inherited: r.inherited, partial: r.partial}]->(s)",
+        to_narr, "TRANSMITTED (narrator)")
     run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.teacher}), (s:Compiler {id: r.student}) "
             "CREATE (t)-[:TRANSMITTED {hadith: r.hadith, route: r.route, pos: r.pos, collection: r.c, "
-            "reconstructed: r.reconstructed}]->(s)", to_comp, "TRANSMITTED (compiler)")
+            "reconstructed: r.reconstructed, kind: r.kind, inherited: r.inherited, partial: r.partial}]->(s)",
+        to_comp, "TRANSMITTED (compiler)")
 
     # aggregated teacher -> student links with evidence and chronology ----
-    agg = defaultdict(lambda: {"versions": set(), "collections": set(), "recon": 0})
+    # "stated" = reports where this pair appears side by side in the chain's
+    # own text (not reconstructed, not inherited from another record)
+    agg = defaultdict(lambda: {"versions": set(), "collections": set(), "stated": set()})
     for h in to_narr:
         a = agg[(h["teacher"], h["student"])]
         a["versions"].add(h["hadith"])
         a["collections"].add(h["c"])
-        a["recon"] += h["reconstructed"]
+        if not (h["reconstructed"] or h["inherited"]):
+            a["stated"].add(h["hadith"])
     nar = {n["id"]: n for n in narrator_rows}
     taught, levels, chrono = [], Counter(), Counter()
     for (t, s), a in agg.items():
@@ -306,11 +380,13 @@ def main() -> int:
         chrono[status] += 1
         taught.append({"t": t, "s": s, "versions": len(a["versions"]), "collections": sorted(a["collections"]),
                        "n_collections": len(a["collections"]), "attested": attested, "evidence": level,
-                       "chronology": status, "gap_years": gap, "reconstructed_only": a["recon"] == len(a["versions"])})
+                       "chronology": status, "gap_years": gap, "reconstructed_only": not a["stated"],
+                       "stated_versions": len(a["stated"])})
     run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.t}), (s:Narrator {id: r.s}) "
             "CREATE (t)-[:TAUGHT {versions: r.versions, collections: r.collections, n_collections: r.n_collections, "
             "attested: r.attested, evidence: r.evidence, chronology: r.chronology, gap_years: r.gap_years, "
-            "reconstructed_only: r.reconstructed_only}]->(s)", taught, "TAUGHT (aggregated)")
+            "reconstructed_only: r.reconstructed_only, stated_versions: r.stated_versions}]->(s)", taught,
+        "TAUGHT (aggregated)")
 
     # search indexes ---------------------------------------------------------
     for stmt in [
