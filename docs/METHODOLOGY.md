@@ -99,6 +99,32 @@ text and no rank. The *weakest link* on a route is a signal, never a
 verdict: classical criticism also weighs continuity, corroboration and
 hidden defects, and ISNAD does not grade reports.
 
+**Report grades.** For the four Sunan the site shows the grade sunnah.com
+prints under each hadith, with the scholar's name: al-Albani for Sunan Abi
+Dawud, the Darussalam edition for Jami at-Tirmidhi, Sunan an-Nasa'i and Sunan
+Ibn Majah (`pipeline/sunnah_grades.py`, `data/references/sunnah_grades.tsv`,
+18,341 grades on 18,340 reports). A report takes the grade of the very entry
+its Arabic text was matched to, not of its number: sunnah.com repeats some
+numbers (51 in al-Tirmidhi, e.g. two entries "945", one Sahih and one
+Da'if). The words are kept as printed ("Da'if in chain", "1: Hasan 2:
+Da'if"); only spelling variants of one word are unified. Al-Bukhari and
+Muslim carry no grade line; the site says what the two books set out to
+include instead.
+
+**The compiler's own note.** Abu Dawud, al-Tirmidhi, an-Nasa'i and
+al-Bukhari often end a report with their own remark ("qala Abu Dawud: hadha
+mursal, Khalid ibn Duraik lam yudrik A'isha"; al-Tirmidhi's "hadha hadith
+hasan sahih"). It is kept verbatim (4,418 reports, cut at 320 characters)
+and shown under the grade, so a later scholar's grade never hides the
+compiler's own word on the chain.
+
+**Generations** are Ibn Hajar's twelve *tabaqat* (Taqrib) wherever the
+narrator is linked to his entry, and SemanticHadith's number otherwise. The
+two disagree for 11% of linked narrators, mostly by one (Yahya ibn Sa'id
+al-Ansari: Ibn Hajar "of the fifth", SemanticHadith 6; those whose
+companionship is a childhood sighting or disputed are of Ibn Hajar's first). The chain parser still
+uses the source's numbers, kept as `generation_sh`.
+
 ## 5. Evidence for each hop
 
 Every teacher → student pair is aggregated into one `TAUGHT` relationship
