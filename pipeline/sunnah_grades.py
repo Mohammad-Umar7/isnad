@@ -121,7 +121,9 @@ def main() -> int:
                 continue
             n += 1
             k = found[h["id"]][0]
-            if cite_of(code, theirs[k]["ref"])[0] != r["cite"]:
+            # (a report cited by its own number where sunnah.com mislabels the
+            # entry, see references.py, still takes that entry's grade)
+            if cite_of(code, theirs[k]["ref"])[0] != r["cite"] and r["cite"] != h["ref"]:
                 raise SystemExit(f"{h['id']}: alignment differs from {REFERENCES.name}; re-run references.py")
             seen = set()
             for line in theirs[k]["grades"]:
