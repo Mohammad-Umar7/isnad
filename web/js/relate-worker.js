@@ -9,9 +9,13 @@
 import init, { RelateDb } from "../vendor/relate/relate.js";
 
 let db = null;
-const loadedFamilies = new Set();
+const loadedReports = new Set();
 let englishLoaded = false;
-let hops = null; // flat int array: report, route, teacher, student (<0 = compiler)
+let hops = null; // flat int array: report, route, teacher, student (<0 = compiler), flags
+const HOP = 5;
+// the gate can ask for a report's hops before the tower stage has fetched them
+let hopsLoaded;
+const hopsReady = new Promise((r) => (hopsLoaded = r));
 let reports = null;
 let narrators = null;
 const COMPILERS = ["SB", "SM", "SD", "JT", "SN", "IM"];
@@ -70,15 +74,15 @@ async function boot(base) {
   progress("reports", "Loading 34,457 reports with their Arabic texts", 18);
   const fams = objects(await getJSON(`${base}/families.json`));
   const [rep, ar] = await Promise.all([getJSON(`${base}/reports.json`), getJSON(`${base}/text_ar.json`)]);
-  const names = { SB: "Sahih al-Bukhari", SM: "Sahih Muslim", SD: "Sunan Abi Dawud", JT: "Jami at-Tirmidhi",
-    SN: "Sunan an-Nasa'i", IM: "Sunan Ibn Majah" };
-  reports = rep.rows.map((r, i) => ({
-    idx: i, id: r[0], collection: r[1], number: r[2], family: r[3] >= 0 ? fams[r[3]].id : null,
-    routes: r[4], reconstructed: !!r[5], label: `${names[r[1]]} ${r[2]}`, matn_fold: ar[i] || null,
+  reports = objects(rep).map((r, i) => ({
+    idx: i, id: r.id, collection: r.collection, number: r.number, family: r.family >= 0 ? fams[r.family].id : null,
+    routes: r.routes, reconstructed: !!r.reconstructed, label: r.label, type: r.type, roots: r.roots || [],
+    matn_fold: ar[i] || null,
   }));
   batch(
     "UNWIND $rows AS r CREATE (h:Hadith {id: r.id, collection: r.collection, number: r.number, label: r.label, " +
-      "family: r.family, routes: r.routes, reconstructed: r.reconstructed, seq: r.idx, matn_fold: r.matn_fold})",
+      "family: r.family, routes: r.routes, reconstructed: r.reconstructed, seq: r.idx, type: r.type, " +
+      "matn_fold: r.matn_fold})",
     reports,
   );
   progress("fulltext", "Building the Arabic fulltext index", 48);
@@ -93,9 +97,10 @@ async function boot(base) {
     reports.filter((r) => r.family),
   );
   // each route's first transmitter, as recorded by the store's ROOT {route} edges
-  const rootRows = rep.rows.flatMap((r) => (r[8] || []).map((n, k) => ({ h: r[0], n: narrators[n].id, route: k })));
+  const rootRows = reports.flatMap((r) => r.roots.map((n, k) => ({ h: r.id, n: narrators[n].id, route: k })));
   batch("UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) CREATE (h)-[:ROOT {route: r.route}]->(n)", rootRows);
   hops = await getJSON(`${base}/hops.json`);
+  hopsLoaded();
   post({ type: "stage", name: "tower", ms: performance.now() - t0 });
 
   // Stage 3: the 30K aggregated teacher -> student links with evidence.
@@ -103,11 +108,11 @@ async function boot(base) {
   const links = await getJSON(`${base}/links.json`);
   const L = links.rows.map((r) => ({
     t: narrators[r[0]].id, s: narrators[r[1]].id, v: r[2],
-    e: links.evidence[r[3]], c: links.chronology[r[4]], nc: r[5], gap: r[6],
+    e: links.evidence[r[3]], c: links.chronology[r[4]], nc: r[5], gap: r[6], ro: !!r[7],
   }));
   batch(
     "UNWIND $rows AS r MATCH (a:Narrator {id: r.t}), (b:Narrator {id: r.s}) " +
-      "CREATE (a)-[:TAUGHT {versions: r.v, evidence: r.e, chronology: r.c, n_collections: r.nc, gap_years: r.gap}]->(b)",
+      "CREATE (a)-[:TAUGHT {versions: r.v, evidence: r.e, chronology: r.c, n_collections: r.nc, gap_years: r.gap, reconstructed_only: r.ro}]->(b)",
     L,
   );
 
@@ -129,30 +134,39 @@ async function ensureEnglish(base) {
 }
 
 // Load the TRANSMITTED hops of one family (or one report) on demand: the
-// rest of the corpus' 208K hops stay out of memory until needed.
-function ensureHops(reportIdxs, key) {
-  if (loadedFamilies.has(key)) return 0;
-  const want = new Set(reportIdxs);
+// rest of the corpus' 208K hops stay out of memory until needed. Reports are
+// tracked one by one, so a report loaded by the gate and then again as part
+// of its family is never loaded twice (which would double its hop counts).
+async function ensureHops(reportIdxs) {
+  if (!hops) await hopsReady;
+  const want = new Set(reportIdxs.filter((i) => !loadedReports.has(i)));
+  if (!want.size) return 0;
   const rows = [];
-  for (let i = 0; i < hops.length; i += 4) {
+  let last = null, pos = 0;
+  for (let i = 0; i < hops.length; i += HOP) {
     if (!want.has(hops[i])) continue;
-    const s = hops[i + 3];
+    const key = hops[i] + ":" + hops[i + 1];
+    pos = key === last ? pos + 1 : 0;
+    last = key;
+    const s = hops[i + 3], f = hops[i + 4];
     rows.push({
-      h: reports[hops[i]].id, route: hops[i + 1], t: narrators[hops[i + 2]].id,
+      h: reports[hops[i]].id, route: hops[i + 1], pos, t: narrators[hops[i + 2]].id,
       s: s < 0 ? "COMPILER:" + COMPILERS[-s - 1] : narrators[s].id, c: s < 0,
+      rc: !!(f & 1), kind: f & 2 ? "muallaq" : "heard", inh: !!(f & 4), part: !!(f & 8),
     });
   }
+  const props = "{hadith: r.h, route: r.route, pos: r.pos, reconstructed: r.rc, kind: r.kind, inherited: r.inh, partial: r.part}";
   batch(
     "UNWIND [r IN $rows WHERE NOT r.c] AS r MATCH (t:Narrator {id: r.t}), (s:Narrator {id: r.s}) " +
-      "CREATE (t)-[:TRANSMITTED {hadith: r.h, route: r.route}]->(s)",
+      `CREATE (t)-[:TRANSMITTED ${props}]->(s)`,
     rows,
   );
   batch(
     "UNWIND [r IN $rows WHERE r.c] AS r MATCH (t:Narrator {id: r.t}), (s:Compiler {id: r.s}) " +
-      "CREATE (t)-[:TRANSMITTED {hadith: r.h, route: r.route}]->(s)",
+      `CREATE (t)-[:TRANSMITTED ${props}]->(s)`,
     rows,
   );
-  loadedFamilies.add(key);
+  for (const i of want) loadedReports.add(i);
   return rows.length;
 }
 
@@ -162,7 +176,7 @@ self.onmessage = async (e) => {
     if (op === "boot") return await boot(e.data.base), post({ id, ok: true });
     if (op === "english") return await ensureEnglish(e.data.base), post({ id, ok: true });
     if (op === "hops") {
-      const n = ensureHops(e.data.reports, e.data.key);
+      const n = await ensureHops(e.data.reports);
       return post({ id, ok: true, result: { loaded: n } });
     }
     if (op === "query") {
