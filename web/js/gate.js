@@ -31,10 +31,20 @@ export const language = (t) => {
   return letters.filter((c) => ARABIC.test(c)).length / letters.length > 0.3 ? "ar" : "en";
 };
 
+// English editions differ in the honorific and in "Apostle" / "Messenger";
+// neither is an alteration of the hadith (same rule as isnad/verify.py)
+const EN_SAME = { apostle: "messenger", apostles: "messengers" };
+const EN_SKIP = new Set(["pbuh", "saw", "saws", "swt"]);
+
 function tokens(text, lang) {
   const out = [];
   for (const raw of (text || "").split(/\s+/)) {
-    const norm = lang === "ar" ? fold(raw) : raw.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]/g, "");
+    let norm = lang === "ar" ? fold(raw) : raw.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]/g, "");
+    if (lang !== "ar") {
+      if (norm.endsWith("s") && EN_SAME[norm.slice(0, -1)]) norm = norm.slice(0, -1);
+      norm = EN_SAME[norm] || norm;
+      if (EN_SKIP.has(norm)) continue;
+    }
     if (norm) out.push({ show: raw, norm });
   }
   return out;
@@ -134,7 +144,8 @@ export async function verify(raw) {
     return { score: a.coverage * 0.7 + a.contiguous * 0.3, h, src, a };
   }).sort((x, y) => y.score - x.score);
   const candidates = scored.slice(0, 5).map(({ h, a }) => ({ id: h.id, label: h.label, coverage: a.coverage }));
-  const scope = lang === "ar" ? "the Arabic texts of the six collections" : "the English translations in this store";
+  const scope = lang === "ar" ? "the Arabic texts of the six collections"
+    : "the English translations in this store, which cover Sahih al-Bukhari and Sunan Abi Dawud only (for the other four books, paste the Arabic)";
 
   if (!scored.length || scored[0].a.matched < 4 || scored[0].a.coverage < 0.5) {
     return { ...base, verdict: "NOT_FOUND", candidates,
@@ -160,7 +171,7 @@ export async function verify(raw) {
   }
   if (exact && resolved) {
     return { ...base, verdict: "VERIFIED", match, candidates,
-      reason: `The wording occurs in ${best.h.label}, whose chain resolves in the graph (${rep.routes} route${rep.routes > 1 ? "s" : ""}).` };
+      reason: `The wording occurs in ${best.h.label}, and its chain resolves in the graph (${rep.routes} route${rep.routes > 1 ? "s" : ""}). This confirms the wording and where it is recorded, not the report's authenticity.` };
   }
   if (exact) return { ...base, verdict: "ALTERED", match, diff: [], reason: `The wording occurs in ${best.h.label}, but its chain does not resolve.` };
   const a = best.a;
