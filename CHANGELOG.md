@@ -15,6 +15,12 @@
   out: 23 / 26 → 18 / 6.
 * MCP: `get_report`, `report_grades`, `search_by_topic`, `report_versions`,
   `scholars_differ`, `transmission_path`, `shared_links` (17 tools).
+* Explorer: one grade card for every scholar, the same for a report
+  (al-Albani, Za'i, Darussalam, the compiler's own note) and for a narrator
+  (Ibn Hajar, al-Dhahabi): the grade in his words, a plain gloss, a link to
+  where it is printed, and his reasons one click away.
+* Docs: counts from the new build (46,584 nodes, 660,781 relationships,
+  44,927 routes, 821 tests); reports without any chain are 446, not 342.
 
 ## 0.3.0 · 2026-11-29 · named grades, Ibn Hajar's generations, a calmer explorer
 
