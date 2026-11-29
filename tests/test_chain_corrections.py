@@ -34,11 +34,21 @@ RETAGGED = sorted(k for k, v in FIXES.items() if v.get("retag"))
 @pytest.mark.parametrize("hid", ROUTED)
 def test_corrected_report_holds_exactly_its_hand_read_routes(store, hid):
     got = stored_routes(store, hid)
-    assert sorted(tuple(p) for p, _ in got) == sorted(tuple(r["path"]) for r in FIXES[hid]["routes"])
-    assert all(h["via"] == "corrected" for _, hops in got for h in hops)
-    muallaq = {tuple(r["path"]) for r in FIXES[hid]["routes"] if r.get("muallaq")}
+    fix = FIXES[hid]
+    want = [tuple(r["path"]) for r in fix["routes"]]
+    muallaq = {tuple(r["path"]) for r in fix["routes"] if r.get("muallaq")}
+    if not fix.get("inherit"):
+        assert sorted(tuple(p) for p, _ in got) == sorted(want)
+        assert all(h["via"] == "corrected" for _, hops in got for h in hops)
     for path, hops in got:
-        assert (hops[-1]["kind"] == "muallaq") == (tuple(path) in muallaq)
+        # an inheriting entry may carry the upper chain of the record it
+        # points back to, above the hand-read part, marked inherited
+        tail = next((w for w in want if tuple(path[-len(w):]) == w), None)
+        assert tail is not None, (hid, path)
+        upper = hops[:len(path) - len(tail)]
+        assert all(h["via"] == "inherited" for h in upper)
+        assert all(h["via"] == "corrected" for h in hops[len(upper):])
+        assert (hops[-1]["kind"] == "muallaq") == (tail in muallaq)
 
 
 @pytest.mark.parametrize("hid,teacher,student", [

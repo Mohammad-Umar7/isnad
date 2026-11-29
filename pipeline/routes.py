@@ -209,6 +209,11 @@ def main() -> int:
             continue
         res = P.parse_report(hid, h["text_ar"], seq[::-1], ctx)
         routes = report_routes(res, ctx)
+        fix = fixes.get(hid) if hid in fixes and fixes[hid].get("routes") else None
+        if fix and fix.get("inherit"):
+            # a hand-read "with this isnad" record: its partial routes still
+            # take the upper chain of the record they point back to
+            routes = corrected(hid, fix)
         if any(r["partial"] for r in routes):
             stats["partial before inheritance"] += 1
             earlier = list(reversed(recent[h["chapter"]]))
@@ -218,10 +223,12 @@ def main() -> int:
             if not any(r["partial"] for r in routes):
                 stats["completed by inheritance"] += 1
         corroborations = res.corroborations
-        if hid in fixes and fixes[hid].get("routes"):
+        if fix:
             # read by hand from the Arabic: these routes replace the parser's,
-            # after inheritance, so nothing is added to them
-            routes = corrected(hid, fixes[hid])
+            # after inheritance, so nothing is added to them (unless the entry
+            # asks to inherit, above)
+            if not fix.get("inherit"):
+                routes = corrected(hid, fix)
             on = {n for r in routes for n in r["path"]}
             corroborations = [c for c in corroborations if c["narrator"] not in on] + [
                 {"hadith": hid, "note": 0, "on_route": False, **c} for c in fixes[hid].get("corroborations", [])]
