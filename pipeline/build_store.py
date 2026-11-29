@@ -474,8 +474,15 @@ def main() -> int:
     # a named scholar's grade of the report (the four Sunan), as sunnah.com
     # prints it: the words as printed, who said them, and where to check
     url = {r["id"]: r["cite_url"] for r in hadith_rows}
+    # al-Albani on Abu Dawud is printed on both sites; they agree on 99.9%.
+    # Where they disagree (5 reports, Abu Dawud 481-498) neither is shown.
+    urdu_albani = {g["id"]: g["class"] for g in load_urdu_grades() if g["by"] == "albani"}
+    conflict = {g["id"] for g in load_grades() if g["by"] == "albani" and g["id"] in urdu_albani
+                and urdu_albani[g["id"]] != g["class"] and "other" not in (g["class"], urdu_albani[g["id"]])
+                and "mixed" not in (g["class"], urdu_albani[g["id"]])}
+    print(f"  al-Albani's two sources disagree on {len(conflict)} reports: no al-Albani grade shown there")
     report_grades = [{"h": g["id"], "c": g["by"], "grade": g["grade"], "cls": g["class"], "url": url.get(g["id"])}
-                     for g in load_grades()]
+                     for g in load_grades() if not (g["by"] == "albani" and g["id"] in conflict)]
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (c:Critic {id: r.c}) "
             "CREATE (h)-[:GRADED {grade: r.grade, class: r.cls, source: 'sunnah.com', url: r.url}]->(c)",
         report_grades, "report grades (GRADED, sunnah.com)")
@@ -486,7 +493,8 @@ def main() -> int:
     have = {(g["h"], g["c"]) for g in report_grades}
     src = {r["id"]: r["url"] for r in hadith_rows}
     urdu = [{"h": g["id"], "c": g["by"], "grade": g["grade"], "detail": g.get("detail") or None, "cls": g["class"],
-             "url": src.get(g["id"])} for g in load_urdu_grades() if (g["id"], g["by"]) not in have]
+             "url": src.get(g["id"])} for g in load_urdu_grades()
+            if (g["id"], g["by"]) not in have and not (g["by"] == "albani" and g["id"] in conflict)]
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (c:Critic {id: r.c}) "
             "CREATE (h)-[:GRADED {grade: r.grade, detail: r.detail, class: r.cls, source: 'islamicurdubooks.com', "
             "lang: 'ar', url: r.url}]->(c)", urdu, "report grades (GRADED, islamicurdubooks.com)")

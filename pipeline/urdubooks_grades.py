@@ -108,9 +108,26 @@ def crawl() -> int:
     return 0
 
 
+# Urdu / Persian letter forms in some verdicts («ضعیف», «إسنادہ»): read as Arabic
+_LETTERS = str.maketrans({"ی": "ي", "ہ": "ه", "ک": "ك", "ﷲ": "الله", "ۃ": "ة"})
+_GRADE_WORDS = ("صحيح", "حسن", "ضعيف", "موضوع", "منكر", "شاذ", "مرسل", "منقطع", "مضطرب", "مقطوع", "موقوف",
+                "باطل", "بخاري", "البخاري", "مسلم", "متفق", "اسناد", "إسناد", "سند")
+
+
+def is_grade(g: str) -> bool:
+    """A verdict, not a placeholder («**»), a note that there is none
+    («سكت عنه الشيخ») or a stray reference line."""
+    t = g.translate(_LETTERS)
+    if re.fullmatch(r"[\s*]*", t) or "albanistatus" in t or "سكت عنه" in t:
+        return False
+    return any(w in t for w in _GRADE_WORDS)
+
+
 def grade_class(g: str) -> str:
     """Colour only, from the verdict's first word; the words are shown as written."""
-    t = re.sub(r"[ً-ْٰ]", "", g).strip()
+    t = re.sub(r"[ً-ْٰ]", "", g.translate(_LETTERS)).strip()
+    t = re.sub(r"^\([^)]*\)\s*", "", t)          # «(حديث عائشة) صحيح»
+    t = re.sub(r"^(حديث|هذا)\s+", "", t)           # «حديث صحيح»
     if re.match(r"^(1|١)\s*[:-]", t):
         return "mixed"
     t = re.sub(r"^(اسناده|إسناده|سنده)\s+", "", t)
@@ -153,7 +170,7 @@ def build() -> int:
     rows = [json.loads(l) for l in CACHE.open(encoding="utf-8") if l.strip()]
     latest = {r["id"]: r for r in rows}  # a re-fetched page replaces an error
     out = ["id\tby\tgrade\tdetail\tclass"]
-    errors = mismatched = 0
+    errors = mismatched = skipped = 0
     for hid in sorted(latest):
         r = latest[hid]
         if r.get("error"):
@@ -167,12 +184,14 @@ def build() -> int:
             if not lines:
                 continue
             verdict, detail = split_verdict(by, lines)
-            if not verdict:
+            if not verdict or not is_grade(verdict):
+                skipped += 1
                 continue
             clean = lambda s: s.replace("\t", " ").replace("\n", " ")
             out.append(f"{hid}\t{by}\t{clean(verdict)}\t{clean(detail)}\t{grade_class(verdict)}")
     OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"{len(latest)} pages · {errors} errors · {mismatched} wrong page · {len(out) - 1} grades -> "
+    print(f"{len(latest)} pages · {errors} errors · {mismatched} wrong page · {skipped} lines not a grade · "
+          f"{len(out) - 1} grades -> "
           f"{OUT.relative_to(ROOT)}")
     return 0
 
