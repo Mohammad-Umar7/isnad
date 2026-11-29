@@ -30,6 +30,8 @@ Graph model (see docs/GRAPH_MODEL.md for the full picture):
                                                 every hop aggregated, with its
                                                 evidence level and chronology
   (:Narrator)-[:GRADED {raw, rank}]->(:Critic)  Ibn Hajar, al-Dhahabi
+  (:Hadith)-[:GRADED {grade, class}]->(:Critic) al-Albani, Darussalam (the four
+                                                Sunan, as sunnah.com prints them)
   (:Narrator)-[:LIVED_IN|DIED_IN|TRAVELLED_TO]->(:City)
 """
 
@@ -59,9 +61,18 @@ STORE = Path(os.environ.get("ISNAD_STORE", ROOT / "data" / "isnad"))
 BATCH = 2000
 
 CRITICS = [
+    # grade narrators
     {"id": "ibn_hajar", "name": "Ibn Hajar al-Asqalani", "name_ar": "ابن حجر العسقلاني", "died_ah": 852,
-     "work": "Taqrib al-Tahdhib"},
-    {"id": "dhahabi", "name": "al-Dhahabi", "name_ar": "الذهبي", "died_ah": 748, "work": "al-Kashif"},
+     "work": "Taqrib al-Tahdhib", "grades": "narrators"},
+    {"id": "dhahabi", "name": "al-Dhahabi", "name_ar": "الذهبي", "died_ah": 748, "work": "al-Kashif",
+     "grades": "narrators"},
+    # grade reports of the four Sunan, as sunnah.com shows them
+    # (pipeline/sunnah_grades.py)
+    {"id": "albani", "name": "al-Albani", "name_ar": "الألباني", "died_ah": 1420,
+     "work": "his grading of Sunan Abi Dawud, as shown on sunnah.com", "grades": "reports"},
+    {"id": "darussalam", "name": "Darussalam", "name_ar": "دار السلام", "died_ah": None,
+     "work": "the grading printed in Darussalam's English editions of Jami at-Tirmidhi, Sunan an-Nasa'i "
+             "and Sunan Ibn Majah, as shown on sunnah.com", "grades": "reports"},
 ]
 
 
@@ -84,6 +95,20 @@ def load_references() -> dict[str, dict]:
     return {r["id"]: r for r in (dict(zip(cols, l.split("\t"))) for l in lines[1:] if l)}
 
 
+GRADES = ROOT / "data" / "references" / "sunnah_grades.tsv"
+
+
+def load_grades() -> list[dict]:
+    """A named scholar's grade per report of the four Sunan, from
+    pipeline/sunnah_grades.py (committed TSV). ISNAD grades nothing itself."""
+    if not GRADES.exists():
+        print(f"  !! {GRADES.relative_to(ROOT)} missing: run pipeline/sunnah_grades.py; no report grades")
+        return []
+    lines = GRADES.read_text(encoding="utf-8").splitlines()
+    cols = lines[0].split("\t")
+    return [dict(zip(cols, l.split("\t"))) for l in lines[1:] if l]
+
+
 def english(h: dict, rf: dict) -> str | None:
     """The English text used for display and for the English gate.
 
@@ -104,6 +129,35 @@ def english(h: dict, rf: dict) -> str | None:
 # Whose words a report records, from the source's hadith type. Reports the
 # source does not mark stay None: the type is never guessed.
 TYPES = {"مرفوع": "marfu", "موقوف": "mawquf", "مقطوع": "maqtu", "قدسي": "qudsi"}
+
+
+# The compiler's own remark after a report ("قال أبو داود: هذا مرسل ..."),
+# kept verbatim: it is the book's own word on the report, often on its chain.
+# Only the compilers whose remarks open this way are read; in Muslim and Ibn
+# Majah the same formula introduces a later transmitter of the book.
+COMPILER_KUNYA = {"SD": "ابو داود", "JT": "ابو عيسى", "SN": "ابو عبد الرحمن", "SB": "ابو عبد الله"}
+_HARAKAT = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
+
+
+def compiler_note(text: str, collection: str, after: int) -> str | None:
+    """The compiler's remark after the matn, verbatim, or None."""
+    kunya = COMPILER_KUNYA.get(collection)
+    if not kunya or not text:
+        return None
+    # strip diacritics while keeping a map back to the original text
+    plain, where = [], []
+    for i, ch in enumerate(text):
+        if _HARAKAT.match(ch):
+            continue
+        plain.append({"أ": "ا", "إ": "ا", "آ": "ا"}.get(ch, ch))
+        where.append(i)
+    plain = "".join(plain)
+    start = next((k for k, i in enumerate(where) if i >= max(after, 0)), len(plain))
+    m = re.compile(r"قال\s+" + kunya.replace(" ", r"\s+")).search(plain, start)
+    if not m:
+        return None
+    note = text[where[m.start()]:].strip()
+    return note if len(note) <= 320 else note[:320].rsplit(" ", 1)[0] + " …"
 
 
 def report_type(type_ar: str | None) -> str | None:
@@ -207,7 +261,7 @@ def main() -> int:
             "CREATE (:Compiler {id: 'COMPILER:' + r.code, name: r.compiler, died_ah: r.died_ah, collection: r.code})"
             "-[:COMPILED]->(c)", collections, "compilers")
     run(db, "UNWIND $rows AS r CREATE (:Critic {id: r.id, name: r.name, name_ar: r.name_ar, "
-            "died_ah: r.died_ah, work: r.work})", CRITICS, "critics")
+            "died_ah: r.died_ah, work: r.work, grades: r.grades})", CRITICS, "critics")
 
     # narrators ------------------------------------------------------------
     traffic = Counter()
@@ -233,11 +287,22 @@ def main() -> int:
             death, death_src = None, None
         d_min, d_max = interval(n["death_year"], a, "death")
         b_min, b_max = interval(None, a, "birth")
+        # the generation shown: Ibn Hajar's tabaqa (Taqrib al-Tahdhib) where the
+        # narrator is linked to his entry, SemanticHadith's own number otherwise.
+        # They agree for 89% of linked narrators; where they differ the classical
+        # reference wins (Yahya ibn Sa'id al-Ansari is "of the fifth", where
+        # SemanticHadith has 6; those who saw the Prophet as children, "lahu
+        # ru'ya", are of Ibn Hajar's first). The chain parser ran on
+        # SemanticHadith's numbers, kept as generation_sh.
+        tabaqa = (a or {}).get("tabaqa")
+        gen = tabaqa if tabaqa is not None else n["generation"]
         row = {
             "id": n["id"], "num": n["num"], "name_ar": n["name_ar"], "popular_name": popular,
             "name_en": en, "name_en_exact": exact, "name_en_disambig": link.get("name_en_disambig"),
             "teknonym": n["teknonym"], "title": n["title"],
-            "lineage": n["lineage"], "generation": n["generation"], "death_year": death,
+            "lineage": n["lineage"], "generation": gen, "generation_sh": n["generation"],
+            "generation_source": "Ibn Hajar" if tabaqa is not None else ("SemanticHadith" if gen is not None else None),
+            "death_year": death,
             "death_year_source": death_src, "death_min": d_min, "death_max": d_max,
             "death_text": (a or {}).get("death_text"),
             "birth_year": (a or {}).get("birth_year"), "birth_min": b_min, "birth_max": b_max,
@@ -247,7 +312,7 @@ def main() -> int:
             "link_confidence": link.get("confidence", "none"), "link_score": link.get("score"),
             "versions": len(versions_through.get(n["id"], ())), "url": n["url"],
             "name_fold": fold(" ".join(x for x in (n["popular_name"], n["name_ar"], n["teknonym"]) if x)),
-            "companion": n["generation"] == 1,
+            "companion": gen == 1,
         }
         for key, critic in (("grade_ibn_hajar", "ibn_hajar"), ("grade_dhahabi", "dhahabi")):
             g = (a or {}).get(key)
@@ -362,6 +427,7 @@ def main() -> int:
             # al-isnad" pointer back to an earlier record): never searched
             "matn_fold": m.get("matn_fold") or None, "no_matn": m.get("no_matn"),
             "refers_to": m.get("refers_to"), "text_en": english(h, rf),
+            "compiler_note": compiler_note(text_ar, h["collection"], end if start >= 0 else -1),
             "text_en_source": "full" if english(h, rf) else None,
             "url": h["url"], "family": m.get("family"), "chain_len": h.get("chain_len", 0),
             "routes": len(routes.get(h["id"], ())), "reconstructed": h["id"] in recon,
@@ -374,6 +440,14 @@ def main() -> int:
     refers = [{"a": r["id"], "b": r["refers_to"]} for r in hadith_rows if r.get("refers_to")]
     run(db, "UNWIND $rows AS r MATCH (a:Hadith {id: r.a}), (b:Hadith {id: r.b}) CREATE (a)-[:REFERS_TO]->(b)",
         refers, "REFERS_TO")
+    # a named scholar's grade of the report (the four Sunan), as sunnah.com
+    # prints it: the words as printed, who said them, and where to check
+    url = {r["id"]: r["cite_url"] for r in hadith_rows}
+    report_grades = [{"h": g["id"], "c": g["by"], "grade": g["grade"], "cls": g["class"], "url": url.get(g["id"])}
+                     for g in load_grades()]
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (c:Critic {id: r.c}) "
+            "CREATE (h)-[:GRADED {grade: r.grade, class: r.cls, source: 'sunnah.com', url: r.url}]->(c)",
+        report_grades, "report grades (GRADED)")
     # one ROOT per route: a report can be transmitted from more than one
     # Companion (al-Bukhari 3207: Abu Hurayra and Malik ibn Sa'sa'a)
     partial = {(h["hadith"], h["route"]) for h in hops if h.get("partial")}
@@ -467,6 +541,9 @@ def main() -> int:
     ]:
         db.execute(stmt)
 
+    nodes = list(db.execute("MATCH (n) RETURN count(n) AS c"))[0]["c"]
+    rels = list(db.execute("MATCH ()-[r]->() RETURN count(r) AS c"))[0]["c"]
+    print(f"graph: {nodes:,} nodes, {rels:,} relationships")
     db.close()
     size = STORE.stat().st_size if STORE.is_file() else sum(p.stat().st_size for p in STORE.rglob("*"))
     print(f"evidence levels: {dict(levels)}")
