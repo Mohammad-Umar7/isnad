@@ -3,6 +3,8 @@ CREATE RANGE INDEX `collection_code` FOR (n:`Collection`) ON (n.`code`);
 CREATE RANGE INDEX `compiler_id` FOR (n:`Compiler`) ON (n.`id`);
 CREATE RANGE INDEX `critic_id` FOR (n:`Critic`) ON (n.`id`);
 CREATE RANGE INDEX `family_id` FOR (n:`Family`) ON (n.`id`);
+CREATE RANGE INDEX `hadith_cite` FOR (n:`Hadith`) ON (n.`cite`);
+CREATE RANGE INDEX `hadith_cite_base` FOR (n:`Hadith`) ON (n.`cite_base`);
 CREATE RANGE INDEX `hadith_id` FOR (n:`Hadith`) ON (n.`id`);
 CREATE RANGE INDEX `hadith_ref` FOR (n:`Hadith`) ON (n.`ref`);
 CREATE FULLTEXT INDEX `matn_ar` FOR (n:`Hadith`) ON EACH [n.`matn_fold`] OPTIONS {indexConfig: {`fulltext.analyzer`: 'standard-no-stop-words',`fulltext.eventually_consistent`: false}};

@@ -1,29 +1,29 @@
 {
   "format_version": 5,
-  "next_node_id": 45016,
-  "next_rel_id": 574257,
-  "checkpoint_lsn": 332,
-  "commit_ts": 332,
+  "next_node_id": 46581,
+  "next_rel_id": 606152,
+  "checkpoint_lsn": 355,
+  "commit_ts": 355,
   "node_parts": [
     {
-      "path": "nodes/0-262144-3efe2c925dd75c006dda128af197673b.parquet",
+      "path": "nodes/0-262144-9bdf2234ea256b6f2ac85279a642ba52.parquet",
       "id_lo": 0,
       "id_hi": 262144,
-      "rows": 45016,
-      "bytes": 24259395
+      "rows": 46581,
+      "bytes": 25851781
     }
   ],
   "rel_parts": [
     {
-      "path": "relationships/0-1000000-7bd88a9e684905241adb96ccc30fc99a.parquet",
+      "path": "relationships/0-1000000-57f086e218c8bc1aa7c064fb26d6bd08.parquet",
       "id_lo": 0,
       "id_hi": 1000000,
-      "rows": 574257,
-      "bytes": 8452228
+      "rows": 606152,
+      "bytes": 8955242
     }
   ],
-  "bytes_per_node": 557.460895022641,
-  "bytes_per_rel": 15.193742776150035,
+  "bytes_per_node": 578.3797283976921,
+  "bytes_per_rel": 15.568412227730208,
   "codec": "parquet",
   "indexes": [
     {
@@ -50,6 +50,16 @@
       "name": "family_id",
       "label": "Family",
       "property": "id"
+    },
+    {
+      "name": "hadith_cite",
+      "label": "Hadith",
+      "property": "cite"
+    },
+    {
+      "name": "hadith_cite_base",
+      "label": "Hadith",
+      "property": "cite_base"
     },
     {
       "name": "hadith_id",
@@ -154,6 +164,28 @@
         ],
         "with_properties": []
       },
+      "hadith_cite": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Hadith"
+        ],
+        "properties": [
+          "cite"
+        ],
+        "with_properties": []
+      },
+      "hadith_cite_base": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Hadith"
+        ],
+        "properties": [
+          "cite_base"
+        ],
+        "with_properties": []
+      },
       "hadith_id": {
         "kind": "Range",
         "relationship": false,
@@ -228,6 +260,8 @@
       "compiler_id": {},
       "critic_id": {},
       "family_id": {},
+      "hadith_cite": {},
+      "hadith_cite_base": {},
       "hadith_id": {},
       "hadith_ref": {},
       "matn_ar": {
