@@ -177,14 +177,17 @@ def report_grades(hadith_id: str, store: Store | None = None) -> list[dict]:
     ISNAD grades nothing itself."""
     return _db(store).run(
         "MATCH (:Hadith {id: $id})-[g:GRADED]->(c:Critic) RETURN c.id AS by, c.name AS scholar, "
-        "g.grade AS grade, g.class AS class, g.source AS source, g.url AS url ORDER BY by", id=hadith_id)
+        "g.grade AS grade, g.detail AS detail, g.class AS class, g.source AS source, g.url AS url ORDER BY by",
+        id=hadith_id)
 
 
 def grading_text(collection: str | None, grades: list[dict]) -> str | None:
     if grades:
-        said = "; ".join(f"{g['scholar']}: {g['grade']}" for g in grades)
-        return (f"{said} (as shown on sunnah.com). This is that scholar's grading, not ISNAD's: "
-                "ISNAD does not grade reports.")
+        said = "; ".join(f"{g['scholar']}: {g['grade']} ({g['source']})" for g in grades)
+        classes = {g["class"] for g in grades}
+        differ = bool(classes & {"sahih", "hasan"}) and bool(classes & {"daif", "mawdu"})
+        return (f"{said}.{' Scholars differ on this report.' if differ else ''} Each is that scholar's "
+                "grading, not ISNAD's: ISNAD does not grade reports.")
     return GRADING.get(collection)
 
 
@@ -318,3 +321,151 @@ def critics_disagree(limit: int = 20, store: Store | None = None) -> list[dict]:
 
 def stats(store: Store | None = None) -> dict:
     return _db(store).query("stats")[0]
+
+
+# ------------------------------------------------------------ for agents
+# Tools an agent needs beyond the gate: the exact stored text of a report,
+# a search by topic, the named grades side by side, the versions of a
+# report, and how two narrators are connected. Every answer comes from the
+# store; nothing is generated.
+
+def get_report(ref: str, store: Store | None = None) -> dict:
+    """One report as stored: citation, links, whose words, the Arabic matn
+    and full text, English where checked, named grades, the compiler's note."""
+    db = _db(store)
+    card = _report_card(report(ref, db), db)
+    ms, me = card.get("matn_start"), card.get("matn_end")
+    text = card.get("text_ar") or ""
+    card["matn_ar"] = text[ms:me] if ms is not None and ms >= 0 else text
+    card["links"] = {"sunnah.com": card.pop("cite_url", None), "source page": card.pop("url", None)}
+    return card
+
+
+_TOPIC_PARTICLES = {"bint", "ibn", "bin", "abu", "abi", "umm", "ابن", "بن", "بنت", "ابو", "ابي", "ام"}
+_TOPIC_BOOKS = {"bukhari": "SB", "muslim": "SM", "dawud": "SD", "dawood": "SD", "daud": "SD", "tirmidhi": "JT",
+                "tirmizi": "JT", "nasai": "SN", "majah": "IM", "sunan": None, "sahih": None, "hadith": None}
+
+
+def topic_search(words: str, limit: int = 5, store: Store | None = None) -> dict:
+    """Reports that share a description's words ("asma bint abu bakr face and
+    hands"), ranked by how many of its topic words they hold. Not a
+    verification: use the gate for a quotation."""
+    from .verify import _AR_STOP, _EN_STOP  # local: verify imports this module lazily
+
+    db = _db(store)
+    ar = bool(_ARABIC.search(words))
+    tokens = fold(words).split() if ar else re.findall(r"[a-z]+", re.sub(r"[’']", "", words.lower()))
+    book, terms = None, []
+    for t in tokens:
+        if t in _TOPIC_BOOKS:
+            book = _TOPIC_BOOKS[t] or book
+            continue
+        if t in (_AR_STOP if ar else _EN_STOP) or t in _TOPIC_PARTICLES or len(t) < 2 or t in terms:
+            continue
+        terms.append(t)
+    if not terms:
+        return {"query": words, "results": []}
+    field = "matn_fold" if ar else "text_en"
+    rows = db.query("search_matn_ar" if ar else "search_text_en", q=" ".join(terms), limit=40)
+
+    def stem(w):
+        return w if ar else re.sub(r"(es|s)$", "", w)
+
+    want = [stem(t) for t in terms]
+
+    def score(item):
+        i, row = item
+        words_in = fold(row[field]).split() if ar else re.findall(r"[a-z]+", (row[field] or "").lower())
+        have = {stem(w) for w in words_in}
+        boost = 0.5 if book and row["id"].startswith(book + "-") else 0
+        return (-(sum(w in have for w in want) + boost), i)
+
+    ranked = [r for _, r in sorted(enumerate(rows), key=score)][:limit]
+    return {"query": words, "language": "ar" if ar else "en", "topic_words": terms, "results": [
+        {"id": r["id"], "label": r["label"], "text": (r[field] or "")[:240],
+         "grades": [{"scholar": g["scholar"], "grade": g["grade"], "source": g["source"]}
+                    for g in report_grades(r["id"], db)]} for r in ranked]}
+
+
+def report_versions(ref: str, store: Store | None = None) -> dict:
+    """Every version of a report across the six books with its first
+    transmitters and its named grades: where the versions agree or differ."""
+    db = _db(store)
+    h = report(ref, db)
+    fam = h.get("family")
+    rows = db.query("family_versions", family=fam) if fam else [
+        {"id": h["id"], "label": h["label"], "collection": h["collection"], "routes": h.get("routes")}]
+    out = []
+    for v in rows:
+        roots = db.run("MATCH (:Hadith {id: $id})-[r:ROOT]->(n:Narrator) RETURN DISTINCT n.name_en AS name", id=v["id"])
+        out.append({"id": v["id"], "label": v["label"], "collection": v["collection"], "routes": v.get("routes"),
+                    "first_transmitters": [r["name"] for r in roots],
+                    "grades": [{"scholar": g["scholar"], "grade": g["grade"]} for g in report_grades(v["id"], db)]})
+    return {"report": h["label"], "family": fam, "versions": out}
+
+
+def scholars_differ(collection: str | None = None, limit: int = 20, store: Store | None = None) -> dict:
+    """Reports where named graders disagree (sound for one, weak for another)."""
+    db = _db(store)
+    code = None
+    if collection:
+        code = collection.upper() if collection.upper() in COLLECTION_ALIASES else _ALIAS.get(collection.lower())
+    rows = db.query("scholars_differ", collection=code, limit=limit)
+    return {"collection": code, "shown": len(rows), "reports": rows,
+            "note": "Each grade is the named scholar's, as printed on sunnah.com or islamicurdubooks.com."}
+
+
+def transmission_path(teacher: str, student: str, max_steps: int = 8, store: Store | None = None) -> dict:
+    """The shortest chain of stated teacher -> student links from one narrator
+    down to another, walked one step at a time in Relate. Only links some
+    chain's own text states are used, never reconstructed ones."""
+    db = _db(store)
+    a, b = resolve_narrator(teacher, db), resolve_narrator(student, db)
+    parent = {a["id"]: None}
+    frontier = [a["id"]]
+    for _ in range(max_steps):
+        if b["id"] in parent or not frontier:
+            break
+        rows = db.run("MATCH (t:Narrator)-[x:TAUGHT]->(s:Narrator) WHERE t.id IN $ids AND NOT x.reconstructed_only "
+                      "RETURN t.id AS t, s.id AS s", ids=frontier)
+        nxt = []
+        for r in rows:
+            if r["s"] not in parent:
+                parent[r["s"]] = r["t"]
+                nxt.append(r["s"])
+        frontier = nxt
+    if b["id"] not in parent:
+        return {"from": a["name"], "to": b["name"], "path": None,
+                "note": f"No chain of stated links within {max_steps} steps."}
+    ids, x = [], b["id"]
+    while x:
+        ids.append(x)
+        x = parent[x]
+    ids.reverse()
+    steps = []
+    for t, s in zip(ids, ids[1:]):
+        e = db.one("MATCH (t:Narrator {id: $t})-[x:TAUGHT]->(s:Narrator {id: $s}) "
+                   "RETURN t.name_en AS teacher, s.name_en AS student, x.evidence AS evidence, "
+                   "x.chronology AS chronology, x.stated_versions AS reports", t=t, s=s)
+        ex = db.one("MATCH (:Narrator {id: $t})-[r:TRANSMITTED]->(:Narrator {id: $s}) WHERE NOT r.reconstructed "
+                    "RETURN r.hadith AS id LIMIT 1", t=t, s=s)
+        label = ex and db.one("MATCH (h:Hadith {id: $id}) RETURN h.label AS label", id=ex["id"])
+        steps.append({**e, "for_example": label and label["label"]})
+    return {"from": a["name"], "to": b["name"], "steps": len(steps), "path": steps}
+
+
+def shared_links(a: str, b: str, limit: int = 15, store: Store | None = None) -> dict:
+    """Teachers and students two narrators have in common, by stated links."""
+    db = _db(store)
+    x, y = resolve_narrator(a, db), resolve_narrator(b, db)
+    teachers = db.run(
+        "MATCH (t:Narrator)-[p:TAUGHT]->(:Narrator {id: $a}), (t)-[q:TAUGHT]->(:Narrator {id: $b}) "
+        "WHERE NOT p.reconstructed_only AND NOT q.reconstructed_only "
+        "RETURN t.name_en AS name, p.versions AS reports_to_a, q.versions AS reports_to_b "
+        "ORDER BY p.versions + q.versions DESC LIMIT $limit", a=x["id"], b=y["id"], limit=limit)
+    students = db.run(
+        "MATCH (:Narrator {id: $a})-[p:TAUGHT]->(s:Narrator), (:Narrator {id: $b})-[q:TAUGHT]->(s) "
+        "WHERE NOT p.reconstructed_only AND NOT q.reconstructed_only "
+        "RETURN s.name_en AS name, p.versions AS reports_from_a, q.versions AS reports_from_b "
+        "ORDER BY p.versions + q.versions DESC LIMIT $limit", a=x["id"], b=y["id"], limit=limit)
+    return {"a": x["name"], "b": y["name"], "common_teachers": teachers, "common_students": students}
