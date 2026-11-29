@@ -35,8 +35,10 @@ more than one route. That discipline is a graph discipline. ISNAD makes it one.
   `verify_quote`, and the agent can only show text the store holds.
 * **Students and researchers of hadith sciences**: trace any report's routes
   across all six books, see where transmission narrows to a single narrator,
-  and run "what if" surgery on a chain, with classical grades shown with the
-  critic who gave them.
+  and run "what if" surgery on a chain, with every grade shown with the
+  scholar who gave it: Ibn Hajar and al-Dhahabi for narrators; for the four
+  Sunan, al-Albani's or Darussalam's grade of the report beside the compiler's
+  own remark in the book.
 * **Anyone handed a quotation**: paste it into the live demo and get
   VERIFIED, ALTERED (with the exact words added) or NOT FOUND.
 
@@ -49,7 +51,8 @@ more than one route. That discipline is a graph discipline. ISNAD makes it one.
   collections / recorded only) and its **chronology** (could they have met?).
 * Report → report **parallels**: the same report in different collections,
   found by comparing their wording.
-* Narrator → critic **grades**, so every judgement keeps its author.
+* Narrator → critic and report → scholar **grades**, so every judgement
+  keeps its author.
 
 ## Three questions only the graph can answer
 
@@ -58,7 +61,7 @@ versions of it across all six books**, and the graph shows its shape:
 
 | | |
 |---|---|
-| ![The chain tower of Sahih al-Bukhari 1](docs/img/tower.jpg) | **1. Where is the transmission thin?** Generations 1, 2, 5 and 6 are carried by a single narrator each (Umar, Alqama, Muhammad ibn Ibrahim, Yahya ibn Sa'id), then it fans out to 16 narrators. Classically this is a *gharib* report at those stages, which describes scarcity, not weakness: al-Bukhari opens his *Sahih* with it. |
+| ![The chain tower of Sahih al-Bukhari 1](docs/img/tower.jpg) | **1. Where is the transmission thin?** Generations 1, 2, 4 and 5 (Ibn Hajar's numbering) are carried by a single narrator each (Umar, Alqama, Muhammad ibn Ibrahim al-Taymi, Yahya ibn Sa'id), then it fans out to 17 narrators. Classically this is a *gharib* report at those stages, which describes scarcity, not weakness: al-Bukhari opens his *Sahih* with it. |
 | ![Removing Malik ibn Anas: 11 of 15 versions survive](docs/img/surgery-malik.jpg) | **2. Whom does the evidence depend on?** Remove Yahya ibn Sa'id: **0 of 15** versions keep a route (top image). Remove Malik ibn Anas: **11 of 15** survive, because other students of Yahya carried it too. Bottleneck versus redundancy, as one Cypher query. Corpus-wide, 485 of the 514 reports Yahya appears in rest on him alone. |
 | ![The gate catching an inserted clause](docs/img/verify-altered.jpg) | **3. Is this quotation sourced?** An AI adds "and the deed most beloved to Allah is fasting" to that hadith. The gate finds the closest stored report and shows exactly which words were added. A synthetic chain-letter sentence returns NOT FOUND, never "fabricated": six books are not every book. |
 
@@ -87,8 +90,8 @@ transmission leave the Hijaz for Iraq, al-Sham and Khurasan.*
   `ISNAD_STORE=isnad.rl python pipeline/build_store.py`. In the browser, Relate's
   WebAssembly build holds the graph **in memory** (`:memory:`), loaded from
   `web/data/`, because a static page has no filesystem.
-* **What the graph models:** 45,016 nodes (`Hadith`, `Narrator`, `Family`,
-  `Collection`, `Compiler`, `Critic`, `City`) and 574,257 relationships
+* **What the graph models:** 46,583 nodes (`Hadith`, `Narrator`, `Family`,
+  `Collection`, `Compiler`, `Critic`, `City`) and 624,537 relationships
   (`TRANSMITTED`, `THROUGH`, `TAUGHT`, `ROOT`, `VERSION_OF`, `PARALLEL`,
   `GRADED`, `LIVED_IN`, ...). Full model: [docs/GRAPH_MODEL.md](docs/GRAPH_MODEL.md).
 
@@ -247,16 +250,23 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 
 ## What ISNAD does not do
 
-* It does **not grade hadith** or issue religious rulings. Grades are shown
-  with the critic who gave them (Ibn Hajar, al-Dhahabi). Breadth, pivots and
-  surgery describe the recorded chains in six collections.
+* It does **not grade hadith** or issue religious rulings. Every grade it
+  shows names the scholar who gave it: Ibn Hajar and al-Dhahabi for
+  narrators; for reports of the four Sunan, al-Albani (Abu Dawud) or the
+  Darussalam edition (al-Tirmidhi, an-Nasa'i, Ibn Majah) as sunnah.com prints
+  them, beside the compiler's own remark where the book has one (Abu Dawud
+  4104: al-Albani grades it Sahih; Abu Dawud himself calls its chain
+  *mursal*). Breadth, pivots and surgery describe the recorded chains in six
+  collections.
 * **Found is not graded.** VERIFIED confirms the wording and where it is
   recorded. Al-Bukhari and Muslim set out to include only authentic reports;
   the four Sunan hold authentic and weak ones, and every result says so.
 * **NOT_FOUND never means fabricated.** It means not found in these
   collections.
 * Paraphrases and other translations are not called alterations; the gate
-  shows the closest stored report instead.
+  lists the reports that share the reader's words instead, which also serves
+  a reader who describes a hadith ("asma bint abu bakr face and hands")
+  rather than quoting it.
 * Narrator links and reconstructed hops are probabilistic and marked with
   their confidence; see [docs/METHODOLOGY.md](docs/METHODOLOGY.md) § Known
   limits, [docs/VALIDATION.md](docs/VALIDATION.md) for what was checked by

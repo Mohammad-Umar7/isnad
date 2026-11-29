@@ -1,7 +1,7 @@
 # Graph model
 
 One Relate store, `data/isnad/` (directory mode), holds the whole graph:
-45,016 nodes and 574,257 relationships.
+46,583 nodes and 624,537 relationships.
 
 ```mermaid
 graph LR
@@ -14,7 +14,8 @@ graph LR
   N -- "TRANSMITTED {hadith, route}" --> N
   N -- "TRANSMITTED {hadith, route}" --> P
   N -- "TAUGHT {evidence, chronology}" --> N
-  N -- "GRADED {raw, rank}" --> K[Critic<br/>2]
+  N -- "GRADED {raw, rank}" --> K[Critic<br/>4]
+  H -- "GRADED {grade}" --> K
   N -- LIVED_IN / DIED_IN / TRAVELLED_TO --> Y[City<br/>106]
 ```
 
@@ -22,12 +23,12 @@ graph LR
 
 | label | count | key properties |
 |---|---:|---|
-| `Hadith` | 34,457 | `id` (SB-HD0001), `label` (the citable sunnah.com number, "Sahih Muslim 2905a"), `cite`, `cite_url`, `ref` / `number` / `shamela` (the source's own numbering), `type` (marfu / mawquf / maqtu / qudsi, as the source marks it), `text_ar`, `matn_start/end`, `matn_fold`, `no_matn`, `text_en` (only where checked against sunnah.com), `family`, `routes`, `reconstructed` |
-| `Narrator` | 6,786 | `id` (HN08272), `name_en`, `name_ar`, `popular_name`, `generation`, `death_year` (the dictionary's chosen opinion), `death_min/max` and `birth_min/max` (every recorded opinion), `death_year_source`, `rank_ibn_hajar`, `mixed_ibn_hajar`, `disputed_ibn_hajar`, `name_en_exact`, `name_en_disambig`, `grade_ibn_hajar`, `rank_dhahabi`, `grade_dhahabi`, `city`, `link_confidence`, `versions` |
+| `Hadith` | 34,457 | `id` (SB-HD0001), `label` (the citable sunnah.com number, "Sahih Muslim 2905a"), `cite`, `cite_url`, `ref` / `number` / `shamela` (the source's own numbering), `type` (marfu / mawquf / maqtu / qudsi, as the source marks it), `text_ar`, `matn_start/end`, `matn_fold`, `no_matn`, `text_en` (only where checked against sunnah.com), `compiler_note` (the compiler's own remark after the report, verbatim: "qala Abu Dawud: hadha mursal ..."), `family`, `routes`, `reconstructed` |
+| `Narrator` | 6,786 | `id` (HN08272), `name_en`, `name_ar`, `popular_name`, `generation` (Ibn Hajar's tabaqa where the narrator is linked to his entry, else the source's; `generation_sh` keeps the source's, `generation_source` says which), `death_year` (the dictionary's chosen opinion), `death_min/max` and `birth_min/max` (every recorded opinion), `death_year_source`, `rank_ibn_hajar`, `mixed_ibn_hajar`, `disputed_ibn_hajar`, `name_en_exact`, `name_en_disambig`, `grade_ibn_hajar`, `rank_dhahabi`, `grade_dhahabi`, `city`, `link_confidence`, `versions` |
 | `Family` | 5,218 | `id` (F-SB-HD0001), `size`, `collections`, `companions`, `attached` ("with this isnad" records) |
 | `Collection` | 6 | `code`, `name`, `name_ar`, `compiler`, `died_ah` |
 | `Compiler` | 6 | `id` (COMPILER:SB), `name` |
-| `Critic` | 2 | `id` (ibn_hajar, dhahabi), `name`, `work` |
+| `Critic` | 4 | `id` (ibn_hajar, dhahabi: grade narrators; albani, darussalam: grade reports of the four Sunan, as sunnah.com prints them), `name`, `work`, `grades` |
 | `City` | 106 | `key`, `name`, `lat`, `lon`, `kind` |
 
 ## Relationships
@@ -43,7 +44,7 @@ graph LR
 | `VERSION_OF` | 16,043 | report → its family of parallel versions |
 | `PARALLEL` | 14,353 | report → report with matn overlap: `containment`, `jaccard`, `shared`, `cross_collection` |
 | `IN_COLLECTION` | 34,457 | report → collection |
-| `GRADED` | 10,061 | narrator → critic, with the critic's words (`raw`), the mapped `rank`, and `mixed` / `contested` / `disputed_companion` |
+| `GRADED` | 10,061 + 18,341 | narrator → critic, with the critic's words (`raw`), the mapped `rank`, and `mixed` / `contested` / `disputed_companion`; and report → scholar, with the grade as printed (`grade`: "Sahih", "Da'if in chain", …), a colour `class`, `source` and `url` |
 | `LIVED_IN` / `DIED_IN` / `TRAVELLED_TO` | 8,660 / 1,251 / 804 | recorded places |
 | `COMPILED` | 6 | compiler → collection |
 
