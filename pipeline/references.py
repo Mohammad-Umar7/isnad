@@ -88,9 +88,13 @@ def sunnah_entries(code: str) -> list[dict]:
             ref = re.search(r'hadith_reference_sticky">(.*?)</div>', block)
             ar = re.search(r'class="arabic_hadith_full arabic">(.*?)</div>', block, re.S)
             en = re.search(r'class="english_hadith_full">(.*?)<div class="arabic_hadith_full', block, re.S)
+            # the grade line(s) under the hadith: "Sahih (Al-Albani)"; read by
+            # pipeline/sunnah_grades.py, not used for the alignment
+            grades = [g for g in (plain(x) for x in re.findall(
+                r'<td class=english_grade width="36%">(.*?)</td>', block, re.S)) if g]
             if ref:
                 rows.append({"ref": html.unescape(ref.group(1)).strip(), "ar": plain(ar.group(1)) if ar else "",
-                             "en": plain(en.group(1)) if en else ""})
+                             "en": plain(en.group(1)) if en else "", "grades": grades})
     return rows
 
 
