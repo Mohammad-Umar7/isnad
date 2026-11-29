@@ -100,3 +100,19 @@ def test_generations_are_ibn_hajars_where_he_gives_one(store):
     b = A.breadth("bukhari 1", store)
     single = [l["generation"] for l in b["layers"] if l["covers_all"] and l["breadth"] == 1]
     assert single == [1, 2, 4, 5]  # Umar, Alqama, Muhammad al-Taymi, Yahya
+
+
+@pytest.mark.parametrize("hid,cite,url", [
+    # a short "nahwahu" record matched a different hadith of the same words
+    ("JT-HD0226", "226", "https://sunnah.com/tirmidhi:226"),
+    # sunnah.com prints a mistyped number on the entry ("1955" for 1965): our
+    # standard number is cited, with the chapter page that holds the text
+    ("IM-HD1965", "1965", "https://sunnah.com/ibnmajah/9"),
+    # Muslim's two-letter sub-numbers link to their own entry
+    ("SM-HD4968", "715aa", "https://sunnah.com/muslim:715aa"),
+    # a chain the book gives twice a few entries apart takes the one in order
+    ("SN-HD2205", "2203", "https://sunnah.com/nasai:2203"),
+])
+def test_citation_corrections(hid, cite, url):
+    row = {r["id"]: r for r in _tsv(CITES)}[hid]
+    assert (row["cite"], row["url"]) == (cite, url)
