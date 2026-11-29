@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0 · 2026-11-29 · named grades, Ibn Hajar's generations, a calmer explorer
+
+* Report grades for the four Sunan, always with the scholar's name: al-Albani
+  (Sunan Abi Dawud) and the Darussalam edition (al-Tirmidhi, an-Nasa'i, Ibn
+  Majah), as sunnah.com prints them, matched by text to the very entry
+  (18,341 grades; `pipeline/sunnah_grades.py`). Stored as
+  `(:Hadith)-[:GRADED]->(:Critic)`, also in the browser graph.
+* The compiler's own remark after a report, verbatim (4,418 reports:
+  al-Tirmidhi's "hasan sahih", Abu Dawud's "this is mursal" …), shown under
+  the grade.
+* Generations are Ibn Hajar's twelve wherever the narrator is linked to his
+  entry (the source differed for 11%): Bukhari 1 is gharib at generations 1,
+  2, 4 and 5.
+* Verify: a description instead of a quotation ("asma bint abu bakr face
+  and hands") lists the reports that share its words; text typed into the
+  Explore box is checked in Verify.
+* Explorer: legend folded by default, a shorter narrator card with the rest
+  under "More", the generation chart folded, era names on the tower,
+  plain-language hop checks, the honorific ﷺ drawn in one web font.
+* Graph counts in the docs corrected (46,583 nodes, 624,537 relationships).
+
 ## 0.2.0 · 2026-11-29 · accuracy audit
 
 Full write-up with before and after figures: [docs/AUDIT.md](docs/AUDIT.md).
