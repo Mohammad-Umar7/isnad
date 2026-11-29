@@ -59,8 +59,9 @@ def corpus(request):
             "r.inherited AS inherited, r.partial AS partial, r.via AS via")
         nar = {r["id"]: (r["g"], r["d"]) for r in
                # the latest death any recorded opinion allows (the store's death_year
-               # is the dictionary's chosen opinion, not SemanticHadith's year)
-               store.run("MATCH (n:Narrator) RETURN n.id AS id, n.generation AS g, "
+               # is the dictionary's chosen opinion, not SemanticHadith's year), and
+               # the generation numbers the parser used (the store shows Ibn Hajar's)
+               store.run("MATCH (n:Narrator) RETURN n.id AS id, coalesce(n.generation_sh, n.generation) AS g, "
                          "coalesce(n.death_max, n.death_year) AS d")}
     routes: dict[str, dict[int, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for r in rows:

@@ -1,0 +1,102 @@
+"""A named scholar's grade per report (the four Sunan, as sunnah.com prints
+it), the compiler's own note, and Ibn Hajar's generation numbers.
+
+ISNAD grades nothing itself: every grade carries the scholar's name, and the
+words are kept as printed. Spot values were read on the cached sunnah.com
+pages and the source texts."""
+
+from pathlib import Path
+
+import pytest
+
+from isnad import analysis as A
+
+ROOT = Path(__file__).resolve().parents[1]
+GRADES = ROOT / "data" / "references" / "sunnah_grades.tsv"
+CITES = ROOT / "data" / "references" / "sunnah_com.tsv"
+
+
+def _tsv(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    cols = lines[0].split("\t")
+    return [dict(zip(cols, l.split("\t"))) for l in lines[1:] if l]
+
+
+@pytest.fixture(scope="module")
+def grades():
+    return _tsv(GRADES)
+
+
+def test_grades_name_their_scholar_and_cover_only_the_four_sunan(grades):
+    assert len(grades) > 18000
+    assert {g["by"] for g in grades} == {"albani", "darussalam"}
+    assert {g["id"][:2] for g in grades} == {"SD", "JT", "SN", "IM"}  # never al-Bukhari or Muslim
+    assert all(g["grade"] and g["class"] in {"sahih", "hasan", "daif", "mawdu", "mixed", "other"} for g in grades)
+    # al-Albani grades Abu Dawud, Darussalam's edition the other three (one
+    # Ibn Majah and one Tirmidhi entry carry al-Albani's grade on sunnah.com)
+    assert sum(g["by"] == "albani" and g["id"].startswith("SD") for g in grades) > 4800
+    assert sum(g["by"] == "albani" and not g["id"].startswith("SD") for g in grades) <= 2
+
+
+def test_every_graded_report_has_a_citable_sunnah_com_number(grades):
+    cited = {r["id"]: r["cite"] for r in _tsv(CITES)}
+    assert all(cited.get(g["id"]) == g["cite"] for g in grades)
+
+
+@pytest.mark.parametrize("hid,by,grade", [
+    ("SD-HD0001", "albani", "Hasan Sahih"),
+    ("SD-HD0003", "albani", "Da'if"),
+    ("SD-HD4104", "albani", "Sahih"),  # Abu Dawud himself calls its chain mursal: see the compiler's note
+    ("JT-HD0001", "darussalam", "Sahih"),
+    ("JT-HD0003", "darussalam", "Hasan"),
+    ("SN-HD0001", "darussalam", "Sahih"),
+    ("IM-HD2217", "darussalam", "Da'if"),
+])
+def test_spot_grades_as_sunnah_com_prints_them(grades, hid, by, grade):
+    assert {(g["by"], g["grade"]) for g in grades if g["id"] == hid} == {(by, grade)}
+
+
+def test_a_repeated_sunnah_com_number_takes_the_grade_of_the_matched_text(grades):
+    # sunnah.com shows two entries numbered 945 in al-Tirmidhi (Sahih, then
+    # Da'if); our 946 is the text of its second 946-labelled entry (Da'if) and
+    # our 944 has no grade line at all
+    got = {g["id"]: g["grade"] for g in grades if g["id"] in ("JT-HD0944", "JT-HD0945", "JT-HD0946")}
+    assert got == {"JT-HD0945": "Sahih", "JT-HD0946": "Da'if"}
+
+
+def test_two_graders_on_one_report_are_both_kept(grades):
+    assert {(g["by"], g["grade"]) for g in grades if g["id"] == "JT-HD2376"} == {("albani", "Sahih"), ("darussalam", "Hasan")}
+
+
+def test_store_links_reports_to_their_grader(store):
+    rows = store.run("MATCH (h:Hadith)-[g:GRADED]->(c:Critic) RETURN h.collection AS c, c.id AS by, count(*) AS n")
+    by = {(r["c"], r["by"]): r["n"] for r in rows}
+    assert set(by) == {("SD", "albani"), ("JT", "darussalam"), ("JT", "albani"), ("SN", "darussalam"),
+                       ("IM", "darussalam"), ("IM", "albani")}
+    assert store.one("MATCH (c:Critic) RETURN count(c) AS n")["n"] == 4
+
+
+def test_report_card_and_gate_carry_the_named_grade(store):
+    card = A.trace("abudawud 3", store)["report"]
+    assert [(g["scholar"], g["grade"]) for g in card["grades"]] == [("al-Albani", "Da'if")]
+    assert "al-Albani: Da'if" in card["grading"] and "not ISNAD's" in card["grading"]
+    bukhari = A.trace("bukhari 1", store)["report"]
+    assert bukhari["grades"] == [] and "only authentic" in bukhari["grading"]
+
+
+def test_the_compilers_own_note_is_kept_verbatim(store):
+    note = store.one("MATCH (h:Hadith {id: 'SD-HD4104'}) RETURN h.compiler_note AS n")["n"]
+    assert note.startswith("قَالَ أَبُو دَاوُد") and "مُرْسَلٌ" in note and "خَالِدُ بْنُ دُرَيْكٍ" in note
+    counts = {r["c"]: r["n"] for r in store.run(
+        "MATCH (h:Hadith) WHERE h.compiler_note IS NOT NULL RETURN h.collection AS c, count(*) AS n")}
+    assert counts.get("JT", 0) > 3000  # al-Tirmidhi's own verdicts ("hadha hadith hasan sahih")
+    assert "SM" not in counts and "IM" not in counts  # there the formula names a later transmitter
+
+
+def test_generations_are_ibn_hajars_where_he_gives_one(store):
+    yahya = store.one("MATCH (n:Narrator) WHERE n.name_en = \"Yahya ibn Sa'id al-Ansari\" "
+                      "RETURN n.generation AS g, n.generation_sh AS sh, n.generation_source AS src")
+    assert (yahya["g"], yahya["sh"], yahya["src"]) == (5, 6, "Ibn Hajar")  # "min al-khamisa"
+    b = A.breadth("bukhari 1", store)
+    single = [l["generation"] for l in b["layers"] if l["covers_all"] and l["breadth"] == 1]
+    assert single == [1, 2, 4, 5]  # Umar, Alqama, Muhammad al-Taymi, Yahya
