@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from isnad.arabic import fold  # noqa: E402
 from gazetteer import lookup, split_places  # noqa: E402
-from isnad.matn import clean  # noqa: E402
+from isnad.matn import normalise_text  # noqa: E402
 from translit import transliterate  # noqa: E402
 
 import relate  # noqa: E402
@@ -292,8 +292,11 @@ def main() -> int:
     for h in hadith:
         m = matn.get(h["id"], {})
         ch = chapters.get(h["chapter"], {})
-        text_ar = clean(h["text_ar"])
-        start = text_ar.find(m["matn_ar"]) if m.get("matn_ar") else -1
+        # display text: entities decoded, leaked markup removed, doubled isnad
+        # verbs collapsed; matn offsets from families.py refer to this text
+        text_ar = normalise_text(h["text_ar"])
+        start = int(m["matn_start"]) if m.get("matn_start") not in (None, "") else -1
+        end = int(m["matn_end"]) if m.get("matn_end") not in (None, "") else -1
         rf = refs.get(h["id"]) or {}
         cite = rf.get("cite") or None
         base = re.match(r"\d+", cite).group() if cite and cite[0].isdigit() else None
@@ -310,8 +313,11 @@ def main() -> int:
             "chapter_en": ch.get("title_en"), "chapter_ar": ch.get("title_ar"),
             "type": kind, "elevated": kind in ("marfu", "qudsi", "mixed"), "type_ar": h.get("type_ar"),
             "text_ar": text_ar,
-            "matn_start": start, "matn_end": start + len(m["matn_ar"]) if start >= 0 else -1,
-            "matn_fold": fold(m.get("matn_ar")), "text_en": english(h, rf),
+            "matn_start": start, "matn_end": end if start >= 0 else -1,
+            # empty when the record has no wording of its own (a "bi-hadha
+            # al-isnad" pointer back to an earlier record): never searched
+            "matn_fold": m.get("matn_fold") or None, "no_matn": m.get("no_matn"),
+            "refers_to": m.get("refers_to"), "text_en": english(h, rf),
             "text_en_source": "full" if english(h, rf) else None,
             "url": h["url"], "family": m.get("family"), "chain_len": h.get("chain_len", 0),
             "routes": len(routes.get(h["id"], ())), "reconstructed": h["id"] in recon,
@@ -319,6 +325,11 @@ def main() -> int:
     run(db, "UNWIND $rows AS r CREATE (h:Hadith) SET h = r", hadith_rows, "reports (Hadith)")
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (c:Collection {code: r.collection}) "
             "CREATE (h)-[:IN_COLLECTION]->(c)", hadith_rows, "IN_COLLECTION")
+    # a record with no wording of its own ("with this isnad, the same")
+    # points back at the record whose wording it shares
+    refers = [{"a": r["id"], "b": r["refers_to"]} for r in hadith_rows if r.get("refers_to")]
+    run(db, "UNWIND $rows AS r MATCH (a:Hadith {id: r.a}), (b:Hadith {id: r.b}) CREATE (a)-[:REFERS_TO]->(b)",
+        refers, "REFERS_TO")
     # one ROOT per route: a report can be transmitted from more than one
     # Companion (al-Bukhari 3207: Abu Hurayra and Malik ibn Sa'sa'a)
     root_rows = [{"h": k, "n": n, "route": r} for k, by in roots.items() for r, n in by.items()]
@@ -329,7 +340,8 @@ def main() -> int:
         through, "THROUGH")
 
     fam_rows = [{"id": f["id"], "size": f["size"], "collections": f["collections"],
-                 "n_collections": len(f["collections"]), "first": f["members"][0]} for f in families]
+                 "n_collections": len(f["collections"]), "first": f["members"][0],
+                 "companions": f.get("companions"), "attached": f.get("attached") or []} for f in families]
     run(db, "UNWIND $rows AS r CREATE (f:Family) SET f = r", fam_rows, "families")
     vo = [{"h": m, "f": f["id"]} for f in families for m in f["members"]]
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (f:Family {id: r.f}) CREATE (h)-[:VERSION_OF]->(f)",
