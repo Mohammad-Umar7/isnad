@@ -689,5 +689,2562 @@
     "retag": {
       "HN07900": "HN05821"
     }
+  },
+  "IM-HD0314": {
+    "why": "«ليس أبو عبيدة ذكره، ولكن عبد الرحمن بن الأسود، عن الأسود، عن عبد الله»: Abu Ishaq names Abd al-Rahman ibn al-Aswad as his source; the stored route dropped him and drew Abu Ishaq as hearing al-Aswad.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN01146",
+          "HN04299",
+          "HN06155",
+          "HN03044",
+          "HN08271",
+          "HN06949"
+        ]
+      }
+    ]
+  },
+  "IM-HD0569": {
+    "why": "«عن أبيه أن رجلا أتى عمر بن الخطاب ... فقال عمار بن ياسر: أما تذكر يا أمير المؤمنين إذ أنا وأنت في سرية ...»: the Prophetic part is Ammar's, told in Abd al-Rahman ibn Abza's account; the stored route stopped at Abd al-Rahman.",
+    "routes": [
+      {
+        "path": [
+          "HN05860",
+          "HN04261",
+          "HN03353",
+          "HN02837",
+          "HN01372",
+          "HN03795",
+          "HN06904",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "IM-HD1083": {
+    "why": "«حدثنا أبو مالك الأشجعي، عن ربعي بن حراش، عن حذيفة، وعن أبي حازم، عن أبي هريرة»: Abu Malik's second route, parallel to the first; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN02324",
+          "HN02881",
+          "HN03248",
+          "HN07237",
+          "HN05747"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN03483",
+          "HN03248",
+          "HN07237",
+          "HN05747"
+        ]
+      }
+    ]
+  },
+  "IM-HD1275": {
+    "why": "«عن الأعمش، عن إسماعيل بن رجاء، عن أبيه، عن أبي سعيد، وعن قيس بن مسلم، عن طارق بن شهاب، عن أبي سعيد»: al-A'mash's second route, parallel to the first; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN03260",
+          "HN02912",
+          "HN01020",
+          "HN03629",
+          "HN06936",
+          "HN06852"
+        ]
+      },
+      {
+        "path": [
+          "HN03260",
+          "HN03992",
+          "HN06539",
+          "HN03629",
+          "HN06936",
+          "HN06852"
+        ]
+      }
+    ]
+  },
+  "IM-HD1343": {
+    "why": "«أن السائب بن يزيد، وعبيد الله بن عبد الله أخبراه، عن عبد الرحمن بن عبد القاري، قال: سمعت عمر بن الخطاب»: both had it from al-Qari, who heard Umar; the stored route ended at al-Sa'ib.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN04407",
+          "HN01450",
+          "HN07272",
+          "HN08621",
+          "HN05147",
+          "HN00477"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN04407",
+          "HN05409",
+          "HN07272",
+          "HN08621",
+          "HN05147",
+          "HN00477"
+        ]
+      }
+    ]
+  },
+  "IM-HD1944": {
+    "why": "«عن محمد بن إسحاق، عن عبد الله بن أبي بكر، عن عمرة، عن عائشة، وعن عبد الرحمن بن القاسم، عن أبيه، عن عائشة»: Ibn Ishaq's second route, parallel to the first; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN06058",
+          "HN04632",
+          "HN06811",
+          "HN04207",
+          "HN08257"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN01598",
+          "HN04312",
+          "HN06811",
+          "HN04207",
+          "HN08257"
+        ]
+      }
+    ]
+  },
+  "IM-HD2257": {
+    "why": "«قال: أما إني لقيت ابن عباس فقلت: أخبرني ... فقال: ... ولكن أخبرني أسامة بن زيد أن رسول الله ﷺ قال: إنما الربا في النسيئة»: Abu Sa'id reports Ibn Abbas's answer from Usama; added beside the stored route for Abu Sa'id's own words.",
+    "routes": [
+      {
+        "path": [
+          "HN03260",
+          "HN04396",
+          "HN02840",
+          "HN06123",
+          "HN03443",
+          "HN06847"
+        ]
+      },
+      {
+        "path": [
+          "HN00532",
+          "HN04883",
+          "HN03260",
+          "HN04396",
+          "HN02840",
+          "HN06123",
+          "HN03443",
+          "HN06847"
+        ]
+      }
+    ]
+  },
+  "IM-HD2258": {
+    "why": "«قال: نعم، إنما كان ذلك رأيا مني، وهذا أبو سعيد يحدث عن رسول الله ﷺ أنه نهى عن الصرف»: Ibn Abbas relays Abu Sa'id's report; added beside the stored route for Ibn Abbas's own words.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN00731",
+          "HN03614",
+          "HN02491",
+          "HN00469"
+        ]
+      },
+      {
+        "path": [
+          "HN03260",
+          "HN04883",
+          "HN00731",
+          "HN03614",
+          "HN02491",
+          "HN00469"
+        ]
+      }
+    ]
+  },
+  "IM-HD2549": {
+    "why": "«عن عبيد الله بن عبد الله، عن أبي هريرة، وزيد بن خالد، وشبل، قالوا: كنا عند رسول الله ﷺ»: Shibl is the third of Ubaydullah's sources, named with the other two; his routes were dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN03745",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN08056"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN08056"
+        ]
+      },
+      {
+        "path": [
+          "HN03745",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN08056"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN06847"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN06847"
+        ]
+      },
+      {
+        "path": [
+          "HN03745",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN06847"
+        ]
+      }
+    ]
+  },
+  "IM-HD2565": {
+    "why": "«عن عبيد الله بن عبد الله، عن أبي هريرة وزيد بن خالد وشبل، قالوا: كنا عند النبي ﷺ»: as IM-HD2549; Shibl's routes were dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN03745",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN06847"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN06847"
+        ]
+      },
+      {
+        "path": [
+          "HN03745",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN06847"
+        ]
+      }
+    ]
+  },
+  "IM-HD2895": {
+    "why": "«فوجد أم الدرداء ... فقالت: ... فإن النبي ﷺ كان يقول ... ثم خرجت إلى السوق فلقيت أبا الدرداء فحدثني عن النبي ﷺ بمثل ذلك»: Safwan had it from Umm al-Darda' and then from Abu al-Darda'; the stored route stopped at Safwan.",
+    "routes": [
+      {
+        "path": [
+          "HN08015",
+          "HN03940",
+          "HN07270",
+          "HN05193",
+          "HN08488",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN06271",
+          "HN03940",
+          "HN07270",
+          "HN05193",
+          "HN08488",
+          "HN05049"
+        ]
+      }
+    ]
+  },
+  "IM-HD2957": {
+    "why": "«قال عطاء: حدثني أبو هريرة أنه سمع رسول الله ﷺ»: continuation of Ibn Majah 2956 (IM-HD2956, where Humayd ibn Abi Suwayya hears Ata); the stored route cited Abu Hurayra directly and dropped Ata. This record gives no chain of Ibn Majah's own, so the route is mu'allaq.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN05625"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "IM-HD3154": {
+    "why": "«ح وحدثنا محمد بن المثنى أبو موسى، حدثنا عبد الصمد بن عبد الوارث، حدثنا أبي، عن خالد الحذاء، عن أبي قلابة، عن عمرو بن بجدان، عن أبي زيد الأنصاري»: the ح route was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN06072",
+          "HN04820",
+          "HN02682",
+          "HN04207",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN06072",
+          "HN06098",
+          "HN04820",
+          "HN02682",
+          "HN05270",
+          "HN04548",
+          "HN06861"
+        ]
+      }
+    ]
+  },
+  "IM-HD3449": {
+    "why": "«فعاده ابن أبي عتيق، وقال لنا: ... فإن عائشة حدثتهم أنها سمعت رسول الله ﷺ يقول»: Khalid ibn Sa'd had it from Ibn Abi Atiq, who relays Aisha; the stored route stopped at Khalid.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05046",
+          "HN02652",
+          "HN07673",
+          "HN00982",
+          "HN05437",
+          "HN05049"
+        ]
+      }
+    ]
+  },
+  "IM-HD4013": {
+    "why": "«عن الأعمش، عن إسماعيل بن رجاء، عن أبيه، عن أبي سعيد الخدري، وعن قيس بن مسلم، عن طارق بن شهاب، عن أبي سعيد الخدري»: as IM-HD1275; al-A'mash's second route was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN03260",
+          "HN02912",
+          "HN01020",
+          "HN03629",
+          "HN06936",
+          "HN06852"
+        ]
+      },
+      {
+        "path": [
+          "HN03260",
+          "HN03992",
+          "HN06539",
+          "HN03629",
+          "HN06936",
+          "HN06852"
+        ]
+      }
+    ]
+  },
+  "JT-HD0010": {
+    "why": "«وقد روى هذا الحديث ابن لهيعة، عن أبي الزبير، عن جابر، عن أبي قتادة ... حدثنا بذلك قتيبة، حدثنا ابن لهيعة»: al-Tirmidhi gives Ibn Lahi'a's chain and then his own chain to Ibn Lahi'a; the stored route stopped at Ibn Lahi'a.",
+    "routes": [
+      {
+        "path": [
+          "HN01190",
+          "HN02069",
+          "HN07270",
+          "HN05033",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "JT-HD0046": {
+    "why": "«عن ثابت بن أبي صفية قال: قلت لأبي جعفر: حدثك جابر أن النبي ﷺ توضأ مرة مرة؟ قال: نعم. وحدثنا بذلك هناد وقتيبة قالا: حدثنا وكيع»: Abu Ja'far affirms that Jabir told him; the stored routes stopped at Thabit.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN07187",
+          "HN02008",
+          "HN08160",
+          "HN08098"
+        ]
+      },
+      {
+        "path": [
+          "HN02069",
+          "HN07187",
+          "HN02008",
+          "HN08160",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "JT-HD0080": {
+    "why": "«حدثنا عبد الله بن محمد بن عقيل، سمع جابرا، قال سفيان: وحدثنا محمد بن المنكدر، عن جابر»: Sufyan's second route was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN05062",
+          "HN03443",
+          "HN07317"
+        ]
+      },
+      {
+        "path": [
+          "HN02069",
+          "HN06864",
+          "HN03443",
+          "HN07317"
+        ]
+      }
+    ]
+  },
+  "JT-HD0168": {
+    "why": "«قال أحمد: وحدثنا عباد بن عباد هو المهلبي، وإسماعيل ابن علية جميعا، عن عوف»: Abbad ibn Abbad's route (beside Ibn Ulayya's) was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN07908",
+          "HN03728",
+          "HN06256",
+          "HN08062",
+          "HN00494"
+        ]
+      },
+      {
+        "path": [
+          "HN07908",
+          "HN03728",
+          "HN06256",
+          "HN01003",
+          "HN00494"
+        ]
+      },
+      {
+        "path": [
+          "HN07908",
+          "HN03728",
+          "HN06256",
+          "HN04140",
+          "HN00494"
+        ]
+      }
+    ]
+  },
+  "JT-HD0218": {
+    "why": "«قال مجاهد: وسئل ابن عباس عن رجل ... قال: هو في النار. قال: حدثنا بذلك هناد، حدثنا المحاربي، عن ليث، عن مجاهد»: Mujahid reports Ibn Abbas's answer (the report is Ibn Abbas's, mawquf); the stored route stopped at Mujahid. Read as the parser reads a Companion who is asked.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN06715",
+          "HN06642",
+          "HN04476",
+          "HN08098"
+        ]
+      }
+    ]
+  },
+  "JT-HD0336": {
+    "why": "«عن بسر بن سعيد، أن زيد بن خالد الجهني أرسله إلى أبي جهيم يسأله ... فقال أبو جهيم: قال رسول الله ﷺ»: Busr put the question to Abu Juhaym himself; the stored route stopped at Busr.",
+    "routes": [
+      {
+        "path": [
+          "HN04685",
+          "HN01848",
+          "HN03181",
+          "HN06659",
+          "HN07643",
+          "HN00971"
+        ]
+      }
+    ]
+  },
+  "JT-HD0581": {
+    "why": "«أن السائب بن يزيد، وعبيد الله بن عبد الله بن عتبة بن مسعود أخبراه، عن عبد الرحمن بن عبد القاري، قال: سمعت عمر بن الخطاب»: as IM-HD1343; the stored route ended at al-Sa'ib.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN04407",
+          "HN01450",
+          "HN07272",
+          "HN08621",
+          "HN04837",
+          "HN06460"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN04407",
+          "HN05409",
+          "HN07272",
+          "HN08621",
+          "HN04837",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "JT-HD0630": {
+    "why": "«عن نافع، قال: سألني عمر بن عبد العزيز عن صدقة العسل ... ولكن أخبرنا المغيرة بن حكيم أنه قال: ليس في العسل صدقة»: Nafi' gives al-Mughira ibn Hakim's saying; the stored route stopped at Nafi'.",
+    "routes": [
+      {
+        "path": [
+          "HN01657",
+          "HN07863",
+          "HN05421",
+          "HN05280",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "JT-HD0790": {
+    "why": "«عن الزهري، عن سعيد بن المسيب، عن أبي هريرة، وعروة، عن عائشة»: al-Zuhri's second route, parallel to the first; it was stored only as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN03299",
+          "HN07272",
+          "HN07633",
+          "HN04533",
+          "HN07352"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN07633",
+          "HN04533",
+          "HN07352"
+        ]
+      }
+    ]
+  },
+  "JT-HD0840": {
+    "why": "«عن نبيه بن وهب قال: ... فبعثني إلى أبان بن عثمان ... ثم حدث عن عثمان مثله يرفعه»: Nubayh heard it from Aban, who told it from Uthman; the stored route drew Nubayh as hearing Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN05543",
+          "HN00017",
+          "HN07872",
+          "HN07863",
+          "HN00746",
+          "HN01003",
+          "HN00494"
+        ]
+      }
+    ]
+  },
+  "JT-HD0915": {
+    "why": "«حدثنا محمد بن بشار، حدثنا أبو داود، عن همام، عن خلاس نحوه، ولم يذكر فيه عن علي»: the text says this version does not name Ali; the stored route carried an inherited hop Khilas → Ali. Hammad ibn Salama → Qatada → Aisha («وروي ...») stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN02727",
+          "HN08097",
+          "HN03585",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "JT-HD1433": {
+    "why": "«عن عبيد الله بن عبد الله بن عتبة، سمعه من أبي هريرة، وزيد بن خالد، وشبل ... حدثنا إسحاق بن موسى الأنصاري، حدثنا معن، حدثنا مالك، عن ابن شهاب، عن عبيد الله بن عبد الله، عن أبي هريرة، وزيد بن خالد ... حدثنا قتيبة، حدثنا الليث، عن ابن شهاب، بإسناده»: Shibl's route was dropped, and al-Tirmidhi's two further chains after the text (which he heard: «حدثنا») were stored only as matn mentions; Qutayba's stops at Ibn Shihab («بإسناده»).",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN07901"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN07901"
+        ]
+      },
+      {
+        "path": [
+          "HN03745",
+          "HN05409",
+          "HN07272",
+          "HN03443",
+          "HN07901"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN05409",
+          "HN07272",
+          "HN06659",
+          "HN07643",
+          "HN00971"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN05409",
+          "HN07272",
+          "HN06659",
+          "HN07643",
+          "HN00971"
+        ]
+      },
+      {
+        "path": [
+          "HN07272",
+          "HN06641",
+          "HN06460"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "JT-HD1516": {
+    "why": "«عن سباع بن ثابت، أن محمد بن ثابت بن سباع أخبره، أن أم كرز أخبرته»: Siba' had it from Muhammad ibn Thabit, who had it from Umm Kurz; the stored route stopped at Siba'.",
+    "routes": [
+      {
+        "path": [
+          "HN00661",
+          "HN06892",
+          "HN03204",
+          "HN05367",
+          "HN05223",
+          "HN04533",
+          "HN01284"
+        ]
+      }
+    ]
+  },
+  "JT-HD1608": {
+    "why": "«عن أبي هريرة، قال: جاءت فاطمة إلى أبي بكر ... فقال أبو بكر: سمعت رسول الله ﷺ يقول: لا نورث»: Abu Hurayra reports Abu Bakr's hearing; the stored route stopped at Abu Hurayra.",
+    "routes": [
+      {
+        "path": [
+          "HN04945",
+          "HN04396",
+          "HN04903",
+          "HN07225",
+          "HN02492",
+          "HN08053",
+          "HN06861"
+        ]
+      }
+    ]
+  },
+  "JT-HD2110": {
+    "why": "«عن سعيد بن المسيب، قال: قال عمر: الدية على العاقلة ... فأخبره الضحاك بن سفيان الكلابي أن رسول الله ﷺ كتب إليه»: the Prophetic part reached Umar from al-Dahhak; added beside the stored routes for Umar's own ruling.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN03299",
+          "HN07272",
+          "HN03443",
+          "HN06460"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN03299",
+          "HN07272",
+          "HN03443",
+          "HN00494"
+        ]
+      },
+      {
+        "path": [
+          "HN01484",
+          "HN05913",
+          "HN03299",
+          "HN07272",
+          "HN03443",
+          "HN06460"
+        ]
+      },
+      {
+        "path": [
+          "HN01484",
+          "HN05913",
+          "HN03299",
+          "HN07272",
+          "HN03443",
+          "HN00494"
+        ]
+      }
+    ]
+  },
+  "JT-HD3149": {
+    "why": "«قال: كذب عدو الله، سمعت أبي بن كعب يقول: سمعت رسول الله ﷺ يقول»: Ibn Abbas heard it from Ubayy; the stored route stopped at Ibn Abbas. The notes after the text stay corroborations.",
+    "routes": [
+      {
+        "path": [
+          "HN00396",
+          "HN04883",
+          "HN03307",
+          "HN06123",
+          "HN03443",
+          "HN07317"
+        ]
+      }
+    ]
+  },
+  "JT-HD3549": {
+    "why": "«وقد روى إسرائيل هذا الحديث، عن عبد الرحمن بن أبي بكر، عن موسى بن عقبة، عن نافع، عن ابن عمر ... حدثنا بذلك القاسم بن دينار ... حدثنا إسحاق بن منصور ... عن إسرائيل، بهذا»: Isra'il's whole chain is given first, so the route is complete; the stored route stopped at Isra'il as partial.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN07756",
+          "HN04269",
+          "HN00982",
+          "HN00969",
+          "HN01575"
+        ]
+      }
+    ]
+  },
+  "SB-HD0089": {
+    "why": "«حدثنا أبو اليمان، أخبرنا شعيب، عن الزهري. ح قال أبو عبد الله: وقال ابن وهب: أخبرنا يونس، عن ابن شهاب، عن عبيد الله بن عبد الله بن أبي ثور، عن عبد الله بن عباس، عن عمر»: Shu'ayb's route joins at al-Zuhri, who is named again; Ibn Wahb's is al-Bukhari's mu'allaq carrying the text. The stored route stopped at al-Zuhri and held Ibn Wahb's chain only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN04883",
+          "HN05404",
+          "HN07272",
+          "HN03801",
+          "HN01382"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN04883",
+          "HN05404",
+          "HN07272",
+          "HN08621",
+          "HN05147"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD0115": {
+    "why": "«عن معمر، عن الزهري، عن هند، عن أم سلمة، وعمرو، ويحيى بن سعيد، عن الزهري، عن هند، عن أم سلمة»: Ibn Uyayna's two further teachers (Amr and Yahya ibn Sa'id) were stored only as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN08101",
+          "HN08102",
+          "HN07272",
+          "HN07633",
+          "HN03443",
+          "HN03920"
+        ]
+      },
+      {
+        "path": [
+          "HN08101",
+          "HN08102",
+          "HN07272",
+          "HN06123",
+          "HN03443",
+          "HN03920"
+        ]
+      },
+      {
+        "path": [
+          "HN08101",
+          "HN08102",
+          "HN07272",
+          "HN08272",
+          "HN03443",
+          "HN03920"
+        ]
+      }
+    ]
+  },
+  "SB-HD0122": {
+    "why": "«فقال: كذب عدو الله، حدثنا أبي بن كعب، عن النبي ﷺ»: Ibn Abbas heard it from Ubayy; the stored route stopped at Ibn Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN00396",
+          "HN04883",
+          "HN03307",
+          "HN06123",
+          "HN03443",
+          "HN05060"
+        ]
+      }
+    ]
+  },
+  "SB-HD0156": {
+    "why": "«قال: ليس أبو عبيدة ذكره، ولكن عبد الرحمن بن الأسود، عن أبيه، أنه سمع عبد الله»: as IM-HD0314; Abd al-Rahman ibn al-Aswad was dropped. Ibrahim ibn Yusuf's note after the text («وقال إبراهيم بن يوسف ... حدثني عبد الرحمن») stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN01146",
+          "HN04299",
+          "HN06155",
+          "HN03044",
+          "HN01548"
+        ]
+      }
+    ]
+  },
+  "SB-HD0292": {
+    "why": "«أنه سأل عثمان بن عفان ... قال عثمان: سمعته من رسول الله ﷺ ... قال يحيى: وأخبرني أبو سلمة، أن عروة بن الزبير أخبره أن أبا أيوب أخبره أنه سمع ذلك من رسول الله ﷺ»: Zayd had the answer from Uthman, who heard the Prophet ﷺ; Yahya's second route (Abu Ayyub) continues the same chain. The stored route stopped at Zayd and held Abu Ayyub's route only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN05543",
+          "HN03137",
+          "HN05640",
+          "HN04903",
+          "HN08208",
+          "HN01327",
+          "HN05270",
+          "HN04978"
+        ]
+      },
+      {
+        "path": [
+          "HN02650",
+          "HN05594",
+          "HN04903",
+          "HN08208",
+          "HN01327",
+          "HN05270",
+          "HN04978"
+        ]
+      }
+    ]
+  },
+  "SB-HD0313": {
+    "why": "«عن أيوب، عن حفصة، قال أبو عبد الله: أو هشام بن حسان، عن حفصة، عن أم عطية»: al-Bukhari's gloss «أو هشام» sits inside the chain, which goes on to Umm Atiyya; the stored route stopped at Hafsa. Hisham (the gloss and «رواه هشام بن حسان» after the text) stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN07882",
+          "HN02453",
+          "HN00746",
+          "HN02491",
+          "HN04924"
+        ]
+      }
+    ]
+  },
+  "SB-HD0338": {
+    "why": "«عن أبيه، قال: جاء رجل إلى عمر بن الخطاب ... فقال عمار بن ياسر لعمر بن الخطاب: أما تذكر أنا كنا في سفر ...»: as IM-HD0569; the stored route stopped at Abd al-Rahman ibn Abza.",
+    "routes": [
+      {
+        "path": [
+          "HN05860",
+          "HN04261",
+          "HN03353",
+          "HN02837",
+          "HN01372",
+          "HN03795",
+          "HN00002"
+        ]
+      }
+    ]
+  },
+  "SB-HD0533": {
+    "why": "«قال صالح بن كيسان: حدثنا الأعرج عبد الرحمن وغيره، عن أبي هريرة، ونافع مولى عبد الله بن عمر، عن عبد الله بن عمر، أنهما حدثاه»: Nafi' is Salih's co-source beside al-A'raj; his route was stored only as a matn mention.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN04506",
+          "HN03891",
+          "HN03574",
+          "HN04244",
+          "HN00763"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN03891",
+          "HN03574",
+          "HN04244",
+          "HN00763"
+        ]
+      }
+    ]
+  },
+  "SB-HD0534": {
+    "why": "Same text as SB-HD0533 (Bukhari 533-534 split in two records): «ونافع مولى عبد الله بن عمر، عن عبد الله بن عمر، أنهما حدثاه»; Nafi''s route was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN04506",
+          "HN03891",
+          "HN03574",
+          "HN04244",
+          "HN00763"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN03891",
+          "HN03574",
+          "HN04244",
+          "HN00763"
+        ]
+      }
+    ]
+  },
+  "SB-HD0622": {
+    "why": "«قال: عبيد الله حدثنا، عن القاسم بن محمد، عن عائشة، وعن نافع، عن ابن عمر»: Ubaydullah's second route, parallel to the first; it was stored only as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN01598",
+          "HN05421",
+          "HN02484",
+          "HN00927"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN05421",
+          "HN02484",
+          "HN00927"
+        ]
+      }
+    ]
+  },
+  "SB-HD0656": {
+    "why": "«وقال ابن أبي مريم: أخبرنا يحيى بن أيوب، حدثني حميد، حدثني أنس»: al-Bukhari cites Ibn Abi Maryam; the stored route cited Yahya ibn Ayyub directly (partial) and dropped Ibn Abi Maryam.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN02531",
+          "HN08213",
+          "HN03284"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD0974": {
+    "why": "«وعن أيوب، عن حفصة بنحوه»: Hammad's second route, with Ayyub named again; it was stored only as a corroboration. It stops at Hafsa as the text does («بنحوه»).",
+    "routes": [
+      {
+        "path": [
+          "HN07882",
+          "HN07016",
+          "HN00746",
+          "HN02491",
+          "HN04924"
+        ]
+      },
+      {
+        "path": [
+          "HN02453",
+          "HN00746",
+          "HN02491",
+          "HN04924"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD1077": {
+    "why": "«عن ربيعة بن عبد الله بن الهدير التيمي، قال أبو بكر: وكان ربيعة من خيار الناس، عما حضر ربيعة من عمر بن الخطاب»: Rabi'a reports what he witnessed from Umar; the stored route stopped at Rabi'a. «وزاد نافع، عن ابن عمر» stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN02895",
+          "HN05530",
+          "HN00122",
+          "HN05223",
+          "HN08060",
+          "HN00890"
+        ]
+      }
+    ]
+  },
+  "SB-HD1475": {
+    "why": "«وزاد عبد الله بن صالح، حدثني الليث، حدثني ابن أبي جعفر: فيشفع ...»: an addition on the chain of Bukhari 1474 (SB-HD1474) that al-Bukhari cites from Abdullah ibn Salih; the stored route cited al-Layth directly (al-Layth died before al-Bukhari was born) and dropped Abdullah ibn Salih. The upper part is not restated here, so the route stops at Ibn Abi Ja'far (partial). Mu'alla's citation after the text («وقال معلى ... عن النبي ﷺ في المسألة») stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN05362",
+          "HN06641",
+          "HN04864"
+        ],
+        "muallaq": true,
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD1700": {
+    "why": "«أنها أخبرته أن زياد بن أبي سفيان كتب إلى عائشة: إن عبد الله بن عباس قال ... قالت عمرة: فقالت عائشة: ليس كما قال ابن عباس، أنا فتلت قلائد هدي رسول الله ﷺ بيدي»: Amra heard Aisha; the stored route drew Amra as hearing Ziyad (whose letter, quoting Ibn Abbas, went to Aisha) and dropped Aisha. Ziyad and Ibn Abbas are kept as named in the story.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN06058",
+          "HN04632",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN03061",
+        "converges_on": "HN04883",
+        "kind": "in_matn"
+      },
+      {
+        "narrator": "HN04883",
+        "converges_on": null,
+        "kind": "in_matn"
+      }
+    ]
+  },
+  "SB-HD1741": {
+    "why": "«أخبرني عبد الرحمن بن أبي بكرة، عن أبي بكرة، ورجل أفضل في نفسي من عبد الرحمن حميد بن عبد الرحمن، عن أبي بكرة»: Ibn Sirin's second source, Humayd ibn Abd al-Rahman, was stored only as a matn mention.",
+    "routes": [
+      {
+        "path": [
+          "HN07929",
+          "HN04270",
+          "HN07016",
+          "HN06473",
+          "HN05231",
+          "HN05060"
+        ]
+      },
+      {
+        "path": [
+          "HN07929",
+          "HN02540",
+          "HN07016",
+          "HN06473",
+          "HN05231",
+          "HN05060"
+        ]
+      }
+    ]
+  },
+  "SB-HD1918": {
+    "why": "«عن عبيد الله، عن نافع، عن ابن عمر، والقاسم بن محمد، عن عائشة»: Ubaydullah's second route, parallel to the first (SB-HD0622 gives the same chain with «وعن نافع» explicit); it was stored only as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN05421",
+          "HN02484",
+          "HN05315"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN01598",
+          "HN05421",
+          "HN02484",
+          "HN05315"
+        ]
+      }
+    ]
+  },
+  "SB-HD1919": {
+    "why": "Same text as SB-HD1918 (Bukhari 1918-1919 split in two records): «عن نافع، عن ابن عمر، والقاسم بن محمد، عن عائشة»; Ubaydullah's second route was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN05421",
+          "HN02484",
+          "HN05315"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN01598",
+          "HN05421",
+          "HN02484",
+          "HN05315"
+        ]
+      }
+    ]
+  },
+  "SB-HD1997": {
+    "why": "«عن الزهري، عن عروة، عن عائشة، وعن سالم، عن ابن عمر، قالا»: al-Zuhri's second route, parallel to the first; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN05001",
+          "HN03795",
+          "HN06904",
+          "HN06879"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN03194",
+          "HN07272",
+          "HN05001",
+          "HN03795",
+          "HN06904",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "SB-HD1998": {
+    "why": "Same text as SB-HD1997 (Bukhari 1997-1998 split in two records): «وعن سالم، عن ابن عمر، قالا»; al-Zuhri's second route was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN05001",
+          "HN03795",
+          "HN06904",
+          "HN06879"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN03194",
+          "HN07272",
+          "HN05001",
+          "HN03795",
+          "HN06904",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "SB-HD2297": {
+    "why": "«وقال أبو صالح: حدثني عبد الله، عن يونس، عن الزهري، قال: أخبرني عروة بن الزبير أن عائشة قالت: لم أعقل أبوي قط ...»: al-Bukhari's mu'allaq, which carries the long text; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN05688",
+          "HN06641",
+          "HN08297"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN08621",
+          "HN04716",
+          "HN03599"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD2494": {
+    "why": "«أخبرني عروة، أنه سأل عائشة. وقال الليث: حدثني يونس، عن ابن شهاب، قال: أخبرني عروة بن الزبير أنه سأل عائشة عن قول الله تعالى ...»: al-Bukhari's mu'allaq, which carries the text; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN03891",
+          "HN00823",
+          "HN04581"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN08621",
+          "HN06641"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD2505": {
+    "why": "«أخبرنا عبد الملك بن جريج، عن عطاء، عن جابر، وعن طاوس، عن ابن عباس»: Ibn Jurayj's second route, parallel to the first; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN05625",
+          "HN05223",
+          "HN02491",
+          "HN06855"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN04002",
+          "HN05223",
+          "HN02491",
+          "HN06855"
+        ]
+      }
+    ]
+  },
+  "SB-HD2506": {
+    "why": "Same text as SB-HD2505 (Bukhari 2505-2506 split in two records): «وعن طاوس، عن ابن عباس»; Ibn Jurayj's second route was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN05625",
+          "HN05223",
+          "HN02491",
+          "HN06855"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN04002",
+          "HN05223",
+          "HN02491",
+          "HN06855"
+        ]
+      }
+    ]
+  },
+  "SB-HD2543": {
+    "why": "«وحدثني ابن سلام، أخبرنا جرير بن عبد الحميد، عن المغيرة، عن الحارث، عن أبي زرعة، عن أبي هريرة، وعن عمارة، عن أبي زرعة، عن أبي هريرة»: al-Bukhari's second chain, which carries the text, with Jarir's two routes (Jarir already hears Umara in the first chain); it was stored only as corroborations.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN00181",
+          "HN05866",
+          "HN02122",
+          "HN03036"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN00181",
+          "HN01229",
+          "HN01675",
+          "HN02122",
+          "HN06995"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN00181",
+          "HN05866",
+          "HN02122",
+          "HN06995"
+        ]
+      }
+    ]
+  },
+  "SB-HD2913": {
+    "why": "«حدثنا موسى بن إسماعيل، حدثنا إبراهيم بن سعد، أخبرنا ابن شهاب، عن سنان بن أبي سنان الدؤلي، أن جابر بن عبد الله أخبره»: al-Bukhari's second chain, which carries the text; it was stored only as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN03653",
+          "HN07272",
+          "HN03801",
+          "HN01382"
+        ]
+      },
+      {
+        "path": [
+          "HN02069",
+          "HN04903",
+          "HN07272",
+          "HN03801",
+          "HN01382"
+        ]
+      },
+      {
+        "path": [
+          "HN02069",
+          "HN03653",
+          "HN07272",
+          "HN00823",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SB-HD3025": {
+    "why": "«وقال موسى بن عقبة، حدثني سالم أبو النضر، كنت كاتبا لعمر بن عبيد الله فأتاه كتاب عبد الله بن أبي أوفى»: al-Bukhari cites Musa ibn Uqba; the stored route cited Salim directly and dropped Musa. Salim had Ibn Abi Awfa's letter as its scribe.",
+    "routes": [
+      {
+        "path": [
+          "HN04622",
+          "HN03181",
+          "HN07756"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD3226": {
+    "why": "«أن زيد بن خالد الجهني حدثه، ومع بسر بن سعيد عبيد الله الخولاني ... حدثهما زيد بن خالد، أن أبا طلحة حدثه، أن النبي ﷺ قال»: Zayd had it from Abu Talha; the stored route stopped at Zayd. Ubaydullah al-Khawlani heard Zayd with Busr but is on no chain to al-Bukhari, and stays as named.",
+    "routes": [
+      {
+        "path": [
+          "HN03142",
+          "HN03137",
+          "HN01848",
+          "HN01951",
+          "HN06080",
+          "HN05147",
+          "HN00452"
+        ]
+      }
+    ]
+  },
+  "SB-HD3287": {
+    "why": "«حدثنا سليمان بن حرب، حدثنا شعبة، عن مغيرة، وقال: الذي أجاره الله على لسان نبيه ﷺ يعني عمارا»: al-Bukhari's second chain, stored only as matn mentions; it stops at al-Mughira because the text gives only Shu'ba's wording on the same chain.",
+    "routes": [
+      {
+        "path": [
+          "HN06271",
+          "HN05715",
+          "HN00902",
+          "HN01675",
+          "HN00982",
+          "HN06661"
+        ]
+      },
+      {
+        "path": [
+          "HN01675",
+          "HN03795",
+          "HN03579"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD3299": {
+    "why": "«وقال عبد الرزاق، عن معمر: فرآني أبو لبابة أو زيد بن الخطاب، وتابعه يونس ... وقال صالح ...: عن الزهري، عن سالم، عن ابن عمر: رآني أبو لبابة وزيد بن الخطاب»: wording notes on Bukhari 3297-3298 (al-Zuhri ← Salim ← Ibn Umar). The stored route drew Ma'mar as hearing Abu Lubaba and Abu Lubaba as hearing Zayd ibn al-Khattab; they are the men in the story (with Ma'mar's «أو»). Ma'mar's note stops at Ma'mar (partial); the «تابعه» and «وقال» corroborations stay.",
+    "routes": [
+      {
+        "path": [
+          "HN07633",
+          "HN04533"
+        ],
+        "muallaq": true,
+        "partial": true
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN01906",
+        "converges_on": null,
+        "kind": "in_matn"
+      },
+      {
+        "narrator": "HN03128",
+        "converges_on": null,
+        "kind": "in_matn"
+      }
+    ]
+  },
+  "SB-HD3657": {
+    "why": "«قالا: حدثنا وهيب، عن أيوب، وقال: لو كنت متخذا خليلا ... حدثنا قتيبة، حدثنا عبد الوهاب، عن أيوب مثله»: the record continues the chain of Bukhari 3656 (SB-HD3656: Ayyub ← Ikrima ← Ibn Abbas) and gives only its lower part, so all three routes stop at Ayyub (partial); Qutayba's route was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN00746",
+          "HN08186",
+          "HN07625"
+        ],
+        "partial": true
+      },
+      {
+        "path": [
+          "HN00746",
+          "HN08186",
+          "HN07721"
+        ],
+        "partial": true
+      },
+      {
+        "path": [
+          "HN00746",
+          "HN05280",
+          "HN06460"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD3752": {
+    "why": "«عن معمر، عن الزهري، عن أنس، وقال عبد الرزاق: أخبرنا معمر، عن الزهري، أخبرني أنس، قال: لم يكن أحد أشبه بالنبي ﷺ ...»: al-Bukhari's mu'allaq, which carries the text; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN07272",
+          "HN07633",
+          "HN08060",
+          "HN00890"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN07272",
+          "HN07633",
+          "HN04533"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD3859": {
+    "why": "«قال: سمعت أبي، قال: سألت مسروقا ... فقال: حدثني أبوك يعني عبد الله»: Abd al-Rahman heard it from Masruq, who heard Ibn Mas'ud; the stored route stopped at Abd al-Rahman and dropped Masruq.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN07430",
+          "HN04428",
+          "HN07642",
+          "HN07433",
+          "HN02484",
+          "HN05390"
+        ]
+      }
+    ]
+  },
+  "SB-HD4108": {
+    "why": "«عن معمر، عن الزهري، عن سالم، عن ابن عمر، قال: وأخبرني ابن طاوس، عن عكرمة بن خالد، عن ابن عمر، قال: دخلت على حفصة ...»: Ma'mar's second route, parallel to the first, which carries the story; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN03194",
+          "HN07272",
+          "HN07633",
+          "HN08060",
+          "HN00890"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN05699",
+          "HN04871",
+          "HN07633",
+          "HN08060",
+          "HN00890"
+        ]
+      }
+    ]
+  },
+  "SB-HD4283": {
+    "why": "«قال معمر، عن الزهري: أين تنزل غدا في حجته؟ ولم يقل يونس حجته، ولا زمن الفتح»: wording notes on the chain of Bukhari 4282 (SB-HD4282): Ma'mar's wording from al-Zuhri, and what Yunus did not say. The stored route drew al-Zuhri as hearing from Yunus, his own student. Ma'mar's note stops at al-Zuhri (partial); Yunus is a wording note on al-Zuhri.",
+    "routes": [
+      {
+        "path": [
+          "HN07272",
+          "HN07633"
+        ],
+        "muallaq": true,
+        "partial": true
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN08621",
+        "converges_on": "HN07272",
+        "kind": "wording_note"
+      }
+    ]
+  },
+  "SB-HD4407": {
+    "why": "«عن طارق بن شهاب: أن أناسا من اليهود قالوا ... فقال عمر: أية آية؟ ... فقال عمر: إني لأعلم أي مكان أنزلت»: Tariq reports Umar's answer; the stored route stopped at Tariq. Read as the parser reads a Companion who speaks in a short story.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN03992",
+          "HN06539",
+          "HN03436",
+          "HN07345"
+        ]
+      }
+    ]
+  },
+  "SB-HD4529": {
+    "why": "«ح حدثنا أبو معمر، حدثنا عبد الوارث، حدثنا يونس، عن الحسن: أن أخت معقل بن يسار طلقها زوجها ...»: the ح route, which carries the text, was stored only as corroborations; it stops at al-Hasan as the text does. «وقال إبراهيم: عن يونس، عن الحسن، حدثني معقل بن يسار» (a note on al-Hasan's hearing) stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN07624",
+          "HN01239",
+          "HN04133",
+          "HN05231",
+          "HN05390"
+        ]
+      },
+      {
+        "path": [
+          "HN01239",
+          "HN08616",
+          "HN05270",
+          "HN04978"
+        ]
+      }
+    ]
+  },
+  "SB-HD4620": {
+    "why": "«وزادني محمد البيكندي، عن أبي النعمان، قال: كنت ساقي القوم في منزل أبي طلحة ...»: al-Bukhari heard the longer text from al-Baykandi from Abu al-Nu'man; stored only as a matn mention. The chain above Abu al-Nu'man is not repeated, so the route stops there (partial).",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN02009",
+          "HN02491",
+          "HN06855"
+        ]
+      },
+      {
+        "path": [
+          "HN06855",
+          "HN06995"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD4711": {
+    "why": "«حدثنا الحميدي، حدثنا سفيان، وقال: أمر»: al-Bukhari's second chain, giving al-Humaydi's wording on the same chain; stored only as a matn mention; it stops at Sufyan (partial).",
+    "routes": [
+      {
+        "path": [
+          "HN04697",
+          "HN03825",
+          "HN07673",
+          "HN03443",
+          "HN05792"
+        ]
+      },
+      {
+        "path": [
+          "HN03443",
+          "HN04698"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD4727": {
+    "why": "«فقال: كذب عدو الله، حدثنا أبي بن كعب، عن رسول الله ﷺ»: Ibn Abbas heard it from Ubayy; the stored route stopped at Ibn Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN00396",
+          "HN04883",
+          "HN03307",
+          "HN06123",
+          "HN03443",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SB-HD4931": {
+    "why": "«حدثنا عبدة بن عبد الله، أخبرنا يحيى بن آدم، عن إسرائيل، عن منصور بهذا، وعن إسرائيل، عن الأعمش، عن إبراهيم، عن علقمة، عن عبد الله مثله»: Mansur's route says only «بهذا» (in SB-HD4930 Mansur has it from Ibrahim from Alqama); the stored route drew Mansur as hearing Alqama directly ('attested'). It now stops at Mansur (partial). The «تابعه» and «وقال» variants stay corroborations.",
+    "routes": [
+      {
+        "path": [
+          "HN07673",
+          "HN00982",
+          "HN08192",
+          "HN05290"
+        ],
+        "partial": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN05715",
+          "HN00902",
+          "HN03629",
+          "HN00982",
+          "HN08192",
+          "HN05290"
+        ]
+      }
+    ]
+  },
+  "SB-HD5274": {
+    "why": "«عن عكرمة: أن أخت عبد الله بن أبي بهذا ... وقال إبراهيم بن طهمان، عن خالد، عن عكرمة، عن النبي ﷺ: وطلقها»: this is Ikrima's mursal version (al-Bukhari notes on 5273 «لا يتابع فيه عن ابن عباس»); the stored route carried an inherited hop Ikrima → Ibn Abbas that this text does not state. Ibrahim ibn Tahman (on no route and in no corroboration) is a corroboration of Khalid.",
+    "routes": [
+      {
+        "path": [
+          "HN05703",
+          "HN02682",
+          "HN02663",
+          "HN00948"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN00833",
+        "converges_on": "HN02682",
+        "kind": "corroboration"
+      }
+    ]
+  },
+  "SB-HD5450": {
+    "why": "«عن الجعد أبي عثمان، عن أنس. ح وعن هشام، عن محمد، عن أنس، وعن سنان أبي ربيعة، عن أنس»: Hammad's third route, parallel to the first; it was stored only as a corroboration. The Hisham route is kept as stored.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN02129",
+          "HN02491",
+          "HN01477"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN07016",
+          "HN08042",
+          "HN02491",
+          "HN01477"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN03654",
+          "HN02491",
+          "HN01477"
+        ]
+      }
+    ]
+  },
+  "SB-HD5687": {
+    "why": "«فعاده ابن أبي عتيق، فقال لنا: ... فإن عائشة حدثتني أنها سمعت النبي ﷺ»: Khalid ibn Sa'd had it from Ibn Abi Atiq, who heard Aisha; the stored route stopped at Khalid.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05046",
+          "HN02652",
+          "HN07673",
+          "HN00982",
+          "HN05437",
+          "HN05049"
+        ]
+      }
+    ]
+  },
+  "SB-HD5719": {
+    "why": "«وقال عباد بن منصور، عن أيوب، عن أبي قلابة، عن أنس بن مالك، قال: أذن رسول الله ﷺ لأهل بيت من الأنصار أن يرقوا ...»: al-Bukhari's mu'allaq, which carries the Prophetic text; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN02491",
+          "HN06855"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN04147"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD5720": {
+    "why": "«وقال عباد بن منصور، عن أيوب، عن أبي قلابة، عن أنس بن مالك، قال: أذن رسول الله ﷺ لأهل بيت من الأنصار أن يرقوا ...»: al-Bukhari's mu'allaq, which carries the Prophetic text; it was stored only as a corroboration. (Same text as SB-HD5719; Bukhari 5719-5721 split in three records.)",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN02491",
+          "HN06855"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN04147"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD5721": {
+    "why": "«وقال عباد بن منصور، عن أيوب، عن أبي قلابة، عن أنس بن مالك، قال: أذن رسول الله ﷺ لأهل بيت من الأنصار أن يرقوا ...»: al-Bukhari's mu'allaq, which carries the Prophetic text; it was stored only as a corroboration. (Same text as SB-HD5719; Bukhari 5719-5721 split in three records.)",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN02491",
+          "HN06855"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN04147"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD6161": {
+    "why": "«حدثنا حماد، عن ثابت البناني، عن أنس بن مالك، وأيوب، عن أبي قلابة، عن أنس بن مالك»: Hammad's second route (Ayyub); it was stored only as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN02009",
+          "HN02491",
+          "HN07426"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN02491",
+          "HN07426"
+        ]
+      }
+    ]
+  },
+  "SB-HD6210": {
+    "why": "«حدثنا حماد، عن ثابت، عن أنس، وأيوب، عن أبي قلابة، عن أنس»: as SB-HD6161; Hammad's second route was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN02009",
+          "HN02491",
+          "HN03579"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN00746",
+          "HN02491",
+          "HN03579"
+        ]
+      }
+    ]
+  },
+  "SB-HD6825": {
+    "why": "«عن ابن شهاب، عن ابن المسيب، وأبي سلمة، أن أبا هريرة قال»: Abu Salama's route (beside Ibn al-Musayyib's) was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN03299",
+          "HN07272",
+          "HN04352",
+          "HN06641",
+          "HN03391"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN04903",
+          "HN07272",
+          "HN04352",
+          "HN06641",
+          "HN03391"
+        ]
+      }
+    ]
+  },
+  "SB-HD6880": {
+    "why": "«وقال عبد الله بن رجاء حدثنا حرب، عن يحيى، حدثنا أبو سلمة، حدثنا أبو هريرة، أنه عام فتح مكة قتلت خزاعة رجلا ...»: al-Bukhari's mu'allaq, which carries the full text; it was stored only as a corroboration. «وتابعه عبيد الله عن شيبان» stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN04903",
+          "HN08208",
+          "HN03839",
+          "HN01548"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN04903",
+          "HN08208",
+          "HN02335",
+          "HN04806"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD7367": {
+    "why": "«عن ابن جريج، قال عطاء، قال جابر، قال أبو عبد الله: وقال محمد بن بكر البرساني، حدثنا ابن جريج، قال: أخبرني عطاء، سمعت جابر بن عبد الله ... قال: أهللنا ...»: al-Bukhari's mu'allaq, which carries the text; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN05625",
+          "HN05223",
+          "HN07660"
+        ]
+      },
+      {
+        "path": [
+          "HN02069",
+          "HN05625",
+          "HN05223",
+          "HN06886"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD7425": {
+    "why": "«وقال الليث، حدثني عبد الرحمن بن خالد، عن ابن شهاب، عن ابن السباق، أن زيد بن ثابت حدثه، قال: أرسل إلي أبو بكر ... حدثنا يحيى بن بكير، حدثنا الليث، عن يونس بهذا»: al-Layth's mu'allaq carries the text, and al-Bukhari's further chain (Yahya ibn Bukayr) stops at Yunus («بهذا»); both were stored only as corroborations.",
+    "routes": [
+      {
+        "path": [
+          "HN03131",
+          "HN05319",
+          "HN07272",
+          "HN00823",
+          "HN07721"
+        ]
+      },
+      {
+        "path": [
+          "HN03131",
+          "HN05319",
+          "HN07272",
+          "HN04352",
+          "HN06641"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN08621",
+          "HN06641",
+          "HN08297"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD7478": {
+    "why": "«فمر بهما أبي بن كعب الأنصاري، فدعاه ابن عباس فقال: ... هل سمعت رسول الله ﷺ يذكر شأنه؟ قال: نعم، إني سمعت رسول الله ﷺ يقول»: Ibn Abbas had it from Ubayy; the stored route stopped at Ibn Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN00396",
+          "HN04883",
+          "HN05409",
+          "HN07272",
+          "HN04457",
+          "HN06067",
+          "HN05060"
+        ]
+      }
+    ]
+  },
+  "SB-HD7531": {
+    "why": "«وقال محمد، حدثنا أبو عامر العقدي، حدثنا شعبة، عن إسماعيل بن أبي خالد، عن الشعبي، عن مسروق، عن عائشة، قالت: من حدثك ...»: al-Bukhari's mu'allaq, which carries the full text; it was stored only as a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN07430",
+          "HN04099",
+          "HN00989",
+          "HN03436",
+          "HN07345"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN07430",
+          "HN04099",
+          "HN00989",
+          "HN03795",
+          "HN05231",
+          "HN07345"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SD-HD0037": {
+    "why": "«أن شييم بن بيتان أخبره بهذا الحديث أيضا، عن أبي سالم الجيشاني، عن عبد الله بن عمرو»: «بهذا الحديث» refers to the text of SD-HD0036, and the chain to Abdullah ibn Amr is stated; the stored route stopped at Shuyaym (partial) with the rest as wording notes.",
+    "routes": [
+      {
+        "path": [
+          "HN04980",
+          "HN03445",
+          "HN03846",
+          "HN06275",
+          "HN01681",
+          "HN08411"
+        ]
+      }
+    ]
+  },
+  "SD-HD0343": {
+    "why": "«وهذا حديث محمد بن سلمة، عن محمد بن إسحاق، عن محمد بن إبراهيم، عن أبي سلمة بن عبد الرحمن، قال أبو داود: قال يزيد، وعبد العزيز في حديثهما: عن أبي سلمة بن عبد الرحمن، وأبي أمامة بن سهل، عن أبي سعيد الخدري، وأبي هريرة، قالا: قال رسول الله ﷺ»: Yazid's and Abd al-Aziz's routes (through Muhammad ibn Salama) go on through Abu Salama and Abu Umama to Abu Sa'id and Abu Hurayra; the stored routes stopped at Abu Salama. Hammad's route is kept as the text gives it.",
+    "routes": [
+      {
+        "path": [
+          "HN03260",
+          "HN04903",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN08411"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN04903",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN08411"
+        ]
+      },
+      {
+        "path": [
+          "HN03260",
+          "HN00543",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN08411"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN00543",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN08411"
+        ]
+      },
+      {
+        "path": [
+          "HN03260",
+          "HN04903",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN04595"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN04903",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN04595"
+        ]
+      },
+      {
+        "path": [
+          "HN03260",
+          "HN00543",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN04595"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN00543",
+          "HN06796",
+          "HN06811",
+          "HN06997",
+          "HN04595"
+        ]
+      },
+      {
+        "path": [
+          "HN04903",
+          "HN06796",
+          "HN06811",
+          "HN02492",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SD-HD0383": {
+    "why": "«عن أم ولد لإبراهيم بن عبد الرحمن بن عوف، أنها سألت أم سلمة ... فقالت أم سلمة: قال رسول الله ﷺ»: the questioner is the transmitter and Umm Salama the source; the stored route stopped at the unnamed woman.",
+    "routes": [
+      {
+        "path": [
+          "HN08101",
+          "HN01131",
+          "HN06796",
+          "HN07199",
+          "HN06659",
+          "HN05085"
+        ]
+      }
+    ]
+  },
+  "SD-HD0394": {
+    "why": "«أن ابن شهاب أخبره أن عمر بن عبد العزيز كان قاعدا على المنبر ... فقال عروة: سمعت بشير بن أبي مسعود يقول: سمعت أبا مسعود الأنصاري يقول: سمعت رسول الله ﷺ»: al-Zuhri was present when Urwa gave his chain; the stored route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN05680",
+          "HN01896",
+          "HN05594",
+          "HN07272",
+          "HN00530",
+          "HN05147",
+          "HN06996"
+        ]
+      }
+    ]
+  },
+  "SD-HD0497": {
+    "why": "«حدثني معاذ بن عبد الله بن خبيب الجهني، قال: دخلنا عليه، فقال لامرأته: متى يصلي الصبي؟ فقالت: كان رجل منا يذكر عن رسول الله ﷺ»: Mu'adh asked his wife and she gave the report (from an unnamed man); the stored route stopped at Mu'adh.",
+    "routes": [
+      {
+        "path": [
+          "HN01818",
+          "HN07557",
+          "HN08047",
+          "HN05147",
+          "HN03586"
+        ]
+      }
+    ]
+  },
+  "SD-HD0702": {
+    "why": "«ح وحدثنا عبد السلام بن مطهر، وابن كثير المعنى، أن سليمان بن المغيرة أخبرهم»: Muhammad ibn Kathir's route (beside Abd al-Salam's) was dropped. The other two routes are kept as stored (Shu'ba joined at Humayd ibn Hilal).",
+    "routes": [
+      {
+        "path": [
+          "HN02187",
+          "HN04709",
+          "HN02553",
+          "HN03795",
+          "HN02438"
+        ]
+      },
+      {
+        "path": [
+          "HN02187",
+          "HN04709",
+          "HN02553",
+          "HN03570",
+          "HN04544"
+        ]
+      },
+      {
+        "path": [
+          "HN02187",
+          "HN04709",
+          "HN02553",
+          "HN03570",
+          "HN07248"
+        ]
+      }
+    ]
+  },
+  "SD-HD0723": {
+    "why": "«كنت غلاما لا أعقل صلاة أبي، قال: فحدثني وائل بن علقمة، عن أبي وائل بن حجر»: Abd al-Jabbar heard it through the man the source tags as Alqama ibn Wa'il; the stored route drew him as hearing his father directly, which he denies.",
+    "routes": [
+      {
+        "path": [
+          "HN08111",
+          "HN05718",
+          "HN04219",
+          "HN06901",
+          "HN05270",
+          "HN05422"
+        ]
+      }
+    ]
+  },
+  "SD-HD0773": {
+    "why": "«حدثنا قتيبة بن سعيد، وسعيد بن عبد الجبار، نحوه، قال قتيبة: حدثنا رفاعة بن يحيى ... عن عم أبيه معاذ بن رفاعة بن رافع، عن أبيه»: Qutayba's chain is given in full; the stored routes stopped at the two teachers (partial). Sa'id ibn Abd al-Jabbar's chain is not given («نحوه»), so his route stays partial.",
+    "routes": [
+      {
+        "path": [
+          "HN02942",
+          "HN07551",
+          "HN02946",
+          "HN06460"
+        ]
+      },
+      {
+        "path": [
+          "HN03351"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SD-HD4229": {
+    "why": "«رأيت على الصلت بن عبد الله بن نوفل ... خاتما ... فقلت: ما هذا؟ قال: رأيت ابن عباس يلبس خاتمه هكذا»: Ibn Ishaq had it from al-Salt; the stored route drew Ibn Ishaq as seeing Ibn Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN01474",
+          "HN06811",
+          "HN08606",
+          "HN04836"
+        ]
+      }
+    ]
+  },
+  "SD-HD4564": {
+    "why": "«وجدت في كتابي عن شيبان ولم أسمعه منه، فحدثناه أبو بكر صاحب لنا ثقة، قال: حدثنا شيبان»: Abu Dawud heard it through Abu Bakr; the stored route had him hear Shayban, which he denies.",
+    "routes": [
+      {
+        "path": [
+          "HN04980",
+          "HN03815",
+          "HN06144",
+          "HN03631",
+          "HN06961",
+          "HN03840",
+          "HN00483"
+        ]
+      }
+    ]
+  },
+  "SD-HD5008": {
+    "why": "«أنه قرأ في أصل إسماعيل بن عياش، وحدثه محمد بن إسماعيل ابنه، قال: حدثني أبي»: two routes, Isma'il's book and his son's telling; the son's route was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN06086",
+          "HN00243",
+          "HN03785",
+          "HN03984",
+          "HN01050",
+          "HN03603"
+        ]
+      },
+      {
+        "path": [
+          "HN06086",
+          "HN00243",
+          "HN03785",
+          "HN03984",
+          "HN01050",
+          "HN06820",
+          "HN03603"
+        ]
+      }
+    ]
+  },
+  "SM-HD1011": {
+    "why": "«سمعت أبي، قال: سألت مسروقا ... فقال: حدثني أبوك يعني ابن مسعود»: as SB-HD3859; the stored routes stopped at Abd al-Rahman.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN07430",
+          "HN04428",
+          "HN07642",
+          "HN07433",
+          "HN02484",
+          "HN03394"
+        ]
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN07430",
+          "HN04428",
+          "HN07642",
+          "HN07433",
+          "HN02484",
+          "HN05390"
+        ]
+      }
+    ]
+  },
+  "SM-HD1356": {
+    "why": "«قال مسلم: وحدثت عن يحيى بن حسان، ويونس المؤدب، وغيرهما، قالوا: حدثنا عبد الواحد بن زياد»: Muslim was told it from Yahya ibn Hassan and Yunus al-Mu'addib; the stored route cited Abd al-Wahid directly (partial).",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN00181",
+          "HN05866",
+          "HN05260",
+          "HN08250"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN00181",
+          "HN05866",
+          "HN05260",
+          "HN08617"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SM-HD2888": {
+    "why": "«فنهاه أبان بن عثمان، وأمره أن يضمدها بالصبر، وحدث عن عثمان بن عفان عن النبي ﷺ»: Nubayh had it from Aban; the stored route drew Nubayh as hearing Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN05543",
+          "HN00017",
+          "HN07872",
+          "HN00774",
+          "HN05270",
+          "HN04548",
+          "HN00927"
+        ]
+      }
+    ]
+  },
+  "SM-HD5965": {
+    "why": "«قال مسلم: وحدثت عن أبي أسامة، وممن روى ذلك عنه إبراهيم بن سعيد الجوهري، حدثنا أبو أسامة»: Muslim cites al-Jawhari's chain; the stored route cited Abu Usama directly (partial) and dropped al-Jawhari.",
+    "routes": [
+      {
+        "path": [
+          "HN05021",
+          "HN04108",
+          "HN01840",
+          "HN02484",
+          "HN00824"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SM-HD7142": {
+    "why": "«قال: فحدثت بذلك النعمان بن أبي عياش، فقال: سمعت أبا سعيد الخدري يقول»: continuation of Muslim 2830 (SM-HD7141), the speaker being Abu Hazim (untagged here); the stored route cited Abu Sa'id directly and dropped al-Nu'man.",
+    "routes": [
+      {
+        "path": [
+          "HN03260",
+          "HN01730"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SM-HD7356": {
+    "why": "«قال ابن شهاب: وأخبرني عمر بن ثابت الأنصاري، أنه أخبره بعض أصحاب رسول الله ﷺ»: continuation record; the stored route cited Umar ibn Thabit directly and dropped Ibn Shihab.",
+    "routes": [
+      {
+        "path": [
+          "HN01131",
+          "HN05924",
+          "HN07272"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SN-HD0042": {
+    "why": "«ليس أبو عبيدة ذكره ولكن عبد الرحمن بن الأسود، عن أبيه، أنه سمع عبد الله»: as IM-HD0314; Abd al-Rahman ibn al-Aswad was dropped.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN01146",
+          "HN04299",
+          "HN06155",
+          "HN03044",
+          "HN01548",
+          "HN00448"
+        ]
+      }
+    ]
+  },
+  "SN-HD0462": {
+    "why": "«عن ابن محيريز، أن رجلا من بني كنانة يدعى المخدجي ... قال المخدجي: فرحت إلى عبادة بن الصامت ... فقال عبادة: ... سمعت رسول الله ﷺ»: Ibn Muhayriz tells al-Mukhdaji's account; the stored route drew Ibn Muhayriz as hearing Ubada.",
+    "routes": [
+      {
+        "path": [
+          "HN04153",
+          "HN01627",
+          "HN05071",
+          "HN07319",
+          "HN08272",
+          "HN06659",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SN-HD2390": {
+    "why": "«وفيما قرأ علينا أحمد بن منيع، قال: حدثنا هشيم، قال: أنبأنا حصين، ومغيرة»: al-Nasa'i heard it read by Ahmad ibn Mani'; the stored routes cited Hushaym directly as mu'allaq (partial).",
+    "routes": [
+      {
+        "path": [
+          "HN04980",
+          "HN06715",
+          "HN02395",
+          "HN08062",
+          "HN00494"
+        ]
+      },
+      {
+        "path": [
+          "HN04980",
+          "HN06715",
+          "HN01675",
+          "HN08062",
+          "HN00494"
+        ]
+      }
+    ]
+  },
+  "SN-HD2722": {
+    "why": "«أن رجلا من بني تغلب يقال له الصبي بن معبد ... فقال الصبي: ... حتى لقيت عمر بن الخطاب فذكرت ذلك له، فقال: هديت لسنة نبيك ﷺ ... قال شقيق: وكنت أختلف أنا ومسروق بن الأجدع إلى الصبي بن معبد نستذكره»: Shaqiq had it from al-Subayy, who had it from Umar; the stored routes stopped at Shaqiq.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN03902",
+          "HN03825",
+          "HN06715",
+          "HN01302",
+          "HN05223",
+          "HN03803",
+          "HN06038"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN03902",
+          "HN03825",
+          "HN06715",
+          "HN01302",
+          "HN05223",
+          "HN02304",
+          "HN00802"
+        ]
+      }
+    ]
+  },
+  "SN-HD3313": {
+    "why": "«كتبنا إلى إبراهيم بن يزيد النخعي نسأله ... وكان في كتابه أن أبا الشعثاء المحاربي حدثنا أن عائشة حدثته»: Qatada had it by letter from Ibrahim; the stored route drew Qatada as hearing Abu al-Sha'tha'.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN03542",
+          "HN00902",
+          "HN06458",
+          "HN03281",
+          "HN08418",
+          "HN07105"
+        ]
+      }
+    ]
+  },
+  "SN-HD4860": {
+    "why": "«عن الزهري، قال: جاءني أبو بكر بن حزم بكتاب في رقعة من أدم عن رسول الله ﷺ»: al-Zuhri received the document from Abu Bakr ibn Hazm; the stored route stopped at al-Zuhri.",
+    "routes": [
+      {
+        "path": [
+          "HN00133",
+          "HN07272",
+          "HN03362",
+          "HN07407",
+          "HN00467"
+        ]
+      }
+    ]
+  },
+  "SN-HD4943": {
+    "why": "«قال: وسمعت سليمان بن يسار يزعم أنه سمع عمرة تقول: سمعت عائشة»: continuation of Nasa'i 4938 (SN-HD4942); the stored route cited Aisha directly and dropped Sulayman and Amra.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN06058",
+          "HN03634"
+        ],
+        "muallaq": true
+      }
+    ]
   }
 }
