@@ -47,18 +47,26 @@
     </div>
 
     <section class="tab on" id="tab-verify">
-      <h2>May this be quoted as a hadith?</h2>
-      <p class="lede">Paste a quotation an AI gave you, in Arabic or English. ISNAD looks for its exact wording in 34,457 reports from the six canonical collections, then checks that the report's chain resolves in the graph. No model is involved.</p>
-      <textarea id="quote" rows="5" placeholder="e.g. The reward of deeds depends upon the intentions…"></textarea>
-      <div class="chips" id="samples"></div>
+      <h2>Is this quotation really in the hadith books?</h2>
+      <p class="lede">Paste a quotation an AI gave you. ISNAD looks for its exact wording in 34,457 reports of the six canonical collections, shows where it is recorded and the chain that carries it, and highlights any words that were added or changed. No AI model is involved.</p>
+      <label class="sr-only" for="quote">Quotation to check</label>
+      <textarea id="quote" rows="5" placeholder="Paste the hadith text here, in Arabic or English…"></textarea>
+      <div class="coverage-note">Arabic: all six books. English: Sahih al-Bukhari and Sunan Abi Dawud only (the translations in the source data); for the other four books, paste the Arabic.</div>
+      <div class="chips" id="samples" aria-label="Examples"></div>
       <button class="primary" id="verify-btn" disabled>Relate is indexing the texts…</button>
-      <div id="verdict"></div>
+      <div id="verdict" aria-live="polite"></div>
+      <div class="how" id="how">
+        <div class="how-step"><b>1</b><span><strong>Find.</strong> Relate's fulltext index finds the closest stored reports.</span></div>
+        <div class="how-step"><b>2</b><span><strong>Align.</strong> The quotation is compared with each one word by word.</span></div>
+        <div class="how-step"><b>3</b><span><strong>Prove.</strong> The report's chain is walked in the graph, narrator by narrator.</span></div>
+        <p class="how-note">The check is about wording and source, not authenticity: being in a collection is not a grading. "Not found" means not found in these six books, never "fabricated".</p>
+      </div>
     </section>
 
     <section class="tab" id="tab-explore">
       <h2>Trace a report</h2>
       <div class="search">
-        <input id="report-q" placeholder="bukhari 1 · muslim 4927 · tirmidhi 1647" />
+        <input id="report-q" placeholder="bukhari 1 · muslim 1907a · tirmidhi 1647" />
         <button id="report-go">Trace</button>
       </div>
       <div class="chips" id="featured"></div>
@@ -85,9 +93,11 @@
       <p>An <em>isnad</em> is a chain of transmission: who heard a report from whom, back to its source. For twelve centuries hadith critics have checked these chains: were the transmitters reliable, could they have met, does the report travel by more than one route? ISNAD puts that discipline into a graph and turns it on a modern problem: language models that quote sayings no collection contains.</p>
       <p>The graph lives in one <a href="https://relatedb.ai">Relate</a> store. In this page, Relate's WebAssembly build holds 6,786 narrators, 30K teacher→student links and 34,457 reports in memory, and every panel asks it Cypher.</p>
       <h3>What ISNAD does not do</h3>
-      <p>It does not grade hadith. Narrator grades are shown with the critic who gave them. Structural results (breadth, pivots, surgery) describe the recorded chains in six collections, not authenticity. "Not found" means not found in these collections, never "fabricated". Consult qualified scholars for religious questions.</p>
+      <p>It does not grade hadith. Finding a quotation in a collection is not a grading: al-Bukhari and Muslim set out to include only authentic reports, while the four Sunan hold authentic and weak ones. Narrator grades are shown with the critic who gave them and how surely the narrator was matched to that critic's entry. Structural results (breadth, pivots, surgery) describe the recorded chains in six collections, not authenticity. "Not found" means not found in these collections, never "fabricated". Consult qualified scholars for religious questions.</p>
+      <h3>Numbers and texts</h3>
+      <p>Reports are cited by the numbers used on <a href="https://sunnah.com" target="_blank" rel="noopener">sunnah.com</a>, matched to every one of the 34,457 reports by its Arabic text. For Sahih Muslim and Sunan an-Nasa'i the source data uses the Shamela numbering, which differs; that number is shown beside the citable one. English text is shown only where it was checked to belong to the same hadith.</p>
       <h3>Sources</h3>
-      <p>SemanticHadith KG v2 (Kamran et al.) for reports and chains; AR-Sanad (Ibn Hajar's <em>Taqrib</em>, al-Dhahabi's <em>al-Kashif</em>) for grades, dates, places and teacher lists. Inspired by "The Isnad Engine" in Michael Hunger's public Relate ideas collection. Code: <a href="https://github.com/Mohammad-Umar7/isnad">github.com/Mohammad-Umar7/isnad</a>.</p>
+      <p>SemanticHadith KG v2 (Kamran et al.) for reports and chains; AR-Sanad (Ibn Hajar's <em>Taqrib</em>, al-Dhahabi's <em>al-Kashif</em>) for grades, dates, places and teacher lists; sunnah.com for reference numbers only. Inspired by "The Isnad Engine" in Michael Hunger's public Relate ideas collection. Code: <a href="https://github.com/Mohammad-Umar7/isnad">github.com/Mohammad-Umar7/isnad</a>.</p>
     </section>
   </aside>
 
