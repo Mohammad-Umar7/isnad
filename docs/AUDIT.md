@@ -177,7 +177,7 @@ in different words are split across several small families.
   younger).
 * "I was told" (حُدِّثتُ) and a narrator's "or" are drawn as plain hops;
   some "with this isnad" records stay partial because no earlier record
-  names their convergence narrator (293 partial routes in all, each marked).
+  names their convergence narrator (245 partial routes in all, each marked).
 * Some long reports are split across families rather than merged.
 * Grades and dates come from AR-Sanad's extracts of the dictionaries; the
   audit checked them against the classical works from memory, not page by
@@ -271,13 +271,13 @@ What is left: most of the remaining flags are stories framed in the matn
 join (Sahih al-Bukhari 1918, 1919), and three known wrong hops: Tawus drawn as
 hearing Ja'far ibn Rabi'a in Sahih al-Bukhari 1444 (two mu'allaq citations
 merged), Ahmad hearing Ma'mar directly in Sunan Abi Dawud 27, and al-Sha'bi
-under Amr ibn Maymun in Sahih al-Bukhari 6404. 342 reports (about 1%) have
+under Amr ibn Maymun in Sahih al-Bukhari 6404. 446 reports (1.3%) have
 no chain at all because the source tagged none of their narrators.
 
 **Counts in the docs.** README and GRAPH_MODEL still gave the graph size
 from before the family rebuild (45,016 nodes); they now give the store's
-own count, printed by `build_store.py`: 46,583 nodes, 625,663
-relationships.
+own count, printed by `build_store.py`: 46,584 nodes, 660,781
+relationships (after the hand corrections and the report grades).
 
 ## 9. Hand corrections, the evening of 29 November
 
@@ -343,7 +343,7 @@ links still marked impossible are mostly the breaks the classical critics
 record themselves (Ibrahim al-Nakha'i from Ibn Mas'ud; Ibrahim telling a
 scene with Abu al-Darda'), which is what the flag is for.
 
-**Still open.** 342 reports (1%) have no chain drawn at all because the
+**Still open.** 446 reports (1.3%) have no chain drawn at all because the
 source tagged none of their narrators: they are shown without a tower and
 never with a wrong one. Two identity errors have no clean fix (Sunan
 an-Nasa'i 437, unsure; Sunan Abi Dawud 1163, whose right narrator has no id
