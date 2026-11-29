@@ -199,6 +199,11 @@ def main() -> int:
     for h in order:
         hid = h["id"]
         seq = [x for _, x in sorted(chains.get(hid, []))]
+        if hid in fixes and fixes[hid].get("retag"):
+            # the source tagged a namesake: read the chain with the person the
+            # text names (data/references/chain_corrections.json)
+            seq = [fixes[hid]["retag"].get(x, x) for x in seq]
+            stats["retagged by hand"] += 1
         if not seq:
             stats["no chain"] += 1
             continue
@@ -213,7 +218,7 @@ def main() -> int:
             if not any(r["partial"] for r in routes):
                 stats["completed by inheritance"] += 1
         corroborations = res.corroborations
-        if hid in fixes:
+        if hid in fixes and fixes[hid].get("routes"):
             # read by hand from the Arabic: these routes replace the parser's,
             # after inheritance, so nothing is added to them
             routes = corrected(hid, fixes[hid])
