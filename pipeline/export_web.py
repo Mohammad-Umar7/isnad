@@ -11,7 +11,8 @@ Files are columnar JSON ({"cols": [...], "rows": [[...], ...]}) to stay small:
   narrators.json   6,786 narrators with dates, grades, city, dependence
   links.json       30K aggregated teacher -> student links with evidence
   cities.json      recorded places with coordinates
-  reports.json     34K reports: label, family, routes (no text)
+  reports.json     34K reports: label, family, routes, a named scholar's
+                   grade where sunnah.com prints one (no text)
   families.json    report families with their collections
   hops.json        every transmission hop as integers (loaded per family)
   text_en.json     English text where the store has it
@@ -120,15 +121,31 @@ def main() -> int:
                     "RETURN h.id AS id, h.collection AS c, h.number AS n, h.family AS f, "
                     "h.routes AS r, h.reconstructed AS x, h.chapter_en AS ch, h.text_en AS en, "
                     "h.matn_fold AS ar, h.type AS type, roots, h.seq AS seq, h.label AS label, "
-                    "h.cite_url AS cite_url, h.url AS source, h.shamela AS shamela, h.refers_to AS refers "
+                    "h.cite_url AS cite_url, h.url AS source, h.shamela AS shamela, h.refers_to AS refers, "
+                    "h.compiler_note AS note "
                     "ORDER BY c, seq")
     ridx = {r["id"]: i for i, r in enumerate(reps)}
+    # a named scholar's grade (the four Sunan): each distinct (grader, words,
+    # class) once in a table, each report a list of indices into it
+    graded = rows(db, "MATCH (h:Hadith)-[g:GRADED]->(c:Critic) RETURN h.id AS h, c.id AS by, g.grade AS grade, "
+                      "g.class AS cls ORDER BY h, by")
+    gtable: list[list] = []
+    gkey: dict[tuple, int] = {}
+    gof: dict[str, list[int]] = {}
+    for g in graded:
+        k = (g["by"], g["grade"], g["cls"])
+        if k not in gkey:
+            gkey[k] = len(gtable)
+            gtable.append(list(k))
+        gof.setdefault(g["h"], []).append(gkey[k])
     rep_rows = [[r["id"], r["c"], r["n"], fidx.get(r["f"], -1), r["r"], 1 if r["x"] else 0, r["ch"], r["type"],
-                 [index[x] for x in r["roots"]], r["label"], r["shamela"], r["refers"]] for r in reps]
+                 [index[x] for x in r["roots"]], r["label"], r["shamela"], r["refers"], gof.get(r["id"]), r["note"]]
+                for r in reps]
     # links are rebuilt in the browser from the label and number (data.js):
     # shipping 34K URLs would double the file
     size = write("reports.json", {"cols": ["id", "collection", "number", "family", "routes", "reconstructed",
-                                           "chapter", "type", "roots", "label", "shamela", "refers"],
+                                           "chapter", "type", "roots", "label", "shamela", "refers", "grades", "note"],
+                                  "grades": {"cols": ["by", "grade", "class"], "rows": gtable},
                                   "rows": rep_rows})
     print(f"  reports.json    {len(reps):>7,}  {size / 1e6:5.2f} MB")
     en = {i: r["en"] for i, r in enumerate(reps) if r["en"]}
@@ -152,11 +169,12 @@ def main() -> int:
     size = write("hops.json", flat)
     print(f"  hops.json       {len(hops):>7,}  {size / 1e6:5.2f} MB")
 
+    critics = rows(db, "MATCH (c:Critic) RETURN c.id AS id, c.name AS name, c.work AS work, c.grades AS grades, "
+                       "c.died_ah AS died ORDER BY c.grades, c.died_ah")
     meta = {
         "stats": stats, "collections": collections, "compilers": COMPILERS,
         "ranks": {str(k): {"en": v[0], "ar": v[1]} for k, v in RANK_LABELS.items()},
-        "critics": [{"id": "ibn_hajar", "name": "Ibn Hajar al-Asqalani", "work": "Taqrib al-Tahdhib"},
-                    {"id": "dhahabi", "name": "al-Dhahabi", "work": "al-Kashif"}],
+        "critics": critics,
         "generated": time.strftime("%Y-%m-%d"),
     }
     write("meta.json", meta)
