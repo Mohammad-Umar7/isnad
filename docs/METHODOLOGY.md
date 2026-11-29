@@ -14,43 +14,48 @@ narrator ids. `pipeline/ttl_reader.py` reads the 211 MB Turtle file in about
 root segment (the transmitter closest to the source) to the compiler's
 teacher, giving 204,792 chain positions. 446 reports carry no chain.
 
-## 2. Repairing flattened chains (tahwil)
+## 2. Reading each chain from the Arabic isnad
 
-Compilers often give several routes in one isnad, joined by the tahwil mark
-(ح): "Abu Bakr told us, from Yazid; *ha*, and Ibn Rumh told us, from
-al-Layth; both from Yahya ibn Sa'id …". The source stores such an isnad as a
-single sequence, which would invent hops (al-Layth → Yazid).
+The source stores a report's chain as one flat sequence of narrator tags.
+That loses the structure the Arabic states: several routes joined by the
+tahwil mark (ح), co-narrators ("Zuhayr ibn Harb **and** Abu Ghassan told
+us"), and the narrators the compiler names *after* the text as
+corroboration ("Salih, Yunus and Ma'mar also related it from al-Zuhri").
+Read flat, those become hops that never happened. An audit of a hand-read
+sample found about one chain in five wrong in this way (see
+[AUDIT.md](AUDIT.md)), so routes are now read from the text itself.
 
-`pipeline/routes.py` splits a chain where the generation steps *backwards*
-(on any step back when the text carries the tahwil mark, on steps of two or
-more generations otherwise) and re-attaches each new route to the trunk:
+`pipeline/isnad_parse.py` finds every tagged name in the Arabic (the source
+marks them with double spaces) and aligns it to the source's tag (203,605 of
+204,792 positions). The words between two names decide how they join:
 
-1. if the route opens by naming someone already on the chain, the routes
-   converge on that narrator (Sahih Muslim 2905a, Shamela 7292: "Qutayba from al-Layth; *ha*; Ibn
-   Rumh from al-Layth, from Nafi'");
-2. else to a trunk narrator the biographical dictionaries list as a teacher
-   of the route's first transmitter, preferring the one that makes parallel
-   routes alike in length (Ibn Majah 4227);
-3. else to the deepest trunk narrator of an earlier generation.
+* a transmission formula (حدثنا، أخبرنا، عن، سمعت، أن ...) makes the next
+  name the teacher;
+* "and" with no formula makes co-narrators: one route each, sharing the
+  teacher above them;
+* ح, or a fresh "and X told us", opens another route; routes merge where a
+  name repeats or at the name after "both / all of them from" (كلاهما،
+  جميعا، كلهم);
+* the isnad ends at the Prophet ﷺ, at "with this isnad", at the compiler's
+  own note, or where the matn begins. Names after that are stored as
+  `CORROBORATES`, never as hops; a compiler's citation without a chain
+  (*muʿallaq*, al-Bukhari's «وقال فلان») is marked `kind: muallaq`;
+* a "with this isnad" record (بهذا الإسناد) inherits the upper chain from
+  the record it points back to, marked `inherited` (1,154 of 1,371).
 
-Result: 30,161 chains are linear; 3,850 were re-split into 8,927 routes.
+Only where the text gives no joining point does the parser fall back to the
+dictionaries' teacher lists or to generation order, and those hops are
+marked `reconstructed` (6,033 of 243,218 hops). Result: 44,684 routes, 7,047
+reports with more than one route, 6,272 corroborations, 353 *muʿallaq*
+routes, 318 routes that stop short of their origin (`partial`).
 
-Two more repairs make every route a simple path. The source sometimes
-prepends narrators the compiler mentions *after* the text as corroboration
-(al-Bukhari 7: "Salih, Yunus and Ma'mar followed him from al-Zuhri"), so a
-narrator appears twice in one route; the route continues after that
-narrator's first appearance (735 loops cut). A route that starts mid-chain
-inherits the longer route's prefix up to its first narrator when that keeps
-it simple (370 routes). Reports transmitted from more than one Companion
-keep each route's own root.
-
-**Route identity.** Every route is stored complete, shared trunk included,
-under its own id, and starts at its own `ROOT {route}` edge. Queries follow
-one id, so a path can never splice two branches. All 39,088 routes walk
-exactly one path from their root to the compiler
-(`tests/test_route_identity.py`). Repaired hops are marked
-`reconstructed: true`; the worked cases are unit tests
-(`tests/test_routes.py`).
+**Route identity.** Every route is stored complete under its own id and
+starts at its own `ROOT {route}` edge, so a query that follows one id walks
+exactly one route and can never splice two branches
+(`tests/test_route_identity.py`). `tests/test_route_validators.py` checks
+every route in CI: no later narrator above an earlier one, a plausible
+teacher of the compiler at the end of every route that is not *muʿallaq*,
+and ten hand-checked gold reports.
 
 ## 3. Linking narrators across sources
 
@@ -73,9 +78,14 @@ on every narrator).
 * **Acceptance.** A link needs a clear score and a clear margin over the
   runner-up; otherwise the narrator stays unlinked and shows no grade.
 
-Result: 5,658 of 6,786 narrators linked (3,558 high, 2,100 medium
-confidence), covering **93.4% of all chain positions**. 5,500 links are
-supported by the graph vote.
+A death-year gap of more than 15 years against every opinion the dictionary
+records vetoes a link, as does a death year impossible for the narrator's
+generation.
+
+Result: 5,668 of 6,786 narrators linked (3,628 high, 2,040 medium
+confidence), covering **94.0% of all chain positions**. 5,508 links are
+supported by the graph vote. The audit found the famous homonyms all linked
+correctly and 8 wrong links, now vetoed.
 
 ## 4. Grades
 
@@ -109,19 +119,28 @@ For each pair, the recorded years (AH) are checked:
 
 | status | rule | links |
 |---|---|---|
-| `impossible` | the student was born after the teacher died | 190 |
-| `implausible` | the student died over a century after the teacher | 81 |
-| `tight` | 80 to 100 years between their deaths | 153 |
-| `ok` | otherwise | 22,693 |
-| `unknown` | a year is missing | 6,847 |
+| `impossible` | on every recorded opinion, the student was born after the teacher died (hops stated in the text only) | 24 |
+| `implausible` | even the most favourable reading puts the student's death over a century after the teacher's (stated hops only) | 29 |
+| `tight` | 80 to 100 years apart on the most favourable reading | 105 |
+| `ok` | otherwise | 20,297 |
+| `unknown` | a year is missing | 6,165 |
+
+Years are intervals over every opinion the dictionary records (decades,
+"after 90", births counted from the start of revelation), never the first
+number in the entry. Before the audit the site showed 190 `impossible`
+links; 161 of them were artefacts of chain errors, date parsing or wrong
+identities.
 
 Lifetime overlap shows only that a meeting was possible, never that it
 happened. An impossible link points at a gap in the chain (*inqita'*), a
-dating error in the sources, or a mis-identified narrator. Example: the
-chains record Qatada (born ~60 AH) hearing from Abu Hurayra (died 57 AH);
-classical critics likewise treat Qatada's reports from Abu Hurayra as broken,
-and al-Tirmidhi's own text of report 2069 says so: Qatada says "*I was told*
-that Abu Hurayra said", naming no source.
+dating error in the sources, or a mis-identified narrator. Example: Sunan
+Abi Dawud 5261 has Ibrahim al-Nakha'i (born 38 or 50 AH) narrating from Ibn
+Mas'ud (died 32 AH); the critics describe Ibrahim's reports from Ibn Mas'ud
+as *mursal*, with the intermediaries unnamed. The rule is deliberately
+cautious: Qatada from Abu Hurayra (al-Tirmidhi 2069, where Qatada himself
+says "*I was told* that Abu Hurayra said") is not flagged, because Qatada's
+dictionary entry lists several teachers who contradict its own birth year,
+and a contradicted year is not used to accuse a chain.
 
 ## 7. Report families
 
@@ -129,15 +148,20 @@ SemanticHadith links similar reports only inside one collection.
 `pipeline/families.py` compares the matn (the transmitted words) of every
 report with every other report sharing rare three-word shingles (an inverted
 index keeps this to seconds). Two reports are parallel when they share at
-least 55% of the shorter matn's shingles and at least 6 shingles. Families
-are connected components of parallel links plus each collection's own
-"strongly similar" links; components larger than 60 are split back to their
-strongest links, since a giant component means a shared formula, not one
-report.
+least 55% of the shorter matn's shingles and at least 6 shingles. Records
+with no wording of their own (a "with this isnad" pointer) are never
+compared; they join the family of the record they point back to. 46 stock
+formulae ("he praised Allah and extolled Him, then said: to proceed",
+"O Allah, I seek refuge in You from") are ignored. Reports whose chains name
+different Companions join only with near-identical wording (containment
+0.8, Jaccard 0.5). Clustering is average-linkage, and every member must
+reach the threshold with the family's medoid or with half its members, so
+a chain of loosely similar reports cannot grow into a topic.
 
-Result: 23,355 parallel links; 3,653 families covering 14,995 reports, 2,736
-of them spanning two or more collections. Sahih al-Bukhari 1 forms a family
-of 14 versions across all six books.
+Result: 14,353 parallel links; 5,218 families covering 16,043 reports, 3,327
+of them spanning two or more collections; the largest has 25 members.
+Sahih al-Bukhari 1 forms a family of 15 versions across all six books (the
+14 parallel versions and Muslim's "with this isnad" record).
 
 ## 8. Breadth, pivots and surgery
 
@@ -180,16 +204,15 @@ field, never their own rewording. No model is involved anywhere in the gate.
 
 ## 10. Known limits
 
-* Narrator links are probabilistic; unlinked narrators (7%) show no grade.
-* Route repair is heuristic where the dictionaries are silent.
-* Co-narrators at the same level ("Zuhayr ibn Harb *and* Abu Ghassan told us")
-  are sometimes stored by the source as consecutive chain positions. ISNAD
-  does not split these yet, so a few hops join two peers rather than a
-  teacher and a student; they show as `recorded` (never `attested`), and a
-  date check on such a hop can raise a false flag. Sahih Muslim 348a (Shamela 783) is an
-  example.
-* Families depend on wording overlap; short or formulaic reports may join
-  the wrong family or none.
-* English text exists mainly for Sahih al-Bukhari; English checks of other
-  collections are limited (Arabic works for all six).
+* Narrator links are probabilistic; unlinked narrators (6%) show no grade,
+  and medium-confidence links say so on the narrator card.
+* The source's own narrator tags are kept: where it names the wrong man
+  (Jami at-Tirmidhi 25: the elder Nasr ibn Ali for the younger), so does
+  ISNAD. A fresh hand-read sample of 36 chains found 1 such error.
+* "I was told" (حُدِّثتُ) and a narrator's doubt ("or") are drawn as plain
+  hops; 217 "with this isnad" records stay partial.
+* Families depend on wording: long reports retold in different words are
+  split across several small families rather than merged.
+* English text exists for Sahih al-Bukhari and Sunan Abi Dawud only; English
+  checks of the other four books are not possible (Arabic works for all six).
 * The corpus is six collections. Nothing ISNAD reports is a religious ruling.
