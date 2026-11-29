@@ -48,7 +48,7 @@ const SLUG = { SB: "bukhari", SM: "muslim", SD: "abudawud", JT: "tirmidhi", SN: 
 function sunnahUrl(code, label) {
   if (/ no\. \d+$/.test(label)) return null;
   if (label.includes("Introduction")) return `https://sunnah.com/${SLUG[code]}/introduction`;
-  const m = label.slice(COLLECTIONS[code].length).match(/\d+[a-z]?/i);
+  const m = label.slice(COLLECTIONS[code].length).match(/\d+[a-z]*/i); // Muslim 715aa
   return m ? `https://sunnah.com/${SLUG[code]}:${m[0].toLowerCase()}` : null;
 }
 // the source page the report's text and chain were taken from
@@ -89,9 +89,9 @@ export async function loadData() {
   G.reportByCite = new Map();
   for (const r of G.reports) {
     if (!r.url || r.label.includes("Introduction")) continue; // no citable number
-    const nums = r.label.slice(COLLECTIONS[r.collection].length).match(/\d+[a-z]?/gi) || [];
+    const nums = r.label.slice(COLLECTIONS[r.collection].length).match(/\d+[a-z]*/gi) || [];
     for (const n of nums) {
-      for (const key of [n.toLowerCase(), n.replace(/[a-z]$/i, "")]) {
+      for (const key of [n.toLowerCase(), n.replace(/[a-z]+$/i, "")]) {
         if (!G.reportByCite.has(`${r.collection}:${key}`)) G.reportByCite.set(`${r.collection}:${key}`, r);
       }
     }
@@ -120,7 +120,7 @@ const ALIAS = Object.fromEntries(Object.entries(ALIASES).flatMap(([c, xs]) => xs
 export function findReport(q) {
   q = q.trim();
   if (G.reportById.has(q.toUpperCase())) return G.reportById.get(q.toUpperCase());
-  const m = q.match(/^\s*(.+?)[\s:#-]*(\d+)\s*([a-z]?)\s*$/i);
+  const m = q.match(/^\s*(.+?)[\s:#-]*(\d+)\s*([a-z]{0,2})\s*$/i);
   if (!m) return null;
   let name = m[1].trim().toLowerCase();
   const shamela = name.endsWith("shamela");
