@@ -45,9 +45,9 @@ are welcome as issues.
   id (`tests/test_route_identity.py`, run in CI). No query can splice two
   branches into an unrecorded path.
 * **Worked tahwil cases (hand-checked against the Arabic isnad).** Sunan
-  an-Nasa'i 75 (three routes from Yahya ibn Sa'id), Sunan an-Nasa'i 3467
+  an-Nasa'i 75 (three routes from Yahya ibn Sa'id), Sunan an-Nasa'i 3437 (Shamela 3467)
   (two routes through Malik), Sunan Ibn Majah 4227 (al-Layth and Yazid ibn
-  Harun, both from Yahya), Sahih Muslim 7292 (al-Layth named twice), and
+  Harun, both from Yahya), Sahih Muslim 2905a (Shamela 7292; al-Layth named twice), and
   Sahih al-Bukhari 7 (corroborations appended to the chain). Each is
   reproduced by `isnad trace` and the first four are unit tests in
   `tests/test_routes.py`.

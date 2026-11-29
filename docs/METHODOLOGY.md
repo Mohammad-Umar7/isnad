@@ -26,7 +26,7 @@ single sequence, which would invent hops (al-Layth → Yazid).
 more generations otherwise) and re-attaches each new route to the trunk:
 
 1. if the route opens by naming someone already on the chain, the routes
-   converge on that narrator (Muslim 7292: "Qutayba from al-Layth; *ha*; Ibn
+   converge on that narrator (Sahih Muslim 2905a, Shamela 7292: "Qutayba from al-Layth; *ha*; Ibn
    Rumh from al-Layth, from Nafi'");
 2. else to a trunk narrator the biographical dictionaries list as a teacher
    of the route's first transmitter, preferring the one that makes parallel
@@ -186,7 +186,7 @@ field, never their own rewording. No model is involved anywhere in the gate.
   are sometimes stored by the source as consecutive chain positions. ISNAD
   does not split these yet, so a few hops join two peers rather than a
   teacher and a student; they show as `recorded` (never `attested`), and a
-  date check on such a hop can raise a false flag. Sahih Muslim 783 is an
+  date check on such a hop can raise a false flag. Sahih Muslim 348a (Shamela 783) is an
   example.
 * Families depend on wording overlap; short or formulaic reports may join
   the wrong family or none.
