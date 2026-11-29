@@ -27,7 +27,9 @@ hops.jsonl rows:
   partial        the route stops below the Companion because the report says
                  "with this isnad" and the earlier isnad could not be found
   via            text | story | speaker | convergence | attested | generation |
-                 inherited | source  (how the hop was read; see isnad_parse.py)
+                 inherited | source | corrected  (how the hop was read; see
+                 isnad_parse.py; corrected = read by hand from the Arabic,
+                 data/references/chain_corrections.json)
   inherited_from the report an inherited hop was copied from (else null)
 
 Every route is a simple path from its own root to the compiler, stored
@@ -51,6 +53,28 @@ DERIVED = ROOT / "data" / "derived"
 LOOKBACK = 5        # bi-hadha al-isnad: how many earlier reports of the chapter to search
 MAX_ROUTES = 256    # per report; Muslim's longest tahwil isnads stay well below this
 MAX_PREFIXES = 8    # inherited upper parts per partial route
+
+
+CORRECTIONS_FILE = ROOT / "data" / "references" / "chain_corrections.json"
+
+
+def load_corrections() -> dict:
+    if not CORRECTIONS_FILE.exists():
+        return {}
+    data = json.loads(CORRECTIONS_FILE.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def corrected(hid: str, fix: dict) -> list[dict]:
+    """A report's routes as read by hand from its Arabic (top narrator first)."""
+    out = []
+    for r in fix["routes"]:
+        full = r["path"] + [P.COMPILER]
+        hops = [{"teacher": t, "student": s, "via": "corrected", "reconstructed": False, "inherited": False,
+                 "kind": "muallaq" if s == P.COMPILER and r.get("muallaq") else "heard"}
+                for t, s in zip(full, full[1:])]
+        out.append({"path": r["path"], "hops": hops, "partial": bool(r.get("partial")), "report": hid})
+    return out
 
 
 def load(name):
@@ -165,6 +189,7 @@ def main() -> int:
     if (DERIVED / "matn.jsonl").exists():
         refers_to = {m["id"]: m["refers_to"] for m in load("matn.jsonl") if m.get("refers_to")}
 
+    fixes = load_corrections()
     stats = Counter()
     order = sorted(hadith, key=lambda h: (h["collection"], h["seq"]))
     recent: dict[str, list[list[dict]]] = defaultdict(list)  # chapter -> routes of its latest reports
@@ -187,6 +212,15 @@ def main() -> int:
             routes = inherit(routes, earlier, ctx)
             if not any(r["partial"] for r in routes):
                 stats["completed by inheritance"] += 1
+        corroborations = res.corroborations
+        if hid in fixes:
+            # read by hand from the Arabic: these routes replace the parser's,
+            # after inheritance, so nothing is added to them
+            routes = corrected(hid, fixes[hid])
+            on = {n for r in routes for n in r["path"]}
+            corroborations = [c for c in corroborations if c["narrator"] not in on] + [
+                {"hadith": hid, "note": 0, "on_route": False, **c} for c in fixes[hid].get("corroborations", [])]
+            stats["corrected by hand"] += 1
         if not routes:
             # nothing in the text could be read as an isnad: keep the source's
             # sequence, flagged as reconstructed
@@ -204,7 +238,7 @@ def main() -> int:
         stats["routes"] += len(routes)
         stats["multi-route reports"] += len(routes) > 1
         stats["restored narrators"] += sum(1 for m in res.mentions if m.restored)
-        stats["corroborations"] += len(res.corroborations)
+        stats["corroborations"] += len(corroborations)
         stats["muallaq routes"] += sum(1 for r in routes if r["hops"][-1]["kind"] == "muallaq")
         stats["partial routes"] += sum(1 for r in routes if r["partial"])
         stats["reconstructed routes"] += sum(1 for r in routes if any(x["reconstructed"] for x in r["hops"]))
@@ -217,7 +251,7 @@ def main() -> int:
                     "reconstructed": x["reconstructed"], "kind": x["kind"], "inherited": x["inherited"],
                     "partial": r["partial"], "via": x["via"],
                     "inherited_from": x.get("inherited_from")}) + "\n")
-        for c in res.corroborations:
+        for c in corroborations:
             cor_out.write(json.dumps(c, ensure_ascii=False) + "\n")
     hop_out.close()
     cor_out.close()
