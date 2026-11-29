@@ -37,7 +37,13 @@ def test_tahwil_routes_are_distinct(store):
 
 
 def test_report_with_two_companions_has_two_roots(store):
-    roots = store.run("MATCH (:Hadith {id: 'SB-HD3207'})-[rt:ROOT]->(n) RETURN DISTINCT n.name_en AS name")
-    names = {r["name"] for r in roots}
-    assert any(n.startswith("Abu Hurayra") for n in names)
-    assert len(names) >= 2
+    # Sunan an-Nasa'i 2440: "Suhayb heard it from Abu Hurayra and from Abu Sa'id"
+    roots = store.run("MATCH (:Hadith {id: 'SN-HD2440'})-[rt:ROOT]->(n) RETURN DISTINCT n.id AS id")
+    assert {r["id"] for r in roots} == {"HN04396", "HN03260"}
+
+
+def test_a_closing_note_is_not_a_root(store):
+    # Sahih al-Bukhari 3207: the Mi'raj report is Anas from Malik ibn Sa'sa'a; the
+    # closing "wa qala Hammam an Qatada an al-Hasan an Abi Hurayra" is a note
+    roots = store.run("MATCH (:Hadith {id: 'SB-HD3207'})-[rt:ROOT]->(n) RETURN DISTINCT n.id AS id")
+    assert {r["id"] for r in roots} == {"HN06677"}
