@@ -77,7 +77,7 @@ async function boot(base) {
   reports = objects(rep).map((r, i) => ({
     idx: i, id: r.id, collection: r.collection, number: r.number, family: r.family >= 0 ? fams[r.family].id : null,
     routes: r.routes, reconstructed: !!r.reconstructed, label: r.label, type: r.type, roots: r.roots || [],
-    matn_fold: ar[i] || null,
+    matn_fold: ar[i] || null, grades: r.grades || [],
   }));
   batch(
     "UNWIND $rows AS r CREATE (h:Hadith {id: r.id, collection: r.collection, number: r.number, label: r.label, " +
@@ -95,6 +95,15 @@ async function boot(base) {
   batch(
     "UNWIND $rows AS r MATCH (h:Hadith {id: r.id}), (f:Family {id: r.family}) CREATE (h)-[:VERSION_OF]->(f)",
     reports.filter((r) => r.family),
+  );
+  // the critics, and a named scholar's grade of each report of the four
+  // Sunan as sunnah.com prints it: (:Hadith)-[:GRADED]->(:Critic), as in the store
+  batch("UNWIND $rows AS r CREATE (:Critic {id: r.id, name: r.name, work: r.work, grades: r.grades})", meta.critics);
+  const gradeTable = rep.grades ? objects(rep.grades) : [];
+  batch(
+    "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (c:Critic {id: r.by}) " +
+      "CREATE (h)-[:GRADED {grade: r.grade, class: r.cls}]->(c)",
+    reports.flatMap((r) => r.grades.map((k) => ({ h: r.id, by: gradeTable[k].by, grade: gradeTable[k].grade, cls: gradeTable[k].class }))),
   );
   // each route's first transmitter, as recorded by the store's ROOT {route} edges
   const rootRows = reports.flatMap((r) => r.roots.map((n, k) => ({ h: r.id, n: narrators[n].id, route: k })));

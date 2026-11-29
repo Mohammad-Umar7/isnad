@@ -71,11 +71,15 @@ export async function loadData() {
     chronology: links.chronology[r[4]], collections: r[5], gap: r[6], reconOnly: !!r[7] }));
   G.families = objects(fams);
   G.familyById = new Map(G.families.map((f, i) => [f.id, { ...f, idx: i }]));
+  // a named scholar's grade, as sunnah.com prints it (the four Sunan):
+  // {by, grade, class}, by = albani | darussalam
+  const gradeTable = reps.grades ? objects(reps.grades) : [];
   G.reports = objects(reps).map((r, i) => {
     const label = r.label || `${COLLECTIONS[r.collection]} ${r.number}`;
     return {
       ...r, idx: i, family: r.family >= 0 ? G.families[r.family].id : null, reconstructed: !!r.reconstructed,
       label, url: sunnahUrl(r.collection, label), source: sourceUrl(r.collection, r.number),
+      grades: (r.grades || []).map((k) => gradeTable[k]),
     };
   });
   G.reportById = new Map(G.reports.map((r) => [r.id, r]));
