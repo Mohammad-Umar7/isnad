@@ -348,3 +348,15 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .gclamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .gclamp.open { display: block; }
 .gclamp:not(.open) { mask-image: linear-gradient(#000 60%, transparent); -webkit-mask-image: linear-gradient(#000 60%, transparent); }
+
+/* ---- pick one scholar ------------------------------------------------- */
+.gcard [hidden] { display: none !important; }
+.gpick-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); }
+.gpick-bar > span { font: 600 10.5px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.gpick { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; padding: 6px 30px 6px 10px; border-radius: 8px;
+  border: 1px solid var(--line-soft); color: var(--text); font: 500 12.5px var(--ui); cursor: pointer;
+  background: rgba(255,255,255,.03) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9a24a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.gpick:hover, .gpick:focus { border-color: var(--gold); outline: none; }
+.gpick option { background: #14161c; color: var(--text); }
+.gwhy .en { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.gcard > .gnone[data-by] { border-top: 1px solid rgba(255,255,255,.04); }

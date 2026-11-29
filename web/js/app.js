@@ -247,6 +247,14 @@ const GRADING = {
   SN: "No grade printed on sunnah.com. Sunan an-Nasa'i holds authentic and weak reports.",
   IM: "No grade printed on sunnah.com. Sunan Ibn Majah holds authentic and weak reports.",
 };
+// Al-Bukhari and Muslim carry no grade per report: the scholars accepted
+// both books as authentic. islamicurdubooks.com, the source of our texts,
+// prints this ruling under every report of the two books (checked on pages
+// across both); it is shown verbatim, as the site's, never as ISNAD's.
+const BOOK_RULING = {
+  SB: { book: "Sahih al-Bukhari", ruling: "الحكم على الحديث: أحاديث صحيح البخاريّ كلّها صحيحة" },
+  SM: { book: "Sahih Muslim", ruling: "الحكم على الحديث: أحاديث صحيح مسلم كلها صحيحة" },
+};
 const GRADER = { albani: "al-Albani", zubair_ali_zai: "Zubair Ali Za'i", darussalam: "Darussalam" };
 const GRADER_ORDER = ["albani", "zubair_ali_zai", "darussalam"];
 const GRADER_NOTE = {
@@ -271,6 +279,7 @@ let gradeNotes = null;
 const gradeNotesReady = fetch(`${DATA_BASE}/grade_notes.json`).then((r) => r.json()).then((j) => (gradeNotes = j)).catch(() => (gradeNotes = {}));
 // the compiler's own remark after the report, verbatim from the book
 const COMPILER = { SD: "Abu Dawud", JT: "al-Tirmidhi", SN: "al-Nasa'i", SB: "al-Bukhari" };
+const COMPILER_NAME = { SB: "al-Bukhari", SM: "Muslim", SD: "Abu Dawud", JT: "al-Tirmidhi", SN: "al-Nasa'i", IM: "Ibn Majah" };
 function noteHtml(rep) {
   if (!rep?.note) return "";
   const mursal = /مرسل/.test(rep.note.replace(/[ً-ْٰ]/g, ""));
@@ -283,11 +292,12 @@ function noteHtml(rep) {
 // printed, and his reasons one click away.
 // Ibn Hajar's twelve ranks on the same colours as the hadith grades
 const rankClass = (r) => (r == null ? "other" : r <= 3 ? "sahih" : r <= 5 ? "hasan" : r <= 9 ? "daif" : "mawdu");
-function gradeRow({ who, sub, grade, cls, gloss, link, linkTitle, why, block }) {
+function gradeRow({ by, who, sub, grade, cls, gloss, link, linkTitle, why, block }) {
   const ar = ARABIC.test(grade);
+  const tag = by ? ` data-by="${esc(by)}"` : "";
   if (block) {
     // a long remark (the compiler's note): full width, three lines, click to read on
-    return `<div class="grow">
+    return `<div class="grow"${tag}>
     <span class="gdot ${esc(cls)}" aria-hidden="true"></span>
     <span class="gwho">${esc(who)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
     <span class="gval ${esc(cls)}">${gloss ? `<em>${esc(gloss)}</em>` : ""}</span>
@@ -295,49 +305,100 @@ function gradeRow({ who, sub, grade, cls, gloss, link, linkTitle, why, block }) 
     <span class="gblock gclamp ar" lang="ar" dir="rtl" role="button" tabindex="0" title="Click to read it all">${esc(grade)}</span>
   </div>`;
   }
-  return `<div class="grow">
+  return `<div class="grow"${tag}>
     <span class="gdot ${esc(cls)}" aria-hidden="true"></span>
     <span class="gwho">${esc(who)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
     <span class="gval ${esc(cls)}">${ar ? `<span class="ar" lang="ar" dir="rtl">${esc(grade)}</span>` : `<b>${esc(grade)}</b>`}${gloss && gloss !== grade ? `<em>${esc(gloss)}</em>` : ""}</span>
     ${link ? `<a class="glink" href="${esc(link)}" target="_blank" rel="noopener" title="${esc(linkTitle || "")}" aria-label="${esc(linkTitle || "source")}">↗</a>` : `<span></span>`}
-    ${why ? `<details class="gwhy"><summary>${esc(why.label)}</summary><span class="ar" lang="ar" dir="rtl">${esc(why.text)}</span></details>` : ""}
+    ${why ? `<details class="gwhy"><summary>${esc(why.label)}</summary>${ARABIC.test(why.text) ? `<span class="ar" lang="ar" dir="rtl">${esc(why.text)}</span>` : `<span class="en">${esc(why.text)}</span>`}</details>` : ""}
   </div>`;
 }
-function gradeCard({ title, rows, badge, foot }) {
-  return `<div class="gcard"><div class="gcard-head"><span>${esc(title)}</span>${badge || ""}</div>${rows.join("")}${foot ? `<div class="gcard-foot">${foot}</div>` : ""}</div>`;
+function gradeCard({ title, rows, badge, foot, picker }) {
+  return `<div class="gcard"><div class="gcard-head"><span>${esc(title)}</span>${badge || ""}</div>${picker || ""}${rows.join("")}${foot ? `<div class="gcard-foot">${foot}</div>` : ""}</div>`;
+}
+// Why a scholar has no grade on a report: only what the two sites show.
+function noGrade(by, rep) {
+  if (by === "compiler") return `No remark by ${COMPILER_NAME[rep.collection] || "the compiler"} is recorded under this report in our source.`;
+  const name = GRADER[by] || by;
+  if (BOOK_RULING[rep.collection]) {
+    return `No grade by ${name} is printed for this report: sunnah.com and islamicurdubooks.com do not grade the two Sahihs report by report.`;
+  }
+  if (by === "darussalam" && rep.collection === "SD") return "For Sunan Abi Dawud, sunnah.com prints al-Albani's grade, not Darussalam's.";
+  return `No grade by ${name} is printed for this report on sunnah.com or islamicurdubooks.com.`;
 }
 function gradingHtml(rep) {
   if (!rep) return "";
   const grades = [...(rep.grades || [])].sort((a, b) => GRADER_ORDER.indexOf(a.by) - GRADER_ORDER.indexOf(b.by));
   const twice = new Set(grades.map((g) => g.by).filter((b, i, a) => a.indexOf(b) !== i));
   const site = (g) => (g.by === "darussalam" || !ARABIC.test(g.grade) ? "sunnah.com" : "islamicurdubooks.com");
-  const rows = grades.map((g) => gradeRow({
-    who: GRADER[g.by] || g.by, sub: twice.has(g.by) ? site(g) : "", grade: g.grade, cls: g.class,
-    gloss: GLOSS[g.grade.trim()], link: site(g) === "sunnah.com" ? rep.url : rep.source,
-    linkTitle: `${GRADER_NOTE[g.by] || ""} (open ${site(g)})`,
-    why: gradeNotes?.[rep.idx]?.[g.by] ? { label: g.by === "zubair_ali_zai" ? "his reasons and source" : "where he grades it", text: gradeNotes[rep.idx][g.by] } : null,
-  }));
+  const book = BOOK_RULING[rep.collection];
+  const compiler = COMPILER_NAME[rep.collection] || "The compiler";
+  const rows = [];
+  if (book) {
+    // who says Sahih: the compiler, by putting it in his Sahih, and the scholars who accepted the book
+    rows.push(gradeRow({
+      by: "compiler", who: compiler, sub: "the compiler, in his Sahih", grade: "Sahih", gloss: "authentic", cls: "sahih",
+      link: rep.source, linkTitle: "the report in the book (open the source page)",
+      why: { label: "why this is his grade", text: `${compiler} put in his Sahih only reports he held authentic, so its place in the book is his own verdict on it.` },
+    }));
+    rows.push(gradeRow({
+      by: "consensus", who: "The scholars of hadith", sub: "accepted the whole book", grade: "Sahih", gloss: "authentic", cls: "sahih",
+      link: rep.source, linkTitle: "the ruling islamicurdubooks.com prints under this hadith (open the page)",
+      why: { label: "the ruling as printed", text: book.ruling },
+    }));
+  }
+  for (const g of grades) {
+    rows.push(gradeRow({
+      by: g.by, who: GRADER[g.by] || g.by, sub: twice.has(g.by) ? site(g) : "", grade: g.grade, cls: g.class,
+      gloss: GLOSS[g.grade.trim()], link: site(g) === "sunnah.com" ? rep.url : rep.source,
+      linkTitle: `${GRADER_NOTE[g.by] || ""} (open ${site(g)})`,
+      why: gradeNotes?.[rep.idx]?.[g.by] ? { label: g.by === "zubair_ali_zai" ? "his reasons and source" : "where he grades it", text: gradeNotes[rep.idx][g.by] } : null,
+    }));
+  }
   if (rep.note) {
     const mursal = /مرسل/.test(rep.note.replace(/[ً-ْٰ]/g, ""));
     rows.push(gradeRow({
-      who: COMPILER[rep.collection] || "The compiler", sub: "the compiler's own note", grade: rep.note,
+      by: "compiler", who: compiler, sub: "the compiler's own note", grade: rep.note,
       cls: "note", gloss: mursal ? "mursal: a link is missing from the chain" : "", link: rep.source, block: true,
       linkTitle: "the note as it stands in the book (open the source page)",
     }));
   }
-  const classes = new Set(grades.map((g) => g.class));
-  const differ = (classes.has("sahih") || classes.has("hasan")) && (classes.has("daif") || classes.has("mawdu"));
   if (!rows.length) {
     return gradeCard({ title: "Grading", rows: [`<div class="gnone">${esc(GRADING[rep.collection] || "")}</div>`],
       foot: "ISNAD does not grade reports." });
   }
+  // the scholar picker: every grader, with what he says here or "no grade"
+  const short = (g) => GLOSS[g.grade.trim()] || g.grade;
+  const opts = [["all", "All scholars"]];
+  if (book) opts.push(["compiler", `${compiler} (the compiler): Sahih`], ["consensus", "The scholars of hadith: Sahih"]);
+  for (const by of GRADER_ORDER) {
+    const gs = grades.filter((g) => g.by === by);
+    opts.push([by, `${GRADER[by]}: ${gs.length ? [...new Set(gs.map(short))].join(" / ") : "no grade"}`]);
+    if (!gs.length) rows.push(`<div class="gnone" data-by="${esc(by)}" hidden>${esc(noGrade(by, rep))}</div>`);
+  }
+  if (!book) {
+    opts.push(["compiler", `${compiler} (the compiler): ${rep.note ? "his note" : "no remark"}`]);
+    if (!rep.note) rows.push(`<div class="gnone" data-by="compiler" hidden>${esc(noGrade("compiler", rep))}</div>`);
+  }
+  const picker = `<label class="gpick-bar"><span>Scholar</span><select class="gpick" aria-label="Show one scholar's grade">${
+    opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select></label>`;
   const sites = [...new Set(grades.map(site))];
+  const classes = new Set(grades.map((g) => g.class));
+  const differ = (classes.has("sahih") || classes.has("hasan")) && (classes.has("daif") || classes.has("mawdu"));
+  if (book) {
+    return gradeCard({
+      title: "Grading", rows, picker,
+      foot: `The two Sahihs carry no grade per report: the scholars accepted both books as authentic, and
+        islamicurdubooks.com prints this ruling under every report. It covers the connected reports, not a
+        citation without a full chain (mu'allaq). ISNAD does not grade reports.`,
+    });
+  }
   return gradeCard({
-    title: "Grading", rows,
+    title: "Grading", rows, picker,
     badge: differ ? `<span class="gdiffer">Scholars differ</span>` : "",
     foot: (twice.size ? `<span class="warn-note">The two sites print ${[...twice].map((b) => esc(GRADER[b] || b)).join(", ")}'s grade differently; one has copied it wrong.</span> ` : "") +
       (grades.length ? `Each grade is the named scholar's${sites.length ? `, as printed on ${sites.join(" and ")}` : ""}. ` : "") +
-      (!grades.length && GRADING[rep.collection] ? esc(GRADING[rep.collection]) + " " : "") + "ISNAD does not grade reports.",
+      "ISNAD does not grade reports.",
   });
 }
 
@@ -541,6 +602,14 @@ onTower("select", (n, extra) => card(n, extra));
 document.addEventListener("click", (e) => {
   const t = e.target.closest(".gclamp");
   if (t) t.classList.toggle("open");
+});
+document.addEventListener("change", (e) => {
+  const pick = e.target.closest?.(".gpick");
+  if (!pick) return;
+  const v = pick.value;
+  pick.closest(".gcard").querySelectorAll("[data-by]").forEach((el) => {
+    el.hidden = v === "all" ? el.classList.contains("gnone") : el.dataset.by !== v;
+  });
 });
 document.addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("gclamp")) { e.preventDefault(); e.target.classList.toggle("open"); }
