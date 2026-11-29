@@ -37,8 +37,8 @@ more than one route. That discipline is a graph discipline. ISNAD makes it one.
   across all six books, see where transmission narrows to a single narrator,
   and run "what if" surgery on a chain, with every grade shown with the
   scholar who gave it: Ibn Hajar and al-Dhahabi for narrators; for the four
-  Sunan, al-Albani's or Darussalam's grade of the report beside the compiler's
-  own remark in the book.
+  Sunan, al-Albani's, Zubair Ali Za'i's and Darussalam's grades of the report
+  side by side, beside the compiler's own remark in the book.
 * **Anyone handed a quotation**: paste it into the live demo and get
   VERIFIED, ALTERED (with the exact words added) or NOT FOUND.
 
@@ -252,11 +252,12 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 
 * It does **not grade hadith** or issue religious rulings. Every grade it
   shows names the scholar who gave it: Ibn Hajar and al-Dhahabi for
-  narrators; for reports of the four Sunan, al-Albani (Abu Dawud) or the
-  Darussalam edition (al-Tirmidhi, an-Nasa'i, Ibn Majah) as sunnah.com prints
-  them, beside the compiler's own remark where the book has one (Abu Dawud
-  4104: al-Albani grades it Sahih; Abu Dawud himself calls its chain
-  *mursal*). Breadth, pivots and surgery describe the recorded chains in six
+  narrators; for reports of the four Sunan, al-Albani and Hafiz Zubair Ali
+  Za'i (as islamicurdubooks.com, the source of the texts, prints them) and
+  the Darussalam edition (as sunnah.com prints it), side by side, with
+  "scholars differ" where they disagree, beside the compiler's own remark
+  where the book has one. Abu Dawud 4104: Sahih for al-Albani, Da'if for
+  Zubair Ali Za'i, and *mursal* for Abu Dawud himself. Breadth, pivots and surgery describe the recorded chains in six
   collections.
 * **Found is not graded.** VERIFIED confirms the wording and where it is
   recorded. Al-Bukhari and Muslim set out to include only authentic reports;

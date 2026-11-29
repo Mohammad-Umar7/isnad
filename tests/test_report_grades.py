@@ -71,9 +71,39 @@ def test_two_graders_on_one_report_are_both_kept(grades):
 def test_store_links_reports_to_their_grader(store):
     rows = store.run("MATCH (h:Hadith)-[g:GRADED]->(c:Critic) RETURN h.collection AS c, c.id AS by, count(*) AS n")
     by = {(r["c"], r["by"]): r["n"] for r in rows}
-    assert set(by) == {("SD", "albani"), ("JT", "darussalam"), ("JT", "albani"), ("SN", "darussalam"),
-                       ("IM", "darussalam"), ("IM", "albani")}
-    assert store.one("MATCH (c:Critic) RETURN count(c) AS n")["n"] == 4
+    for book in ("SD", "JT", "SN", "IM"):  # al-Albani and Zubair Ali Za'i on all four Sunan
+        assert by.get((book, "albani"), 0) > 3000 and by.get((book, "zubair_ali_zai"), 0) > 3000
+    assert by.get(("JT", "darussalam"), 0) > 3000 and not any(c in ("SB", "SM") for c, _ in by)
+    assert store.one("MATCH (c:Critic) RETURN count(c) AS n")["n"] == 5
+
+
+URDU = ROOT / "data" / "references" / "urdubooks_grades.tsv"
+
+
+@pytest.mark.parametrize("hid,by,grade", [
+    ("SD-HD4104", "zubair_ali_zai", "ضعيف"),  # al-Albani: Sahih; Abu Dawud: mursal
+    ("JT-HD0014", "albani", "صحيح"),
+    ("JT-HD0014", "zubair_ali_zai", "إسناده ضعيف"),
+    ("SN-HD0001", "albani", "صحيح ق وليس عند خ العدد"),
+    ("SN-HD2205", "zubair_ali_zai", "حسن"),
+    ("IM-HD2217", "zubair_ali_zai", "صحيح"),  # Darussalam on sunnah.com: Da'if; never merged
+])
+def test_spot_grades_as_islamicurdubooks_prints_them(hid, by, grade):
+    got = {(g["by"], g["grade"]) for g in _tsv(URDU) if g["id"] == hid}
+    assert (by, grade) in got
+
+
+def test_zai_keeps_his_reasons_and_al_albanis_two_sources_agree():
+    urdu = _tsv(URDU)
+    reasons = {g["id"]: g["detail"] for g in urdu if g["by"] == "zubair_ali_zai"}
+    assert "إسناده ضعيف" in reasons["SD-HD4104"] and "عائشة" in reasons["SD-HD4104"]
+    # al-Albani on Abu Dawud, read twice: sunnah.com (English) and
+    # islamicurdubooks.com (Arabic) give the same verdict class
+    en = {g["id"]: g["class"] for g in _tsv(GRADES) if g["by"] == "albani" and g["id"].startswith("SD")}
+    ar = {g["id"]: g["class"] for g in urdu if g["by"] == "albani" and g["id"].startswith("SD")}
+    both = [i for i in en if i in ar and "other" not in (en[i], ar[i]) and "mixed" not in (en[i], ar[i])]
+    assert len(both) > 4000
+    assert sum(en[i] == ar[i] for i in both) / len(both) > 0.97
 
 
 def test_report_card_and_gate_carry_the_named_grade(store):
