@@ -35,7 +35,14 @@ never entered". We entered it, and pointed it at AI.
   the closest stored report with Relate fulltext search, aligns it word by
   word and answers VERIFIED, ALTERED (showing exactly which words were added
   or changed) or NOT FOUND, never "fabricated". No model is involved, and
-  agents can only render the stored text it returns.
+  agents can only render the stored text it returns. A reader who describes
+  a hadith instead of quoting it ("asma bint abu bakr face and hands") gets
+  the reports that share those words.
+* **Named grades, never our own.** For the four Sunan each report shows the
+  grade sunnah.com prints, with the scholar's name (al-Albani for Abu Dawud,
+  the Darussalam edition for the rest), and under it the compiler's own
+  remark from the book, verbatim: Abu Dawud 4104 is Sahih for al-Albani,
+  while Abu Dawud himself calls its chain *mursal*. Both are shown.
 * **Chain tower (3D).** Every route of every version of a report across the
   six books. Each ring is a generation; a stage carried by one narrator
   collapses into a visible neck. Edges are coloured by evidence: attested in
