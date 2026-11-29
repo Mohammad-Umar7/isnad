@@ -128,7 +128,7 @@ def main() -> int:
     # a named scholar's grade (the four Sunan): each distinct (grader, words,
     # class) once in a table, each report a list of indices into it
     graded = rows(db, "MATCH (h:Hadith)-[g:GRADED]->(c:Critic) RETURN h.id AS h, c.id AS by, g.grade AS grade, "
-                      "g.class AS cls ORDER BY h, by")
+                      "g.class AS cls, g.detail AS detail ORDER BY h, by")
     gtable: list[list] = []
     gkey: dict[tuple, int] = {}
     gof: dict[str, list[int]] = {}
@@ -138,6 +138,13 @@ def main() -> int:
             gkey[k] = len(gtable)
             gtable.append(list(k))
         gof.setdefault(g["h"], []).append(gkey[k])
+    # a grader's own reasons (Zubair Ali Za'i's), loaded when a report opens
+    notes = {}
+    for g in graded:
+        if g.get("detail"):
+            notes.setdefault(ridx[g["h"]], {})[g["by"]] = g["detail"]
+    size = write("grade_notes.json", notes)
+    print(f"  grade_notes.json {len(notes):>6,}  {size / 1e6:5.2f} MB")
     rep_rows = [[r["id"], r["c"], r["n"], fidx.get(r["f"], -1), r["r"], 1 if r["x"] else 0, r["ch"], r["type"],
                  [index[x] for x in r["roots"]], r["label"], r["shamela"], r["refers"], gof.get(r["id"]), r["note"]]
                 for r in reps]

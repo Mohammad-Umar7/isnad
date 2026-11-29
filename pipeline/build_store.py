@@ -30,8 +30,10 @@ Graph model (see docs/GRAPH_MODEL.md for the full picture):
                                                 every hop aggregated, with its
                                                 evidence level and chronology
   (:Narrator)-[:GRADED {raw, rank}]->(:Critic)  Ibn Hajar, al-Dhahabi
-  (:Hadith)-[:GRADED {grade, class}]->(:Critic) al-Albani, Darussalam (the four
-                                                Sunan, as sunnah.com prints them)
+  (:Hadith)-[:GRADED {grade, class, source}]->(:Critic)
+                                                al-Albani, Zubair Ali Za'i, Darussalam
+                                                (the four Sunan, as sunnah.com and
+                                                islamicurdubooks.com print them)
   (:Narrator)-[:LIVED_IN|DIED_IN|TRAVELLED_TO]->(:City)
 """
 
@@ -66,10 +68,15 @@ CRITICS = [
      "work": "Taqrib al-Tahdhib", "grades": "narrators"},
     {"id": "dhahabi", "name": "al-Dhahabi", "name_ar": "الذهبي", "died_ah": 748, "work": "al-Kashif",
      "grades": "narrators"},
-    # grade reports of the four Sunan, as sunnah.com shows them
-    # (pipeline/sunnah_grades.py)
+    # grade reports of the four Sunan: as sunnah.com shows them
+    # (pipeline/sunnah_grades.py) and as islamicurdubooks.com, the source of
+    # our texts, shows them (pipeline/urdubooks_grades.py)
     {"id": "albani", "name": "al-Albani", "name_ar": "الألباني", "died_ah": 1420,
-     "work": "his grading of Sunan Abi Dawud, as shown on sunnah.com", "grades": "reports"},
+     "work": "his grading of the four Sunan (Sahih and Da'if Sunan), as shown on sunnah.com and "
+             "islamicurdubooks.com", "grades": "reports"},
+    {"id": "zubair_ali_zai", "name": "Zubair Ali Za'i", "name_ar": "زبير علي زئي", "died_ah": 1435,
+     "work": "his grading of the four Sunan (Hafiz Zubair Ali Za'i), as shown on islamicurdubooks.com",
+     "grades": "reports"},
     {"id": "darussalam", "name": "Darussalam", "name_ar": "دار السلام", "died_ah": None,
      "work": "the grading printed in Darussalam's English editions of Jami at-Tirmidhi, Sunan an-Nasa'i "
              "and Sunan Ibn Majah, as shown on sunnah.com", "grades": "reports"},
@@ -96,6 +103,20 @@ def load_references() -> dict[str, dict]:
 
 
 GRADES = ROOT / "data" / "references" / "sunnah_grades.tsv"
+
+
+URDU_GRADES = ROOT / "data" / "references" / "urdubooks_grades.tsv"
+
+
+def load_urdu_grades() -> list[dict]:
+    """al-Albani's and Zubair Ali Za'i's verdicts as islamicurdubooks.com
+    prints them under the very page our report was taken from."""
+    if not URDU_GRADES.exists():
+        print(f"  !! {URDU_GRADES.relative_to(ROOT)} missing: run pipeline/urdubooks_grades.py")
+        return []
+    lines = URDU_GRADES.read_text(encoding="utf-8").splitlines()
+    cols = lines[0].split("	")
+    return [dict(zip(cols, l.split("	"))) for l in lines[1:] if l]
 
 
 def load_grades() -> list[dict]:
@@ -447,7 +468,18 @@ def main() -> int:
                      for g in load_grades()]
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (c:Critic {id: r.c}) "
             "CREATE (h)-[:GRADED {grade: r.grade, class: r.cls, source: 'sunnah.com', url: r.url}]->(c)",
-        report_grades, "report grades (GRADED)")
+        report_grades, "report grades (GRADED, sunnah.com)")
+    # al-Albani and Zubair Ali Za'i as islamicurdubooks.com prints them under
+    # the page each report came from (Arabic, verbatim; Za'i's reasons kept
+    # as `detail`). al-Albani on Sunan Abi Dawud is already there from
+    # sunnah.com (the two agree: docs/AUDIT.md), so it is not added twice.
+    have = {(g["h"], g["c"]) for g in report_grades}
+    src = {r["id"]: r["url"] for r in hadith_rows}
+    urdu = [{"h": g["id"], "c": g["by"], "grade": g["grade"], "detail": g.get("detail") or None, "cls": g["class"],
+             "url": src.get(g["id"])} for g in load_urdu_grades() if (g["id"], g["by"]) not in have]
+    run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (c:Critic {id: r.c}) "
+            "CREATE (h)-[:GRADED {grade: r.grade, detail: r.detail, class: r.cls, source: 'islamicurdubooks.com', "
+            "lang: 'ar', url: r.url}]->(c)", urdu, "report grades (GRADED, islamicurdubooks.com)")
     # one ROOT per route: a report can be transmitted from more than one
     # Companion (al-Bukhari 3207: Abu Hurayra and Malik ibn Sa'sa'a)
     partial = {(h["hadith"], h["route"]) for h in hops if h.get("partial")}
