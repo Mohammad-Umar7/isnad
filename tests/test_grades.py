@@ -19,7 +19,14 @@ def test_unknown_phrase_keeps_raw_and_no_rank():
 
 def test_disputed_companion_flag():
     g = map_grade("مختلف في صحبته")
-    assert g.rank == 1 and g.disputed_companion
+    assert g.rank == 1 and g.disputed_companion and g.label == "Companion (disputed)"
+
+
+def test_labels_for_mixed_and_quoted_verdicts():
+    g = map_grade("وثقه أحمد ، وضعفه يحيى")
+    assert g.rank is None and g.mixed and g.label == "critics disagree"
+    g = map_grade("قال النسائي : ثقة")
+    assert g.rank == 3 and g.label == "Reliable" and g.verdict == "quoted" and g.quoted
 
 
 def test_empty_cells():
