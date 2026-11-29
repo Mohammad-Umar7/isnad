@@ -348,7 +348,7 @@ async function hopChecks(rep) {
       <b>${count("recurrent")}</b> recurrent across collections, <b>${count("recorded")}</b> recorded only.</div>` +
     (bad.length ? bad.map((r) => {
       const t = who(r.teacher), s = who(r.student);
-      return `<div class="note" style="color:#ffb3b7"><b style="color:#ff6b74">${esc(r.chronology)}</b>: ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born != null ? ` (born ${year(s.born)})` : ` (d. ${s?.died ?? "?"} AH)`}. By the dates the dictionaries record, this ${r.chronology === "impossible" ? "cannot be" : "is unlikely to be"} a direct hearing: a link may be missing here. Dates and identifications can be uncertain, so read this as a question for the sources, not a verdict.</div>`;
+      return `<div class="note" style="color:#ffb3b7"><b style="color:#ff6b74">${esc(r.chronology)}</b>: ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born != null ? ` (born ${year(s.born)})` : ` (d. ${s?.died ?? "?"} AH)`}. By the dates the dictionaries record, this ${r.chronology === "impossible" ? "cannot be" : "is unlikely to be"} a direct hearing: a link is missing here, either in the transmission itself (a known break, or "I was told") or in the source data's reading of the chain. Read it as a question for the sources, not a verdict.</div>`;
     }).join("") : `<div class="note">No hop is contradicted by the recorded dates.</div>`);
 }
 
