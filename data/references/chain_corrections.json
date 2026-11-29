@@ -1,5 +1,5 @@
 {
-  "_about": "Chains corrected by hand, read from each report's Arabic text, where the parser drew a hop the text does not state. pipeline/routes.py replaces the parsed routes of these reports with the routes below (top narrator first, compiler last), via = corrected. Every narrator is one the source itself tagged in the text; no identity is changed and nothing is added that the text does not name. tests/test_chain_corrections.py pins them.",
+  "_about": "Chains corrected by hand, read from each report's Arabic text, where the parser drew a hop the text does not state. pipeline/routes.py replaces the parsed routes of these reports with the routes below (top narrator first, compiler last), via = corrected. Every narrator is one the source itself tagged in the text, except those listed under `added` with the words that name them (a father named by «حدثنا أبي», a laqab like «الأعمش» the source left untagged); no identity is changed and nothing is added that the text does not name. tests/test_chain_corrections.py pins them. A `retag` entry replaces a narrator the source tagged as the wrong person (a namesake) by the one the text names, before the chain is read.",
   "SB-HD1444": {
     "why": "Two separate citations: «وقال حنظلة، عن طاوس: جنتان» (Tawus's wording) and «وقال الليث: حدثني جعفر، عن ابن هرمز، سمعت أبا هريرة». The parser merged them and drew Tawus as hearing Ja'far ibn Rabi'a and dropped al-Layth.",
     "routes": [
@@ -319,5 +319,375 @@
         ]
       }
     ]
+  },
+  "SD-HD5039": {
+    "why": "«حدثنا أحمد بن يونس، حدثنا زهير. ح وحدثنا محمد بن كثير، أخبرنا سفيان المعنى، قالا: حدثنا سليمان التيمي، عن أنس»: Zuhayr and Sufyan both heard Sulayman al-Taymi («قالا»). The parser drew Zuhayr ibn Mu'awiya as hearing Anas directly, skipping Sulayman al-Taymi.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN03601",
+          "HN03044",
+          "HN00465"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN03601",
+          "HN03436",
+          "HN07248"
+        ]
+      }
+    ]
+  },
+  "JT-HD2563": {
+    "why": "«حدثنا بندار، حدثنا معاذ بن هشام، حدثنا أبي، عن عامر الأحول، عن أبي الصديق الناجي، عن أبي سعيد الخدري»: one chain. The source did not tag «أبي», and the parser drew Mu'adh ibn Hisham as hearing Abu Sa'id, with Amir al-Ahwal and Abu al-Siddiq put aside as matn mentions. «معاذ بن هشام، حدثنا أبي» names Mu'adh's father, Hisham al-Dastuwa'i (HN08035), beyond doubt.",
+    "added": [
+      {
+        "narrator": "HN08035",
+        "text": "حدثنا أبي",
+        "why": "the father of Mu'adh ibn Hisham al-Dastuwa'i is Hisham ibn Abi Abdullah al-Dastuwa'i"
+      }
+    ],
+    "routes": [
+      {
+        "path": [
+          "HN03260",
+          "HN01936",
+          "HN04111",
+          "HN08035",
+          "HN07563",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "SB-HD6097": {
+    "why": "«حدثنا إسحاق بن إبراهيم، قال: قلت لأبي أسامة، أحدثكم الأعمش، سمعت شقيقا، قال: سمعت حذيفة»: Ishaq heard it from Abu Usama, who heard al-A'mash, who heard Shaqiq. The source tagged neither «أبي أسامة» nor «الأعمش», so the parser drew Ishaq ibn Rahawayh as hearing Shaqiq.",
+    "added": [
+      {
+        "narrator": "HN03629",
+        "text": "الأعمش",
+        "why": "the laqab names one man, Sulayman ibn Mihran, the known student of Shaqiq (tagged so in SB-HD0347, SB-HD6659)"
+      },
+      {
+        "narrator": "HN02484",
+        "text": "أبي أسامة",
+        "why": "the Abu Usama who taught Ishaq ibn Ibrahim (ibn Rahawayh) and heard al-A'mash is Hammad ibn Usama"
+      }
+    ],
+    "routes": [
+      {
+        "path": [
+          "HN02324",
+          "HN03825",
+          "HN03629",
+          "HN02484",
+          "HN00927"
+        ]
+      }
+    ]
+  },
+  "SN-HD0377": {
+    "why": "«أنبأنا يزيد ابن المقدام بن شريح بن هانئ، عن أبيه شريح، أنه سأل عائشة»: «أبيه» is Yazid's father al-Miqdam ibn Shurayh, named in the same line. Nasa'i gives the same chain from the same teacher in SN-HD0280 as «يزيد… عن أبيه، عن شريح، عن عائشة», where the source tags al-Miqdam as HN01685. Here «أبيه» is untagged, so the parser drew Yazid as hearing his grandfather Shurayh.",
+    "added": [
+      {
+        "narrator": "HN01685",
+        "text": "عن أبيه",
+        "why": "Yazid ibn al-Miqdam's father is al-Miqdam ibn Shurayh (the text's own nasab; SN-HD0280 and SD-HD4955 tag him in the same chain)"
+      }
+    ],
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN03787",
+          "HN01685",
+          "HN08397",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SM-HD2067": {
+    "why": "«وحدثنا يحيى بن يحيى، أخبرنا يحيى بن زكرياء بن أبي زائدة. ح وحدثنا ابن نمير، حدثنا محمد بن بشر، كلاهما، عن هشام بهذا الإسناد»: both heard Hisham, with the chain of SM-HD2066 (Hisham, from his father, from Aisha). The source did not tag «هشام» and tagged Aisha, who is not named here, so the parser drew both as hearing Aisha. Both routes stop at Hisham, where the text stops.",
+    "added": [
+      {
+        "narrator": "HN08055",
+        "text": "عن هشام بهذا الإسناد",
+        "why": "the isnad pointed back to is SM-HD2066's «جرير، عن هشام، عن أبيه، عن عائشة», tagged HN08055 Hisham ibn Urwa"
+      }
+    ],
+    "routes": [
+      {
+        "path": [
+          "HN08055",
+          "HN08264",
+          "HN08350"
+        ],
+        "partial": true
+      },
+      {
+        "path": [
+          "HN08055",
+          "HN06881",
+          "HN07136"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD4458": {
+    "why": "«حدثنا علي، حدثنا يحيى، وزاد قالت عائشة: لددناه في مرضه…»: Yahya (al-Qattan) «added» Aisha's words with the chain of SB-HD4457 (Yahya, from Sufyan, from Musa ibn Abi Aisha, from Ubaydullah ibn Abdullah, from Aisha), which this record does not repeat and the source did not tag. The parser drew Yahya al-Qattan as hearing Aisha. The route stops where the text stops; Bukhari's closing «رواه ابن أبي الزناد، عن هشام، عن أبيه، عن عائشة» stays a corroboration.",
+    "routes": [
+      {
+        "path": [
+          "HN08271",
+          "HN05792"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  "SB-HD2242": {
+    "why": "«حدثنا أبو الوليد، حدثنا شعبة، عن ابن أبي المجالد، وحدثنا يحيى، حدثنا وكيع، عن شعبة، عن محمد بن أبي المجالد، حدثنا حفص بن عمر، حدثنا شعبة، قال: أخبرني محمد أو عبد الله بن أبي المجالد، قال: … فبعثوني إلى ابن أبي أوفى»: three routes (Abu al-Walid; Yahya from Waki'; Hafs ibn Umar), each from Shu'ba from Ibn Abi al-Mujalid, who asked Ibn Abi Awfa. The text has no ح before «حدثنا حفص بن عمر», and the parser drew Hafs ibn Umar as hearing Ibn Abi Awfa and teaching Ibn Abi al-Mujalid.",
+    "routes": [
+      {
+        "path": [
+          "HN04622",
+          "HN04627",
+          "HN03795",
+          "HN08053"
+        ]
+      },
+      {
+        "path": [
+          "HN04622",
+          "HN04627",
+          "HN03795",
+          "HN08160",
+          "HN08342"
+        ]
+      },
+      {
+        "path": [
+          "HN04622",
+          "HN04627",
+          "HN03795",
+          "HN02438"
+        ]
+      }
+    ]
+  },
+  "SB-HD2243": {
+    "why": "Same Arabic as SB-HD2242: «حدثنا أبو الوليد، حدثنا شعبة، عن ابن أبي المجالد، وحدثنا يحيى، حدثنا وكيع، عن شعبة، عن محمد بن أبي المجالد، حدثنا حفص بن عمر، حدثنا شعبة، قال: أخبرني محمد أو عبد الله بن أبي المجالد»: three routes from Shu'ba from Ibn Abi al-Mujalid. The parser drew Hafs ibn Umar as hearing Ibn Abi Awfa.",
+    "routes": [
+      {
+        "path": [
+          "HN04622",
+          "HN04627",
+          "HN03795",
+          "HN08053"
+        ]
+      },
+      {
+        "path": [
+          "HN04622",
+          "HN04627",
+          "HN03795",
+          "HN08160",
+          "HN08342"
+        ]
+      },
+      {
+        "path": [
+          "HN04622",
+          "HN04627",
+          "HN03795",
+          "HN02438"
+        ]
+      }
+    ]
+  },
+  "JT-HD3145": {
+    "why": "«حدثنا عبد بن حميد، حدثنا سليمان بن داود، عن شعبة، عن أبي بشر، عن سعيد بن جبير، ولم يذكر عن ابن عباس، وهشيمٍ، عن أبي بشر، عن سعيد بن جبير، عن ابن عباس»: Sulayman ibn Dawud has it from Shu'ba, whose chain stops at Sa'id ibn Jubayr (mursal), and from Hushaym (vowelled «وهشيمٍ», a second teacher after «عن»), whose chain reaches Ibn Abbas. The parser drew Hushaym as hearing Ibn Abbas and teaching Sa'id ibn Jubayr.",
+    "routes": [
+      {
+        "path": [
+          "HN03307",
+          "HN02138",
+          "HN03795",
+          "HN03585",
+          "HN04232"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN03307",
+          "HN02138",
+          "HN08062",
+          "HN03585",
+          "HN04232"
+        ]
+      }
+    ]
+  },
+  "SB-HD0347": {
+    "why": "«عن الأعمش، عن شقيق، قال: كنت جالسا مع عبد الله وأبي موسى الأشعري، فقال له أبو موسى…»: Shaqiq heard Abu Musa in the sitting he describes, read the same way as SB-HD0345 and SB-HD0346. The parser drew a second route with al-A'mash hearing Abu Musa directly, skipping Shaqiq. Ammar stays a matn mention; Ya'la's addition («وزاد يعلى، عن الأعمش، عن شقيق…») stays a corroboration (its three rows on this route are restated so the replacement keeps them).",
+    "routes": [
+      {
+        "path": [
+          "HN05021",
+          "HN03825",
+          "HN03629",
+          "HN06936",
+          "HN06995"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN03629",
+        "converges_on": "HN03825",
+        "kind": "corroboration",
+        "note": 1,
+        "on_route": true
+      },
+      {
+        "narrator": "HN03825",
+        "converges_on": "HN05021",
+        "kind": "corroboration",
+        "note": 1,
+        "on_route": true
+      },
+      {
+        "narrator": "HN05021",
+        "converges_on": "HN05860",
+        "kind": "corroboration",
+        "note": 1,
+        "on_route": true
+      }
+    ]
+  },
+  "SM-HD5246": {
+    "why": "«حدثنا قتيبة بن سعيد، حدثنا ليث. ح وحدثنا محمد بن رمح، أخبرنا الليث، عن أبي الزبير، عن جابر»: Ibn Rumh heard al-Layth. The source left the second «الليث» untagged, so the parser drew Muhammad ibn Rumh as hearing Abu al-Zubayr; al-Layth (HN06641) is tagged in the same report.",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN07270",
+          "HN06641",
+          "HN06460"
+        ]
+      },
+      {
+        "path": [
+          "HN02069",
+          "HN07270",
+          "HN06641",
+          "HN06968"
+        ]
+      }
+    ]
+  },
+  "SM-HD3384": {
+    "why": "«حدثني عمرو الناقد، وزهير بن حرب، جميعا عن ابن عيينة، قال عمرو: حدثنا سفيان، عن الزهري»: both heard Ibn Uyayna; «قال عمرو» only gives Amr's wording (as «قال أحمد» in SD-HD0027). The parser drew Amr al-Naqid as hearing al-Zuhri.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN03299",
+          "HN07272",
+          "HN03443",
+          "HN03036"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN03299",
+          "HN07272",
+          "HN03443",
+          "HN06195"
+        ]
+      }
+    ]
+  },
+  "SB-HD4944": {
+    "why": "«عن إبراهيم، قال: قدم أصحاب عبد الله على أبي الدرداء … فأشاروا إلى علقمة، قال: كيف سمعته يقرأ…؟ قال علقمة: والذكر والأنثى، قال: أشهد أني سمعت النبي ﷺ يقرأ هكذا»: Ibrahim tells a scene in which Abu al-Darda' testifies to the Prophet's reading; the text never has Abu al-Darda' hearing Abdullah (Ibn Mas'ud), which the parser drew. Abu al-Darda' -> Ibrahim stays: it is how this wording gives it (Ibrahim names no source; SB-HD4943 has «عن إبراهيم، عن علقمة»), a real break. Alqama and Abdullah are characters in the scene.",
+    "routes": [
+      {
+        "path": [
+          "HN06271",
+          "HN00902",
+          "HN03629",
+          "HN02448",
+          "HN05938"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN05715",
+        "converges_on": null,
+        "kind": "in_matn"
+      },
+      {
+        "narrator": "HN05079",
+        "converges_on": null,
+        "kind": "in_matn"
+      }
+    ]
+  },
+  "JT-HD3122": {
+    "why": "«عن عمرو بن مالك، عن أبي الجوزاء» is Amr ibn Malik al-Nukri (d. 129; the dictionaries list him as Abu al-Jawza's student), not Amr ibn Malik al-Rasibi (d. after 240).",
+    "retag": {
+      "HN06191": "HN06190"
+    }
+  },
+  "SB-HD1705": {
+    "why": "«حدثنا ابن عون، عن القاسم» (Mu'adh ibn Mu'adh's teacher) is Abdullah ibn Awn ibn Artaban al-Basri (d. 151), not Abdullah ibn Awn al-Hilali (d. 232).",
+    "retag": {
+      "HN04996": "HN04997"
+    }
+  },
+  "JT-HD3658": {
+    "why": "«وابن أبي ليلى … كلهم عن عطية» is the jurist Muhammad ibn Abd al-Rahman ibn Abi Layla (d. 148), Atiyya's student, not his father Abd al-Rahman (d. 82/83).",
+    "retag": {
+      "HN04287": "HN07057"
+    }
+  },
+  "SM-HD0011": {
+    "why": "Muslim's introduction «عن أبي إسحاق، عن أبي الأحوص، عن عبد الله، قال: بحسب المرء من الكذب» is Abu al-Ahwas Awf ibn Malik al-Jushami from Abdullah ibn Mas'ud, not Sallam ibn Sulaym (d. 179) from Abdullah ibn Umar.",
+    "retag": {
+      "HN03457": "HN06260",
+      "HN04967": "HN05079"
+    }
+  },
+  "JT-HD2479": {
+    "why": "«حدثنا قتيبة، حدثنا أبو عوانة، عن قتادة» is Abu Awana al-Waddah ibn Abdullah (Qatada's student, Qutayba's teacher), not Yahya ibn Mu'alla al-Razi (d. 260).",
+    "retag": {
+      "HN08340": "HN08153"
+    }
+  },
+  "SD-HD4937": {
+    "why": "«حدثنا عبيد الله بن معاذ، حدثنا أبي» is Ubaydullah's father Mu'adh ibn Mu'adh al-Anbari, not Bishr ibn Khalid.",
+    "retag": {
+      "HN01873": "HN07561"
+    }
+  },
+  "SD-HD4436": {
+    "why": "«قالا: حدثنا محمد، وقال هشام: محمد بن عبد الله الشعيثي»: the text names him, Muhammad ibn Abdullah al-Shu'aythi, not Muhammad ibn Dawud al-Massisi.",
+    "retag": {
+      "HN06957": "HN07104"
+    }
+  },
+  "SM-HD0117": {
+    "why": "«نصر بن علي الجهضمي، قال: أخبرني أبي» is his father Ali ibn Nasr al-Jahdami (d. 187), not his grandfather Nasr ibn Ali the elder.",
+    "retag": {
+      "HN07900": "HN05821"
+    }
   }
 }
