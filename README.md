@@ -53,19 +53,20 @@ more than one route. That discipline is a graph discipline. ISNAD makes it one.
 
 ## Three questions only the graph can answer
 
-Sahih al-Bukhari opens with "actions are by intentions". ISNAD finds **14
+Sahih al-Bukhari opens with "actions are by intentions". ISNAD finds **15
 versions of it across all six books**, and the graph shows its shape:
 
 | | |
 |---|---|
-| ![The chain tower of Sahih al-Bukhari 1](docs/img/tower.jpg) | **1. Where is the transmission thin?** Generations 1, 2, 5 and 6 are carried by a single narrator each (Umar, Alqama, Muhammad ibn Ibrahim, Yahya ibn Sa'id), then it fans out to 12 narrators. Classically this is a *gharib* report at those stages, which describes scarcity, not weakness: al-Bukhari opens his *Sahih* with it. |
-| ![Removing Malik ibn Anas: 10 of 14 versions survive](docs/img/surgery-malik.jpg) | **2. Whom does the evidence depend on?** Remove Yahya ibn Sa'id: **0 of 14** versions keep a route (top image). Remove Malik ibn Anas: **10 of 14** survive, because other students of Yahya carried it too. Bottleneck versus redundancy, as one Cypher query. Corpus-wide, 493 of the 525 reports Yahya appears in rest on him alone. |
+| ![The chain tower of Sahih al-Bukhari 1](docs/img/tower.jpg) | **1. Where is the transmission thin?** Generations 1, 2, 5 and 6 are carried by a single narrator each (Umar, Alqama, Muhammad ibn Ibrahim, Yahya ibn Sa'id), then it fans out to 16 narrators. Classically this is a *gharib* report at those stages, which describes scarcity, not weakness: al-Bukhari opens his *Sahih* with it. |
+| ![Removing Malik ibn Anas: 11 of 15 versions survive](docs/img/surgery-malik.jpg) | **2. Whom does the evidence depend on?** Remove Yahya ibn Sa'id: **0 of 15** versions keep a route (top image). Remove Malik ibn Anas: **11 of 15** survive, because other students of Yahya carried it too. Bottleneck versus redundancy, as one Cypher query. Corpus-wide, 485 of the 514 reports Yahya appears in rest on him alone. |
 | ![The gate catching an inserted clause](docs/img/verify-altered.jpg) | **3. Is this quotation sourced?** An AI adds "and the deed most beloved to Allah is fasting" to that hadith. The gate finds the closest stored report and shows exactly which words were added. A synthetic chain-letter sentence returns NOT FOUND, never "fabricated": six books are not every book. |
 
-And a fourth the graph answers by itself: **190 teacher → student links are
-chronologically impossible** on the recorded dates. Example: the chains have
-Qatada (born ~60 AH) hearing from Abu Hurayra (died 57 AH), a link classical
-critics also treat as broken. `isnad flags` lists them all.
+And a fourth the graph answers by itself: **24 teacher → student links,
+stated in the chains' own text, are impossible on every date the dictionaries
+record.** Example: Sunan Abi Dawud 5261 has Ibrahim al-Nakha'i (born 38 or
+50 AH) narrating from Ibn Mas'ud (died 32 AH), a link the classical critics
+also describe as *mursal*. `isnad flags` lists them all.
 
 ![The narrator galaxy: 6,786 narrators, generations as rings, regions as arms](docs/img/galaxy.jpg)
 
@@ -93,7 +94,7 @@ transmission leave the Hijaz for Iraq, al-Sham and Khurasan.*
 
 ```mermaid
 graph LR
-  H[Hadith 34,457] -- VERSION_OF --> F[Family 3,653]
+  H[Hadith 34,457] -- VERSION_OF --> F[Family 5,218]
   H -- "ROOT {route}" --> N[Narrator 6,786]
   H -- "THROUGH {routes}" --> N
   N -- "TRANSMITTED {hadith, route}" --> N
@@ -110,7 +111,7 @@ graph LR
 | Embedded Python library, read-only open | `isnad/store.py`: every CLI, MCP and test query |
 | Cypher 25 quantified path patterns | walking one report's chain: `(root) (()-[r:TRANSMITTED WHERE r.hadith = $id]->())+ (:Compiler)` in `queries/trace_routes.cypher` |
 | Fulltext indexes + `SEARCH ... SCORE AS` | the gate's candidate search over folded Arabic and English (`queries/search_*.cypher`) |
-| WebAssembly build in a Web Worker | `web/js/relate-worker.js`: the live demo loads 44,902 nodes in seconds and runs the same query files |
+| WebAssembly build in a Web Worker | `web/js/relate-worker.js`: the live demo loads 46,000+ nodes in seconds and runs the same query files |
 | Directory store with Parquet checkpoints | `data/isnad/`, built by `pipeline/build_store.py` |
 | `relate` CLI with `--param` and stdin scripts | `relate query --read-only -d data/isnad --param ... < queries/x.cypher` |
 | MCP | `relate serve --mcp` for raw Cypher, plus ISNAD's own MCP server (`isnad/mcp_server.py`) for the gate and analyses |
@@ -155,8 +156,8 @@ pip install -e ".[mcp]"
 isnad stats
 isnad trace "bukhari 1"
 isnad breadth "bukhari 1"
-isnad surgery "bukhari 1" --remove "Yahya ibn Sa'id al-Ansari"   # 0 of 14 survive
-isnad surgery "bukhari 1" --remove "Malik ibn Anas"               # 10 of 14 survive
+isnad surgery "bukhari 1" --remove "Yahya ibn Sa'id al-Ansari"   # 0 of 15 survive
+isnad surgery "bukhari 1" --remove "Malik ibn Anas"               # 11 of 15 survive
 isnad depends "Yahya ibn Sa'id al-Ansari"
 isnad verify "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended."
 isnad flags
@@ -238,9 +239,9 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 
 1. **Parse** SemanticHadith KG v2 (211 MB Turtle): 34,457 reports, 204,792 chain positions, 6,786 narrators.
 2. **Parse** AR-Sanad: 18,298 dictionary entries with Ibn Hajar's and al-Dhahabi's grades, dates, places and teacher lists.
-3. **Link narrators** across the two sources with attribute scoring plus a vote from the transmission graph itself (if X heard from Y, X's dictionary entry should list Y): 5,658 narrators linked, covering **93.4%** of chain positions. A reviewed sample of 100 links found 89 correct, 11 ambiguous, 0 wrong ([docs/VALIDATION.md](docs/VALIDATION.md)).
-4. **Find report families** by comparing matn wording across all six books: 3,653 families, 2,736 spanning several collections.
-5. **Repair flattened chains**: 3,850 chains that merged several routes with the *tahwil* mark are split back into 8,927 routes, checked against the Arabic texts.
+3. **Link narrators** across the two sources with attribute scoring plus a vote from the transmission graph itself (if X heard from Y, X's dictionary entry should list Y): 5,668 narrators linked, covering **94.0%** of chain positions. A reviewed sample of 100 links found 89 correct, 11 ambiguous, 0 wrong ([docs/VALIDATION.md](docs/VALIDATION.md)).
+4. **Find report families** by comparing matn wording across all six books: 5,218 families, 3,327 spanning several collections, none larger than 25.
+5. **Read every chain from the Arabic isnad**: co-narrators, *tahwil* routes, corroborations named after the text and "with this isnad" records, giving 44,684 routes. A fresh hand-read sample of 36 chains: 34 correct, 1 minor, 1 wrong (a source tagging error). See [docs/AUDIT.md](docs/AUDIT.md).
 6. **Build the store** with evidence levels and chronology on every link.
 7. **Export** for the browser.
 
@@ -249,13 +250,20 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 * It does **not grade hadith** or issue religious rulings. Grades are shown
   with the critic who gave them (Ibn Hajar, al-Dhahabi). Breadth, pivots and
   surgery describe the recorded chains in six collections.
+* **Found is not graded.** VERIFIED confirms the wording and where it is
+  recorded. Al-Bukhari and Muslim set out to include only authentic reports;
+  the four Sunan hold authentic and weak ones, and every result says so.
 * **NOT_FOUND never means fabricated.** It means not found in these
   collections.
 * Paraphrases and other translations are not called alterations; the gate
   shows the closest stored report instead.
-* Narrator links and route repairs are probabilistic and marked with their
-  confidence; see [docs/METHODOLOGY.md](docs/METHODOLOGY.md) § Known limits and
-  [docs/VALIDATION.md](docs/VALIDATION.md) for what was checked by hand.
+* Narrator links and reconstructed hops are probabilistic and marked with
+  their confidence; see [docs/METHODOLOGY.md](docs/METHODOLOGY.md) § Known
+  limits, [docs/VALIDATION.md](docs/VALIDATION.md) for what was checked by
+  hand, and [docs/AUDIT.md](docs/AUDIT.md) for the full accuracy audit: every
+  reference number and text checked against sunnah.com, chains re-read from
+  the Arabic, narrator grades and dates corrected, with before and after
+  figures.
 
 ## Built for the Relate by Neo4j Hackathon
 
