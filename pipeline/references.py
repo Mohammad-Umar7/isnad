@@ -35,6 +35,7 @@ import re
 import sys
 import time
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -94,12 +95,18 @@ def sunnah_entries(code: str) -> list[dict]:
                 r'<td class=english_grade width="36%">(.*?)</td>', block, re.S)) if g]
             if ref:
                 rows.append({"ref": html.unescape(ref.group(1)).strip(), "ar": plain(ar.group(1)) if ar else "",
-                             "en": plain(en.group(1)) if en else "", "grades": grades})
+                             "en": plain(en.group(1)) if en else "", "grades": grades, "page": b})
     return rows
 
 
+# "وحدثنا", "و حدثنا" (a stray space, on both sites) and "حدثنا" are the same
+# word for matching: the conjunction is dropped from the transmission verbs
+_VERBS = {"حدثنا", "حدثني", "اخبرنا", "اخبرني", "انبانا", "سمعت", "قال", "قالت", "عن"}
+
+
 def ar_words(t: str | None) -> set[str]:
-    return {w for w in fold(t).split() if len(w) > 2}
+    words = (w[1:] if w.startswith("و") and w[1:] in _VERBS else w for w in fold(t).split())
+    return {w for w in words if len(w) > 2}
 
 
 _EN_STOP = set("the and of to in a he was that his is for with i on you it by they be not from had said "
@@ -119,7 +126,7 @@ def cite_of(code: str, ref: str) -> tuple[str, str, str]:
     num = re.sub(r"^.*?(Introduction\s+)?(\d.*)$", lambda m: (m.group(1) or "") + m.group(2), ref).strip()
     intro = num.startswith("Introduction")
     num = re.sub(r"\s+(?=[a-z])", "", num.replace("Introduction", "").strip())
-    first = re.match(r"\d+[a-z]?", num).group()
+    first = re.match(r"\d+[a-z]*", num).group()  # Muslim runs to two letters: 715aa, 1211ah
     if intro:
         return f"intro {num}", f"{NAME[code]}, Introduction {num}", f"https://sunnah.com/{SLUG[code]}/introduction"
     return num, f"{NAME[code]} {num}", f"https://sunnah.com/{SLUG[code]}:{first}"
@@ -142,22 +149,38 @@ def align(code: str, ours: list[dict], theirs: list[dict]) -> dict[str, tuple[in
     j = 0
     for h in ours:
         w = ar_words(h["text_ar"])
-        best, bk = 0.0, None
-        for k in range(max(0, j - 3), min(len(theirs), j + 40)):
-            s = overlap(w, tw[k])
-            if s > best:
-                best, bk = s, k
-        if bk is not None and best >= MIN_MATCH:
-            out[h["id"]] = (bk, best)
+        window = range(max(0, j - 3), min(len(theirs), j + 40))
+        scores = {k: overlap(w, tw[k]) for k in window}
+        best = max(scores.values(), default=0.0)
+        if best >= MIN_MATCH:
+            # a book can repeat a text a few entries apart (an-Nasa'i gives
+            # the same chain twice): of the entries that match about as well,
+            # take the next one in order
+            bk = min((k for k, s in scores.items() if s >= best - 0.02), key=lambda k: abs(k - j))
+            out[h["id"]] = (bk, scores[bk])
             j = bk + 1
+    # Leftovers are searched in the whole book. A text can occur there more
+    # than once (Muslim repeats short "with this isnad" records; al-Tirmidhi's
+    # "wa haddathana Qutayba 'an Malik nahwahu" matches dozens of entries), so
+    # among the entries that match about as well, take the one nearest to
+    # where the report's neighbours were matched.
+    pos = {h["id"]: i for i, h in enumerate(ours)}
+    placed = sorted((pos[i], k) for i, (k, _) in out.items())
+    def expected(i):
+        before = [k for p, k in placed if p < i]
+        after = [k for p, k in placed if p > i]
+        return before[-1] + 1 if before else (after[0] - 1 if after else 0)
     for h in ours:
         if h["id"] in out:
             continue
         w = ar_words(h["text_ar"])
-        bk = max(range(len(theirs)), key=lambda k: overlap(w, tw[k]))
-        s = overlap(w, tw[bk])
-        if s >= MIN_MATCH:
-            out[h["id"]] = (bk, s)
+        scores = [overlap(w, t) for t in tw]
+        best = max(scores) if scores else 0.0
+        if best < MIN_MATCH:
+            continue
+        near = expected(pos[h["id"]])
+        bk = min((k for k, s in enumerate(scores) if s >= best - 0.02), key=lambda k: abs(k - near))
+        out[h["id"]] = (bk, scores[bk])
     if code not in SHAMELA_DIFFERS:
         # These books share the standard numbering, and al-Bukhari repeats
         # reports with near-identical text: when the entry with our own
@@ -184,7 +207,8 @@ def main() -> int:
         ours = sorted((h for h in hadith if h["collection"] == code), key=lambda h: int(h["ref"]))
         theirs = sunnah_entries(code)
         found = align(code, ours, theirs)
-        same = moved = missing = 0
+        labels = Counter(cite_of(code, t["ref"])[0] for t in theirs if re.search(r"\d", t["ref"]))
+        same = moved = missing = relabelled = 0
         for h in ours:
             hit = found.get(h["id"])
             if not hit:
@@ -196,6 +220,14 @@ def main() -> int:
                 continue
             k, s = hit
             cite, label, url = cite_of(code, theirs[k]["ref"])
+            if code not in SHAMELA_DIFFERS and not cite.startswith("intro") and not covers(cite, h["ref"])                     and labels[cite] > 1 and h["ref"] not in labels:
+                # sunnah.com prints the same number on two different entries
+                # (a typo: its Ibn Majah 1965 is labelled "1955"), and no entry
+                # carries ours. These books share the standard numbering, so
+                # cite our number and link the chapter page that holds the text.
+                cite, label = h["ref"], f"{NAME[code]} {h['ref']}"
+                url = f"https://sunnah.com/{SLUG[code]}/{theirs[k]['page']}"
+                relabelled += 1
             if code not in SHAMELA_DIFFERS and not covers(cite, h["ref"]):
                 moved += 1  # never expected: these books share the standard numbering
             same += cite == h["ref"]
@@ -206,7 +238,7 @@ def main() -> int:
             lines.append(f"{h['id']}\t{cite}\t{label}\t{url}\t{shamela}\t{s:.2f}\t{en}")
         print(f"{NAME[code]:<18} {len(ours):>5} reports · {len(theirs):>5} on sunnah.com · "
               f"{len(ours) - missing:>5} matched · same number {same:>5} · unexpected renumbering {moved} · "
-              f"unmatched {missing}")
+              f"unmatched {missing} · sunnah.com label typos cited by our number {relabelled}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
