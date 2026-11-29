@@ -40,28 +40,39 @@ are welcome as issues.
 
 ## 2. Routes
 
-* **Route identity (automated, every route).** All 39,088 routes walk exactly
+* **Hand-read samples against the Arabic isnad.** Before the chains were
+  re-read from the text, a seeded sample of 72 reports (12 per book, seed 11)
+  had 22 wrong chains, mostly co-narrators drawn as teacher and student and
+  closing notes drawn as routes. After the rewrite
+  (`pipeline/isnad_parse.py`) the same sample has none wrong, and a fresh
+  sample of 36 (seed 12), not used to tune the rules, has 34 correct, 1 minor
+  and 1 wrong (a narrator the source itself tags as the wrong man). Details
+  in [AUDIT.md](AUDIT.md).
+* **Corpus validators (automated, every route, in CI).**
+  `tests/test_route_validators.py`: no narrator placed above someone two or
+  more generations earlier, every route that is not *muʿallaq* ends at a
+  plausible teacher of its compiler, and ten gold reports (among them Sunan
+  an-Nasa'i 2440 with two Companion roots, Sahih al-Bukhari 7 with one route
+  and three corroborations, Sahih Muslim 1907b's eight inherited routes).
+* **Route identity (automated, every route).** All 44,684 routes walk exactly
   one path from their own root to their compiler, following a single route
-  id (`tests/test_route_identity.py`, run in CI). No query can splice two
-  branches into an unrecorded path.
-* **Worked tahwil cases (hand-checked against the Arabic isnad).** Sunan
-  an-Nasa'i 75 (three routes from Yahya ibn Sa'id), Sunan an-Nasa'i 3437 (Shamela 3467)
-  (two routes through Malik), Sunan Ibn Majah 4227 (al-Layth and Yazid ibn
-  Harun, both from Yahya), Sahih Muslim 2905a (Shamela 7292; al-Layth named twice), and
-  Sahih al-Bukhari 7 (corroborations appended to the chain). Each is
-  reproduced by `isnad trace` and the first four are unit tests in
-  `tests/test_routes.py`.
-* **Not yet done:** a random-sample review of reconstructed routes against
-  the Arabic text. Route repair uses generation order and the dictionaries'
-  teacher lists; it is reported as reconstruction (`reconstructed: true`),
-  not as verified transmission.
+  id (`tests/test_route_identity.py`). No query can splice two branches into
+  an unrecorded path.
+* **Worked tahwil cases.** Sunan an-Nasa'i 75 (three routes from Yahya ibn
+  Sa'id), Sunan an-Nasa'i 3437 (Shamela 3467; two routes through Malik),
+  Sunan Ibn Majah 4227 (al-Layth and Yazid ibn Harun, both from Yahya) and
+  Sahih Muslim 2905a (Shamela 7292; al-Layth named twice) are reproduced by
+  `isnad trace`.
+* Hops the parser could not read from the text (the dictionaries' teacher
+  lists or generation order decided them: 569 of 243,218) are marked
+  `reconstructed`, and drawn faint in the tower.
 
 ## 3. Cross-surface agreement
 
 * The Python package, the CLI, the MCP server and the official `relate`
   binary run the same `.cypher` files; CI runs the query pack on the
   official Relate 1.4.0 CLI and checks the Bukhari 1 surgery result
-  (0 of 14 versions without Yahya ibn Sa'id).
+  (0 of 15 versions without Yahya ibn Sa'id).
 * `tests/test_graph.py` checks the path-based surgery query against the
   `THROUGH` membership edges for every narrator on the Bukhari 1 family.
 * The browser gate proves a VERIFIED report's chain by running
