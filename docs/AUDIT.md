@@ -176,8 +176,8 @@ in different words are split across several small families.
   they are (e.g. Jami at-Tirmidhi 25 names the elder Nasr ibn Ali for the
   younger).
 * "I was told" (حُدِّثتُ) and a narrator's "or" are drawn as plain hops;
-  217 "with this isnad" records stay partial because no earlier record names
-  their convergence narrator.
+  some "with this isnad" records stay partial because no earlier record
+  names their convergence narrator (293 partial routes in all, each marked).
 * Some long reports are split across families rather than merged.
 * Grades and dates come from AR-Sanad's extracts of the dictionaries; the
   audit checked them against the classical works from memory, not page by
@@ -235,7 +235,46 @@ holds the text (8 reports); Muslim's two-letter sub-numbers (715aa) link to
 their own entry (12 links). 14 citations changed, each checked against its
 neighbours; the rest of the 23 are texts a book really gives twice.
 
+**Chains, a third reading (seed 13).** A fresh hand-read sample of 60
+reports (10 per book) found 58 correct, 1 minor, 1 wrong; a targeted sample
+of 30 reports chosen for the risky constructions (tahwil, co-narrators,
+"both/all of them", "with this isnad", mu'allaq, closing notes) found 22
+correct, 4 minor, 4 wrong, all in three places: a teacher's note inside the
+chain («قال أبو بكر: حدثنا أبو معاوية» in Muslim, «قال أبو عبد الله: هو يحيى
+بن الأسود» in Ibn Majah) ended it early; a second route opened after a
+Companion («عن أنس، وعن يونس عن ثابت عن أنس») was dropped; and narrative
+chains («قلت لأبي ذر: لو رأيت رسول الله…») stopped below the Companion. Corpus
+checks put such chains at roughly 1.5 to 2.5% of reports, almost all a
+narrator or a route missing rather than a false hop.
+
+`pipeline/isnad_parse.py` now reads all three: a note continues the chain
+when a teacher already named gives his wording or a gloss names the narrator
+just mentioned; a parallel route after a Companion is opened only where the
+text or the dictionaries say where it joins (left out otherwise: 33 cases);
+a man in a story who goes on to tell is kept as a teacher step, and the
+Companion addressed in a question is read as the source. A new guard removed
+6 hops the old parser had drawn from a wording variant ("and X said: from
+Y"). 188 reports changed; all were read, and a random 20 were checked
+against the Arabic: 20 correct, none worse. The seed-11, seed-12 and seed-13
+sets and the gold reports only improved, and 30 new tests pin the cases.
+
+| corpus check | before | after |
+|---|---:|---:|
+| tagged narrator in the isnad on no route | 84 reports | 49 |
+| tagged narrator in the isnad drawn only as a corroboration | 332 | 217 |
+| isnad ended at a note with chain after it | 95 | 24 |
+| route stopping short at "with this isnad"-like wording, unflagged | 25 | 11 |
+| narrators dropped as story mentions | 72 | 37 |
+
+What is left: most of the remaining flags are stories framed in the matn
+(«اختلف الناس… فسألوا سهل بن سعد»), parallel routes the dictionaries cannot
+join (Sahih al-Bukhari 1918, 1919), and three known wrong hops: Tawus drawn as
+hearing Ja'far ibn Rabi'a in Sahih al-Bukhari 1444 (two mu'allaq citations
+merged), Ahmad hearing Ma'mar directly in Sunan Abi Dawud 27, and al-Sha'bi
+under Amr ibn Maymun in Sahih al-Bukhari 6404. 342 reports (about 1%) have
+no chain at all because the source tagged none of their narrators.
+
 **Counts in the docs.** README and GRAPH_MODEL still gave the graph size
 from before the family rebuild (45,016 nodes); they now give the store's
-own count, printed by `build_store.py`: 46,583 nodes, 624,537
+own count, printed by `build_store.py`: 46,583 nodes, 625,663
 relationships.
