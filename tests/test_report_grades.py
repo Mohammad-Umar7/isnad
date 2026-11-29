@@ -108,8 +108,9 @@ def test_zai_keeps_his_reasons_and_al_albanis_two_sources_agree():
 
 def test_report_card_and_gate_carry_the_named_grade(store):
     card = A.trace("abudawud 3", store)["report"]
-    assert [(g["scholar"], g["grade"]) for g in card["grades"]] == [("al-Albani", "Da'if")]
-    assert "al-Albani: Da'if" in card["grading"] and "not ISNAD's" in card["grading"]
+    # al-Albani as sunnah.com prints him, Zubair Ali Za'i from the page the report comes from
+    assert [(g["scholar"], g["grade"]) for g in card["grades"]] == [("al-Albani", "Da'if"), ("Zubair Ali Za'i", "ضعيف")]
+    assert "al-Albani: Da'if" in card["grading"] and "Za'i" in card["grading"] and "not ISNAD's" in card["grading"]
     bukhari = A.trace("bukhari 1", store)["report"]
     assert bukhari["grades"] == [] and "only authentic" in bukhari["grading"]
 
