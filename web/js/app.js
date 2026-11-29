@@ -249,7 +249,7 @@ function featured() {
   $("#narrator-q").addEventListener("input", (e) => {
     const hits = findNarrators(e.target.value);
     $("#narrator-hits").innerHTML = hits.map((n) =>
-      `<li data-i="${n.idx}"><span>${esc(n.name)} <span class="sub" style="color:var(--faint)">· gen ${n.gen ?? "?"} · ${n.versions} reports</span></span><span class="ar">${esc(n.name_ar)}</span></li>`).join("");
+      `<li data-i="${n.idx}"><span>${esc(n.dname || n.name)} <span class="sub" style="color:var(--faint)">· gen ${n.gen ?? "?"} · ${n.versions} reports</span></span><span class="ar">${esc(n.name_ar)}</span></li>`).join("");
   });
   $("#narrator-hits").addEventListener("click", (e) => {
     const li = e.target.closest("li");
@@ -348,7 +348,7 @@ async function hopChecks(rep) {
       <b>${count("recurrent")}</b> recurrent across collections, <b>${count("recorded")}</b> recorded only.</div>` +
     (bad.length ? bad.map((r) => {
       const t = who(r.teacher), s = who(r.student);
-      return `<div class="note" style="color:#ffb3b7"><b style="color:#ff6b74">${esc(r.chronology)}</b>: ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born ? ` (born ${s.born} AH)` : ` (d. ${s?.died ?? "?"} AH)`}. By the dates the dictionaries record, this ${r.chronology === "impossible" ? "cannot be" : "is unlikely to be"} a direct hearing: a link may be missing here. Dates and identifications can be uncertain, so read this as a question for the sources, not a verdict.</div>`;
+      return `<div class="note" style="color:#ffb3b7"><b style="color:#ff6b74">${esc(r.chronology)}</b>: ${esc(r.teacher_name)} (d. ${t?.died ?? "?"} AH) → ${esc(r.student_name)}${s?.born != null ? ` (born ${year(s.born)})` : ` (d. ${s?.died ?? "?"} AH)`}. By the dates the dictionaries record, this ${r.chronology === "impossible" ? "cannot be" : "is unlikely to be"} a direct hearing: a link may be missing here. Dates and identifications can be uncertain, so read this as a question for the sources, not a verdict.</div>`;
     }).join("") : `<div class="note">No hop is contradicted by the recorded dates.</div>`);
 }
 
@@ -367,14 +367,25 @@ const LINK_NOTE = {
   high: "Matched to the dictionary entry with high confidence (name, generation and teachers agree).",
   medium: "Matched to the dictionary entry with medium confidence: the grade may belong to a namesake. Check before relying on it.",
 };
+// AH years; before the Hijra as BH
+const year = (y) => (y < 0 ? `${-y} BH` : `${y} AH`);
+// the year the card shows, with the spread of the dictionaries' opinions
+function died(n) {
+  if (n.died != null) {
+    const spread = n.died_min != null && n.died_max != null && n.died_min !== n.died_max;
+    return ` · died ${year(n.died)}${spread ? ` <span class="spread" title="${esc(n.died_src || "")}">(opinions ${n.died_min}–${n.died_max})</span>` : ""}`;
+  }
+  return n.died_min != null ? ` · died between ${n.died_min} and ${year(n.died_max)}` : "";
+}
 function card(n, extra = {}) {
   if (!n) return;
   const rank = n.rank ? G.meta.ranks[n.rank] : null;
   const inTower = mode === "tower";
   $("#card").innerHTML = `<button class="x" aria-label="Close">×</button>
-    <div class="name">${esc(n.name)}</div><div class="name-ar">${esc(n.name_ar)}</div>
-    <div class="meta">generation ${n.gen ?? "?"}${n.tabaqa && n.gen && n.tabaqa !== n.gen && n.link !== "none" ? ` (Ibn Hajar: tabaqa ${n.tabaqa})` : ""}${n.died ? ` · died ${n.died} AH` : ""}${n.cityObj ? ` · ${esc(n.cityObj.name)}` : ""}</div>
-    ${n.grade_ar ? `<div class="grade"><span class="who">Ibn Hajar · Taqrib al-Tahdhib</span><span class="ar" lang="ar">${esc(n.grade_ar)}</span>${rank ? `<span style="color:${rankColor(n.rank)}">rank ${n.rank} · ${rank.en}</span>` : ""}</div>` : `<div class="grade"><span class="who">No linked grade</span></div>`}
+    <div class="name">${esc(n.dname || n.name)}${n.exact === false ? ` <span class="approx" title="Rendered letter by letter: the Arabic name is the record">approx. spelling</span>` : ""}</div>
+    <div class="name-ar" lang="ar">${esc(n.name_ar)}</div>
+    <div class="meta">generation ${n.gen ?? "?"}${n.tabaqa && n.gen && n.tabaqa !== n.gen && n.link !== "none" ? ` (Ibn Hajar: tabaqa ${n.tabaqa})` : ""}${died(n)}${n.cityObj ? ` · ${esc(n.cityObj.name)}` : ""}</div>
+    ${n.grade_ar ? `<div class="grade"><span class="who">Ibn Hajar · Taqrib al-Tahdhib</span><span class="ar" lang="ar">${esc(n.grade_ar)}</span>${n.mixed ? `<span style="color:#e9c27a">critics disagree: no single rank</span>` : rank ? `<span style="color:${rankColor(n.rank)}">rank ${n.rank} · ${esc(n.rank_label || rank.en)}</span>` : ""}</div>` : `<div class="grade"><span class="who">No linked grade</span></div>`}
     ${n.link && n.link !== "none" ? `<div class="link-conf ${n.link}">${LINK_NOTE[n.link]}</div>` : ""}
     ${n.grade_d_ar ? `<div class="grade"><span class="who">al-Dhahabi · al-Kashif</span><span class="ar">${esc(n.grade_d_ar)}</span></div>` : ""}
     <div class="dep">On a complete route of <b>${(n.touched || 0).toLocaleString()}</b> reports; <b>${(n.sole || 0).toLocaleString()}</b> rest on this narrator alone.
