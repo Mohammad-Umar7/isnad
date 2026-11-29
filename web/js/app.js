@@ -198,9 +198,10 @@ async function runVerify() {
       <div class="ref">${rep?.url ? `<a href="${esc(rep.url)}" target="_blank" rel="noopener">Open on sunnah.com ↗</a>` : ""}${rep?.shamela ? `<span>Shamela no. ${esc(rep.shamela)}</span>` : ""}<a href="${esc(rep?.source || "#")}" target="_blank" rel="noopener">Source page ↗</a></div>
       <div class="facts">
         <div class="fact"><span class="k">Whose words</span><span class="v">${esc(speaker)}</span></div>
-        <div class="fact"><span class="k">Grading</span><span class="v">${gradingHtml(rep)}</span></div>
+
         <div class="fact"><span class="k">Versions</span><span class="v">${m.versions} across ${(m.collections || []).map((c) => COLLECTIONS[c] || c).join(", ")}</span></div>
       </div>
+      ${gradingHtml(rep)}
       ${m.chain && m.chain.length ? `<div class="chainline"><span class="k">Chain, walked in Relate${m.routes > 1 ? ` (first of ${m.routes} routes)` : ""}</span>
         <div class="links">${head.concat(m.chain).map((n, i) => `<span class="${i < head.length ? "prophet" : ""}">${esc(n)}</span>`).join('<i aria-hidden="true">→</i>')}</div></div>` : ""}
       <div class="stored ${ar ? "ar" : ""}" ${ar ? 'dir="rtl" lang="ar"' : ""}>${esc(m.stored_text)}</div></div>
@@ -277,26 +278,67 @@ function noteHtml(rep) {
     <span class="ar" lang="ar" dir="rtl">${esc(rep.note)}</span>
     ${mursal ? `<span class="gloss">mursal: a link is missing from the chain, which weakens this chain.</span>` : ""}</div>`;
 }
+// One row per scholar, the same for every grader: who, the grade in his own
+// words (with a plain gloss where it is one standard term), where it is
+// printed, and his reasons one click away.
+// Ibn Hajar's twelve ranks on the same colours as the hadith grades
+const rankClass = (r) => (r == null ? "other" : r <= 3 ? "sahih" : r <= 5 ? "hasan" : r <= 9 ? "daif" : "mawdu");
+function gradeRow({ who, sub, grade, cls, gloss, link, linkTitle, why, block }) {
+  const ar = ARABIC.test(grade);
+  if (block) {
+    // a long remark (the compiler's note): full width, three lines, click to read on
+    return `<div class="grow">
+    <span class="gdot ${esc(cls)}" aria-hidden="true"></span>
+    <span class="gwho">${esc(who)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+    <span class="gval ${esc(cls)}">${gloss ? `<em>${esc(gloss)}</em>` : ""}</span>
+    ${link ? `<a class="glink" href="${esc(link)}" target="_blank" rel="noopener" title="${esc(linkTitle || "")}" aria-label="${esc(linkTitle || "source")}">↗</a>` : `<span></span>`}
+    <span class="gblock gclamp ar" lang="ar" dir="rtl" role="button" tabindex="0" title="Click to read it all">${esc(grade)}</span>
+  </div>`;
+  }
+  return `<div class="grow">
+    <span class="gdot ${esc(cls)}" aria-hidden="true"></span>
+    <span class="gwho">${esc(who)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+    <span class="gval ${esc(cls)}">${ar ? `<span class="ar" lang="ar" dir="rtl">${esc(grade)}</span>` : `<b>${esc(grade)}</b>`}${gloss && gloss !== grade ? `<em>${esc(gloss)}</em>` : ""}</span>
+    ${link ? `<a class="glink" href="${esc(link)}" target="_blank" rel="noopener" title="${esc(linkTitle || "")}" aria-label="${esc(linkTitle || "source")}">↗</a>` : `<span></span>`}
+    ${why ? `<details class="gwhy"><summary>${esc(why.label)}</summary><span class="ar" lang="ar" dir="rtl">${esc(why.text)}</span></details>` : ""}
+  </div>`;
+}
+function gradeCard({ title, rows, badge, foot }) {
+  return `<div class="gcard"><div class="gcard-head"><span>${esc(title)}</span>${badge || ""}</div>${rows.join("")}${foot ? `<div class="gcard-foot">${foot}</div>` : ""}</div>`;
+}
 function gradingHtml(rep) {
   if (!rep) return "";
-  if (!rep.grades?.length) return esc(GRADING[rep.collection] || "") + noteHtml(rep);
-  const grades = [...rep.grades].sort((a, b) => GRADER_ORDER.indexOf(a.by) - GRADER_ORDER.indexOf(b.by));
+  const grades = [...(rep.grades || [])].sort((a, b) => GRADER_ORDER.indexOf(a.by) - GRADER_ORDER.indexOf(b.by));
+  const twice = new Set(grades.map((g) => g.by).filter((b, i, a) => a.indexOf(b) !== i));
+  const site = (g) => (g.by === "darussalam" || !ARABIC.test(g.grade) ? "sunnah.com" : "islamicurdubooks.com");
+  const rows = grades.map((g) => gradeRow({
+    who: GRADER[g.by] || g.by, sub: twice.has(g.by) ? site(g) : "", grade: g.grade, cls: g.class,
+    gloss: GLOSS[g.grade.trim()], link: site(g) === "sunnah.com" ? rep.url : rep.source,
+    linkTitle: `${GRADER_NOTE[g.by] || ""} (open ${site(g)})`,
+    why: gradeNotes?.[rep.idx]?.[g.by] ? { label: g.by === "zubair_ali_zai" ? "his reasons and source" : "where he grades it", text: gradeNotes[rep.idx][g.by] } : null,
+  }));
+  if (rep.note) {
+    const mursal = /مرسل/.test(rep.note.replace(/[ً-ْٰ]/g, ""));
+    rows.push(gradeRow({
+      who: COMPILER[rep.collection] || "The compiler", sub: "the compiler's own note", grade: rep.note,
+      cls: "note", gloss: mursal ? "mursal: a link is missing from the chain" : "", link: rep.source, block: true,
+      linkTitle: "the note as it stands in the book (open the source page)",
+    }));
+  }
   const classes = new Set(grades.map((g) => g.class));
   const differ = (classes.has("sahih") || classes.has("hasan")) && (classes.has("daif") || classes.has("mawdu"));
-  const why = (g) => gradeNotes?.[rep.idx]?.[g.by];
-  // one scholar's grade printed differently by the two sites: show both, named
-  const twice = new Set(grades.map((g) => g.by).filter((b, i, a) => a.indexOf(b) !== i));
-  const site = (g) => (ARABIC.test(g.grade) ? "islamicurdubooks.com" : "sunnah.com");
-  return (differ ? `<div class="differ">Scholars differ on this report</div>` : "") +
-    grades.map((g) => {
-      const ar = ARABIC.test(g.grade);
-      const gloss = GLOSS[g.grade.trim()];
-      return `<span class="hgrade"><span class="hg-by">${esc(GRADER[g.by] || g.by)}${twice.has(g.by) ? ` <i>(${site(g)})</i>` : ""}:</span><span class="hg ${esc(g.class)}" title="${esc(GRADER_NOTE[g.by] || "")}">` +
-        `${ar ? `<span class="ar" lang="ar" dir="rtl">${esc(g.grade)}</span>` : esc(g.grade)}${gloss && gloss !== g.grade ? ` · ${esc(gloss)}` : ""}</span>` +
-        (why(g) ? `<details class="why"><summary>his reasons</summary><span class="ar" lang="ar" dir="rtl">${esc(why(g))}</span></details>` : "") + `</span>`;
-    }).join("") +
-    (twice.size ? `<span class="hg-note warn-note">The two sites print ${[...twice].map((b) => GRADER[b] || b).join(", ")}'s grade differently; one of them has copied it wrong.</span>` : "") +
-    `<span class="hg-note">Each grade is that scholar's, as shown on ${[...new Set(grades.map((g) => g.by === "darussalam" || (g.by === "albani" && rep.collection === "SD") ? "sunnah.com" : "islamicurdubooks.com"))].join(" and ")}. ISNAD does not grade.</span>` + noteHtml(rep);
+  if (!rows.length) {
+    return gradeCard({ title: "Grading", rows: [`<div class="gnone">${esc(GRADING[rep.collection] || "")}</div>`],
+      foot: "ISNAD does not grade reports." });
+  }
+  const sites = [...new Set(grades.map(site))];
+  return gradeCard({
+    title: "Grading", rows,
+    badge: differ ? `<span class="gdiffer">Scholars differ</span>` : "",
+    foot: (twice.size ? `<span class="warn-note">The two sites print ${[...twice].map((b) => esc(GRADER[b] || b)).join(", ")}'s grade differently; one has copied it wrong.</span> ` : "") +
+      (grades.length ? `Each grade is the named scholar's${sites.length ? `, as printed on ${sites.join(" and ")}` : ""}. ` : "") +
+      (!grades.length && GRADING[rep.collection] ? esc(GRADING[rep.collection]) + " " : "") + "ISNAD does not grade reports.",
+  });
 }
 
 // ------------------------------------------------------------- explore
@@ -470,14 +512,17 @@ function card(n, extra = {}) {
     <div class="name">${esc(n.dname || n.name)}${n.exact === false ? ` <span class="approx" title="Rendered letter by letter: the Arabic name is the record">approx. spelling</span>` : ""}</div>
     <div class="name-ar" lang="ar">${esc(n.name_ar)}</div>
     <div class="meta">gen ${n.gen ?? "?"}${died(n)}${n.cityObj ? ` · ${esc(n.cityObj.name)}` : ""}</div>
-    <div class="grade-line">${n.grade_ar ? `<span class="who">Ibn Hajar:</span> ${verdict}${shortAr ? ` <span class="ar" lang="ar">${esc(n.grade_ar)}</span>` : ""}` : `<span class="who">No grade linked</span>`}${n.link === "medium" ? ` <span class="unsure" title="${esc(LINK_NOTE.medium)}">match uncertain</span>` : ""}</div>
+    ${gradeCard({ title: "Critics on this narrator", badge: n.link === "medium" ? `<span class="gdiffer" title="${esc(LINK_NOTE.medium)}">match uncertain</span>` : "",
+      rows: n.grade_ar || n.grade_d_ar ? [
+        n.grade_ar ? gradeRow({ who: "Ibn Hajar", sub: "Taqrib al-Tahdhib", grade: n.mixed ? "critics disagree" : (n.rank_label || rank?.en || n.grade_ar),
+          cls: n.mixed ? "other" : rankClass(n.rank), why: { label: "his words", text: n.grade_ar } }) : "",
+        n.grade_d_ar ? gradeRow({ who: "al-Dhahabi", sub: "al-Kashif", grade: n.grade_d_ar, cls: "other" }) : "",
+      ] : [`<div class="gnone">No dictionary entry linked to this narrator.</div>`] })}
     ${inTower && extra.through != null ? `<div class="dep">On <b>${extra.through}</b> of the ${extra.total} versions of this report.</div>` : ""}
     ${extra.teachers != null ? `<div class="dep"><b>${extra.teachers}</b> teachers (gold) and <b>${extra.students}</b> students (green) in the chains.</div>` : ""}
     <div class="row">${inTower ? `<button class="danger" id="cut">Remove from this report</button><button id="undo">Restore</button>`
       : n.top ? `<button id="ntop">Trace their most widely transmitted report →</button>` : ""}</div>
     <details class="fold"><summary>More about this narrator</summary>
-      ${n.grade_ar ? `<div class="grade"><span class="who">Ibn Hajar · Taqrib al-Tahdhib</span><span class="ar" lang="ar">${esc(n.grade_ar)}</span></div>` : ""}
-      ${n.grade_d_ar ? `<div class="grade"><span class="who">al-Dhahabi · al-Kashif</span><span class="ar" lang="ar">${esc(n.grade_d_ar)}</span></div>` : ""}
       ${n.link && n.link !== "none" ? `<div class="link-conf ${n.link}">${LINK_NOTE[n.link]}</div>` : ""}
       <div class="link-conf">Generation ${n.tabaqa != null ? "as Ibn Hajar gives it" : "from the source data (no linked entry in Ibn Hajar)"}.</div>
       <div class="link-conf">On a complete route of <b>${(n.touched || 0).toLocaleString()}</b> reports in the six books; <b>${(n.sole || 0).toLocaleString()}</b> rest on this narrator alone.</div>
@@ -493,6 +538,13 @@ function card(n, extra = {}) {
 onGalaxy("select", (n, extra) => card(n, extra));
 onTower("select", (n, extra) => card(n, extra));
 
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".gclamp");
+  if (t) t.classList.toggle("open");
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("gclamp")) { e.preventDefault(); e.target.classList.toggle("open"); }
+});
 const tip = $("#tooltip");
 function tooltip(html) {
   if (!html) return tip.classList.add("hidden");
