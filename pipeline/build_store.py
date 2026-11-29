@@ -128,22 +128,40 @@ def run(db, query, rows=None, label=""):
     print(f"  {label:<34} {len(rows):>8,}  {time.time() - t:5.1f}s")
 
 
-def chronology(t_death, s_death, s_birth):
-    """Can a student have heard from a teacher, judged on recorded years (AH)?
-    'impossible'  the student was born after the teacher died
-    'implausible' the student died over a century after the teacher
-    'tight'       80-100 years between their deaths
+def chronology(t: dict, s: dict, stated: bool):
+    """Can a student have heard from a teacher, judged on the recorded years?
+
+    Years are intervals (the dictionaries give several opinions, decades,
+    "after 90"): a flag is raised only when *every* recorded opinion rules
+    the hearing out, and only for hops stated in a chain's own text, never
+    for a hop the pipeline reconstructed (that would be a question about the
+    reconstruction, not about the narrators).
+    'impossible'  the student's earliest birth is after the teacher's latest
+                  death (and the student's birth year is not contradicted by
+                  three or more of his listed teachers)
+    'implausible' even the most favourable reading puts the student's death
+                  more than a century after the teacher's
+    'tight'       80-100 years apart on the most favourable reading
     'ok'          otherwise; 'unknown' when a year is missing."""
-    if s_birth and t_death and s_birth > t_death:
-        return "impossible", s_death - t_death if s_death else None
-    if not (t_death and s_death):
+    t_max = t.get("death_max")
+    s_min_death = s.get("death_min")
+    s_birth = s.get("birth_min")
+    if stated and s_birth is not None and t_max is not None and s_birth > t_max and (s.get("birth_conflicts") or 0) < 3:
+        return "impossible", (s_min_death - t_max) if s_min_death is not None else None
+    if t_max is None or s_min_death is None:
         return "unknown", None
-    gap = s_death - t_death
-    if gap > 100:
+    gap = s_min_death - t_max
+    if gap > 100 and stated:
         return "implausible", gap
     if gap > 80:
         return "tight", gap
     return "ok", gap
+
+
+def interval(sh_year, a: dict | None, key: str) -> tuple:
+    """(min, max) over SemanticHadith's year and the dictionary's opinions."""
+    vals = [v for v in (sh_year, (a or {}).get(f"{key}_min"), (a or {}).get(f"{key}_max")) if v is not None]
+    return (min(vals), max(vals)) if vals else (None, None)
 
 
 def main() -> int:
@@ -197,14 +215,30 @@ def main() -> int:
     for n in sh:
         link = links.get(n["id"], {})
         a = ar.get(link.get("ar_id")) if link.get("ar_id") is not None else None
-        en, exact = transliterate(n["popular_name"] or n["name_ar"])
-        death = n["death_year"] or (a or {}).get("death_year")
+        popular = link.get("name_ar_fix") or n["popular_name"]
+        en, exact = transliterate(popular or n["name_ar"])
+        en = link.get("name_en") or en
+        exact = link.get("name_en_exact", exact)
+        # the year shown: the dictionary's chosen opinion (Ibn Hajar's where he
+        # states one), else SemanticHadith's; the interval keeps every opinion
+        if a and a.get("death_year") is not None:
+            death, death_src = a["death_year"], "AR-Sanad: " + (a.get("death_basis") or "")
+        elif n["death_year"]:
+            death, death_src = n["death_year"], "SemanticHadith"
+        else:
+            death, death_src = None, None
+        d_min, d_max = interval(n["death_year"], a, "death")
+        b_min, b_max = interval(None, a, "birth")
         row = {
-            "id": n["id"], "num": n["num"], "name_ar": n["name_ar"], "popular_name": n["popular_name"],
-            "name_en": en, "name_en_exact": exact, "teknonym": n["teknonym"], "title": n["title"],
+            "id": n["id"], "num": n["num"], "name_ar": n["name_ar"], "popular_name": popular,
+            "name_en": en, "name_en_exact": exact, "name_en_disambig": link.get("name_en_disambig"),
+            "teknonym": n["teknonym"], "title": n["title"],
             "lineage": n["lineage"], "generation": n["generation"], "death_year": death,
-            "death_year_source": "SemanticHadith" if n["death_year"] else ("AR-Sanad" if death else None),
-            "birth_year": (a or {}).get("birth_year"), "tabaqa": (a or {}).get("tabaqa"),
+            "death_year_source": death_src, "death_min": d_min, "death_max": d_max,
+            "death_text": (a or {}).get("death_text"),
+            "birth_year": (a or {}).get("birth_year"), "birth_min": b_min, "birth_max": b_max,
+            "birth_text": (a or {}).get("birth_text"), "birth_conflicts": (a or {}).get("birth_conflicts"),
+            "tabaqa": (a or {}).get("tabaqa"),
             "residence": n["residence"], "ar_id": link.get("ar_id"),
             "link_confidence": link.get("confidence", "none"), "link_score": link.get("score"),
             "versions": len(versions_through.get(n["id"], ())), "url": n["url"],
@@ -216,9 +250,14 @@ def main() -> int:
             row[f"rank_{critic}"] = g["rank"] if g else None
             row[f"grade_{critic}"] = g["raw"] if g else None
             row[f"label_{critic}"] = g["label"] if g else None
+            row[f"mixed_{critic}"] = bool(g and g.get("mixed"))
+            row[f"disputed_{critic}"] = bool(g and g.get("disputed_companion"))
             if g:
                 graded.append({"n": n["id"], "c": critic, "raw": g["raw"], "rank": g["rank"], "label": g["label"],
-                               "disputed": g["disputed_companion"], "link": link.get("confidence")})
+                               "disputed": g["disputed_companion"], "link": link.get("confidence"),
+                               "mixed": bool(g.get("mixed")), "contested": bool(g.get("contested")),
+                               "verdict": g.get("verdict"), "rank_min": g.get("rank_min"),
+                               "rank_max": g.get("rank_max")})
         narrator_rows.append(row)
 
         def add_places(rel, raws):
@@ -247,7 +286,8 @@ def main() -> int:
     run(db, "UNWIND $rows AS r CREATE (n:Narrator) SET n = r", narrator_rows, "narrators")
     run(db, "UNWIND $rows AS r MATCH (n:Narrator {id: r.n}), (c:Critic {id: r.c}) "
             "CREATE (n)-[:GRADED {raw: r.raw, rank: r.rank, label: r.label, disputed_companion: r.disputed, "
-            "link_confidence: r.link}]->(c)", graded, "grades (GRADED)")
+            "link_confidence: r.link, mixed: r.mixed, contested: r.contested, verdict: r.verdict, "
+            "rank_min: r.rank_min, rank_max: r.rank_max}]->(c)", graded, "grades (GRADED)")
     run(db, "UNWIND $rows AS r CREATE (c:City) SET c = r", list(cities.values()), "cities")
     dedup = {(p["n"], p["c"], p["rel"]): p for p in placed}
     for rel in ("LIVED_IN", "DIED_IN", "TRAVELLED_TO"):
@@ -387,7 +427,7 @@ def main() -> int:
         ta, sa = ar.get(nar[t]["ar_id"]), ar.get(nar[s]["ar_id"])
         attested = bool(ta and sa and (ta["ar_id"] in sa["teachers"] or sa["ar_id"] in ta["students"]))
         level = "attested" if attested else ("recurrent" if len(a["collections"]) >= 2 else "recorded")
-        status, gap = chronology(nar[t]["death_year"], nar[s]["death_year"], nar[s]["birth_year"])
+        status, gap = chronology(nar[t], nar[s], stated=bool(a["stated"]))
         levels[level] += 1
         chrono[status] += 1
         taught.append({"t": t, "s": s, "versions": len(a["versions"]), "collections": sorted(a["collections"]),
