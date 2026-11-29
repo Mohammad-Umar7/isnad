@@ -116,14 +116,15 @@ def main() -> int:
                     "RETURN h.id AS id, h.collection AS c, h.number AS n, h.family AS f, "
                     "h.routes AS r, h.reconstructed AS x, h.chapter_en AS ch, h.text_en AS en, "
                     "h.matn_fold AS ar, h.type AS type, roots, h.seq AS seq, h.label AS label, "
-                    "h.cite_url AS cite_url, h.url AS source, h.shamela AS shamela ORDER BY c, seq")
+                    "h.cite_url AS cite_url, h.url AS source, h.shamela AS shamela, h.refers_to AS refers "
+                    "ORDER BY c, seq")
     ridx = {r["id"]: i for i, r in enumerate(reps)}
     rep_rows = [[r["id"], r["c"], r["n"], fidx.get(r["f"], -1), r["r"], 1 if r["x"] else 0, r["ch"], r["type"],
-                 [index[x] for x in r["roots"]], r["label"], r["shamela"]] for r in reps]
+                 [index[x] for x in r["roots"]], r["label"], r["shamela"], r["refers"]] for r in reps]
     # links are rebuilt in the browser from the label and number (data.js):
     # shipping 34K URLs would double the file
     size = write("reports.json", {"cols": ["id", "collection", "number", "family", "routes", "reconstructed",
-                                           "chapter", "type", "roots", "label", "shamela"],
+                                           "chapter", "type", "roots", "label", "shamela", "refers"],
                                   "rows": rep_rows})
     print(f"  reports.json    {len(reps):>7,}  {size / 1e6:5.2f} MB")
     en = {i: r["en"] for i, r in enumerate(reps) if r["en"]}
