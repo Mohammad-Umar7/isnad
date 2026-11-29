@@ -27,3 +27,8 @@ def test_transliterate_common_names():
 def test_unknown_token_falls_back_and_is_flagged():
     name, exact = transliterate("زيد بن قرطوسي")
     assert name.startswith("Zayd ibn") and exact is False
+
+
+def test_ubayy_is_not_abi():
+    assert transliterate("أبي بن كعب الأنصاري")[0] == "Ubayy ibn Ka'b al-Ansari"
+    assert transliterate("الحكم بن أبي العاص")[0] == "Al-Hakam ibn Abi al-As"

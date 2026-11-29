@@ -102,8 +102,52 @@ _PAIRS = """
 العتواري:al-Utwari دثار:Dithar اسباط:Asbat السلام:al-Salam الايادي:al-Iyadi بكار:Bakkar الحماني:al-Himmani الطنافسي:al-Tanafisi
 """
 
+# Added after the 2026-11 narrator audit: the commonest tokens that used to fall back to
+# letter-by-letter spelling, including Companions and Mothers of the Believers
+# ("Mu'adh ibn Jbl", "Swdh bint Zm'h", "Fatima bint Rswl Allah" before).
+_PAIRS_2 = """
+رسول:Rasul سوده:Sawda زمعه:Zam'a جحش:Jahsh النضيريه:al-Nadiriyya الشافعي:al-Shafi'i السبط:al-Sibt جبل:Jabal
+عويمر:Uwaymir صدي:Sudayy فاخته:Fakhita حزام:Hizam الاصم:al-Asamm مكتوم:Maktum جعشم:Ju'shum سراقه:Suraqa
+المدلجي:al-Mudliji معوذ:Mu'awwidh حسيل:Husayl الخطمي:al-Khatmi الجندعي:al-Junda'i العتقي:al-Utaqi
+الجرجرايي:al-Jarjara'i الابناوي:al-Abnawi النصري:al-Nasri الانماطي:al-Anmati المقابري:al-Maqabiri سمي:Sumayy
+المسمعي:al-Misma'i حبيش:Hubaysh الاويسي:al-Uwaysi الشعثاء:al-Sha'tha' اليزني:al-Yazani الاغر:al-Agharr
+الرهاوي:al-Ruhawi القطواني:al-Qatawani الصدفي:al-Sadafi الحبطي:al-Habati دحيم:Duhaym نفير:Nufayr بكره:Bakra
+البرساني:al-Bursani السيناني:al-Sinani المقدمي:al-Muqaddami الازرق:al-Azraq بجدد:Bujdud الصواف:al-Sawwaf
+الرياحي:al-Riyahi الامويه:al-Umawiyya زر:Zirr عجره:Ujra المودب:al-Mu'addib النميري:al-Numayri غزوان:Ghazwan
+لبابه:Lubaba الفهريه:al-Fihriyya عراك:Irak خشرم:Khashram الرقي:al-Raqqi حنين:Hunayn محارب:Muharib
+مقلاص:Miqlas يساف:Yisaf الجدلي:al-Jadali طلق:Talq ملحان:Milhan الربعي:al-Rab'i السلماني:al-Salmani بيان:Bayan
+مومل:Mu'ammal الراي:al-Ra'y منيه:Munya الراسبي:al-Rasibi العسكري:al-Askari الاشهلي:al-Ashhali الكبير:al-Kabir
+علاقه:Ilaqa الغبري:al-Ghubari نهيك:Nahik الهنايي:al-Huna'i اليمامي:al-Yamami العاليه:al-Aliya الارت:al-Aratt
+المعولي:al-Ma'wali المخارق:al-Mukhariq نضله:Nadla الخشني:al-Khushani التغلبي:al-Taghlibi زبيد:Zubayd
+الشعيري:al-Sha'iri المخرمي:al-Mukharrimi القتباني:al-Qitbani سخبره:Sakhbara مصرف:Musarrif ازهر:Azhar
+شجاع:Shuja' عفير:Ufayr كاسب:Kasib يعمر:Ya'mar الزهراني:al-Zahrani العطاردي:al-Utaridi الغنوي:al-Ghanawi
+شراحيل:Sharahil فروخ:Farrukh سبره:Sabra انيسه:Unaysa ابزي:Abza المقري:al-Muqri' سواده:Sawada حثمه:Hathma
+الزعفراني:al-Za'farani مضر:Mudar الدولابي:al-Dulabi المقسمي:al-Miqsami الجرشي:al-Jurashi الالهاني:al-Alhani
+وهبان:Wahban مدرك:Mudrik القرظي:al-Qurazi لاحق:Lahiq مهاجر:Muhajir الصاغاني:al-Saghani القبطي:al-Qibti
+ميناء:Mina' الشريد:al-Sharid اسود:Aswad المليح:al-Malih محصن:Mihsan بديل:Budayl عابس:Abis الثقفيه:al-Thaqafiyya
+رفيع:Rufay' حمران:Humran الانطاكي:al-Antaki عبايه:Abaya غزيه:Ghaziyya البهزي:al-Bahzi حطان:Hittan
+الحويرث:al-Huwayrith مغول:Mighwal ورقاء:Warqa' السكسكي:al-Saksaki غفله:Ghafala ممطور:Mamtur الحر:al-Hurr
+النمري:al-Namari مضرب:Mudarrib رشدين:Rishdin الختلي:al-Khuttali الهباري:al-Habbari الحفري:al-Hafari سواد:Sawad
+جحيفه:Juhayfa زهدم:Zahdam المصفي:al-Musaffa المقوم:al-Muqawwim العذري:al-Udhri معدي:Ma'di المرهبي:al-Murhibi
+الموذن:al-Mu'adhdhin الطاطري:al-Tatari كرب:Karib الخليل:al-Khalil فراس:Firas الدورقي:al-Dawraqi عايذ:A'idh
+لقيط:Laqit جناده:Junada المقداد:al-Miqdad زفر:Zufar الداري:al-Dari صعصعه:Sa'sa'a البطين:al-Batin
+المنقري:al-Minqari العرني:al-Urani المهلبي:al-Muhallabi محيريز:Muhayriz بحينه:Buhayna مكرم:Mukram
+محبوب:Mahbub هجيمه:Hujayma الاوصابيه:al-Awsabiyya بحير:Bahir السحولي:al-Sahuli حامد:Hamid محرز:Muhriz
+الافريقي:al-Ifriqi اليعمري:al-Ya'mari صخر:Sakhr مزاحم:Muzahim طرفه:Tarafa البكايي:al-Bakka'i حنيف:Hunayf
+الانباري:al-Anbari بسطام:Bistam الاشيب:al-Ashyab الاخنس:al-Akhnas الاحدب:al-Ahdab رزيق:Ruzayq لبيد:Labid
+عزره:Azra كهمس:Kahmas الطيب:al-Tayyib الحمراني:al-Humrani صيفي:Sayfi سحيم:Suhaym الرعيني:al-Ru'ayni
+الخزاعيه:al-Khuza'iyya حويطب:Huwaytib مختار:Mukhtar معاذه:Mu'adha معين:Ma'in الازهر:al-Azhar السدي:al-Suddi
+السمح:al-Samh جاريه:Jariya التنيسي:al-Tinnisi وردان:Wardan الدوري:al-Duri النحوي:al-Nahwi الخريبي:al-Khuraybi
+حيده:Hayda الفرج:al-Faraj التمار:al-Tammar اليحصبي:al-Yahsubi الطاحي:al-Tahi بزيع:Bazi' المعرور:al-Ma'rur
+الخثعمي:al-Khath'ami البالسي:al-Balisi المستورد:al-Mustawrid الجذامي:al-Judhami خويلد:Khuwaylid عبثر:Abthar
+ماهك:Mahak الاحوص:al-Ahwas الخزاز:al-Khazzaz برقان:Burqan الفرات:al-Furat محذوره:Mahdhura واسع:Wasi'
+الاصبهاني:al-Asbahani البزار:al-Bazzar نوفل:Nawfal فلفل:Fulful نافذ:Nafidh امنه:Amina الاشعثي:al-Ash'athi
+حزن:Hazn فرقد:Farqad خصيف:Khusayf سلامه:Salama صله:Sila البارقي:al-Bariqi الاسقع:al-Asqa' وراد:Warrad
+اصبغ:Asbagh حذافه:Hudhafa الحذافي:al-Hudhafi مقرن:Muqarrin المقرن:al-Muqarrin الفهري:al-Fihri ثعلب:Tha'lab
+"""
+
 DICT: dict[str, str] = {}
-for pair in _PAIRS.split():
+for pair in (_PAIRS + _PAIRS_2).split():
     k, v = pair.split(":", 1)
     DICT[fold(k)] = v
 
@@ -144,13 +188,76 @@ def transliterate(name_ar: str | None) -> tuple[str, bool]:
                 out.append("Abd " + rendered)
             i += 2
             continue
+        # "Ubayy ibn Ka'b": as a first name (or a last word) أبي is Ubayy, not the genitive "Abi"
+        if t == "ابي" and (i == len(toks) - 1 or (i == 0 and i + 1 < len(toks) and toks[i + 1] in ("بن", "بنت"))):
+            out.append("Ubayy")
+            i += 1
+            continue
         r = DICT.get(t)
         if r is None:
             r, exact = _fallback(t), False
         out.append(r)
         i += 1
     s = " ".join(out)
-    s = re.sub(r"\b(ibn|bint|Abu|Abi|Umm)\b(?= ibn)", r"\1", s)
     if s:
         s = s[0].upper() + s[1:]
     return s, exact
+
+
+def disambiguators(people: list[dict]) -> dict[str, str]:
+    """Display names for narrators who would otherwise share one English name.
+
+    `people`: dicts with id, name_en, generation, death_year, teknonym (Arabic,
+    comma-separated) and lineage (Arabic nisbas, comma-separated). Returns
+    {id: "Name (qualifier)"} only for ids whose name_en is shared. The
+    qualifier is "Companion" or a nisba / kunya that no namesake shares,
+    plus the death year when it tells them apart: "Abdullah ibn Umar
+    al-Adawi (Companion, d. 73)" vs "Abdullah ibn Umar al-Adawi (al-Umari,
+    d. 171)"."""
+    groups: dict[str, list[dict]] = {}
+    for p in people:
+        if p.get("name_en"):
+            groups.setdefault(p["name_en"], []).append(p)
+    out: dict[str, str] = {}
+    for name, group in groups.items():
+        if len(group) < 2:
+            continue
+        name_tokens = {w.lower() for w in name.split()}
+
+        def nisbas(p: dict) -> list[str]:
+            vals = [transliterate(x.strip())[0] for x in (p.get("lineage") or "").replace("،", ",").split(",") if x.strip()]
+            vals = ["al-" + v[3:] if v.startswith("Al-") else v for v in vals]
+            return [v for v in vals if v and v.lower() not in name_tokens]
+
+        def kunyas(p: dict) -> list[str]:
+            return [transliterate(x.strip())[0] for x in (p.get("teknonym") or "").replace("،", ",").split(",") if x.strip()]
+
+        all_nisbas = [set(nisbas(p)) for p in group]
+        all_kunyas = [set(kunyas(p)) for p in group]
+        deaths = [p.get("death_year") for p in group]
+        labels = {}
+        for k, p in enumerate(group):
+            parts = []
+            if p.get("generation") == 1 and sum(1 for q in group if q.get("generation") == 1) == 1:
+                parts.append("Companion")
+            else:
+                others_n = set().union(*(s for j, s in enumerate(all_nisbas) if j != k))
+                others_k = set().union(*(s for j, s in enumerate(all_kunyas) if j != k))
+                uniq_n = [x for x in nisbas(p) if x not in others_n]
+                uniq_k = [x for x in kunyas(p) if x not in others_k]
+                if uniq_n:
+                    parts.append(uniq_n[0])
+                elif uniq_k:
+                    parts.append(uniq_k[0])
+            d = p.get("death_year")
+            if d is not None and deaths.count(d) == 1:
+                parts.append(f"d. {d}" if d > 0 else f"d. {-d} BH")
+            if not parts and p.get("generation"):
+                parts.append(f"generation {p['generation']}")
+            labels[p["id"]] = f"{name} ({', '.join(parts)})" if parts else name
+        counts = {}
+        for v in labels.values():
+            counts[v] = counts.get(v, 0) + 1
+        for pid, v in labels.items():
+            out[pid] = v if counts[v] == 1 else f"{v[:-1]}, {pid})" if v.endswith(")") else f"{v} ({pid})"
+    return out
