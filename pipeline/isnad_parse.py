@@ -1314,6 +1314,11 @@ def _build(res: Parsed, conns: list[str], ctx: Context) -> None:
         res.isnad_end = res.isnad_start + cut
     seq = [m.nid for m in ms]
     trunk = seq[last_open:] if last_open is not None else seq
+    # Abu Dawud's «المعنى» is not read as a meeting point: tried on the corpus
+    # it gave the right join in 4 of 15 reports (the narrator after it) and the
+    # wrong one in 11 (the meeting point sits at another level, or the elided
+    # teacher is the one before it); those 4 are corrected by hand instead
+    # (data/references/chain_corrections.json).
     for d in dangling:
         if teachers.get(d):
             continue
