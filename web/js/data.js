@@ -42,6 +42,19 @@ export const COLLECTIONS = {
 
 export const G = { ready: false };
 
+// sunnah.com link for a citable label ("Sahih Muslim 2905a"); none for the
+// few reports no sunnah.com entry matched ("…, source no. 2731")
+const SLUG = { SB: "bukhari", SM: "muslim", SD: "abudawud", JT: "tirmidhi", SN: "nasai", IM: "ibnmajah" };
+function sunnahUrl(code, label) {
+  if (/ no\. \d+$/.test(label)) return null;
+  if (label.includes("Introduction")) return `https://sunnah.com/${SLUG[code]}/introduction`;
+  const m = label.slice(COLLECTIONS[code].length).match(/\d+[a-z]?/i);
+  return m ? `https://sunnah.com/${SLUG[code]}:${m[0].toLowerCase()}` : null;
+}
+// the source page the report's text and chain were taken from
+const BOOK = { SB: 1, SM: 2, SD: 3, IM: 4, SN: 5, JT: 6 };
+const sourceUrl = (code, n) => `https://islamicurdubooks.com/hadith/hadith-.php?tarqeem=1&bookid=${BOOK[code]}&hadith_number=${n}`;
+
 export async function loadData() {
   const [meta, nar, links, cities, fams, reps] = await Promise.all([
     get("meta.json"), get("narrators.json"), get("links.json"), get("cities.json"),
@@ -55,15 +68,30 @@ export async function loadData() {
   });
   G.byId = new Map(G.narrators.map((n) => [n.id, n]));
   G.links = links.rows.map((r) => ({ t: r[0], s: r[1], versions: r[2], evidence: links.evidence[r[3]],
-    chronology: links.chronology[r[4]], collections: r[5], gap: r[6] }));
+    chronology: links.chronology[r[4]], collections: r[5], gap: r[6], reconOnly: !!r[7] }));
   G.families = objects(fams);
   G.familyById = new Map(G.families.map((f, i) => [f.id, { ...f, idx: i }]));
-  G.reports = reps.rows.map((r, i) => ({
-    idx: i, id: r[0], collection: r[1], number: r[2], family: r[3] >= 0 ? G.families[r[3]].id : null,
-    routes: r[4], reconstructed: !!r[5], chapter: r[6], label: `${COLLECTIONS[r[1]]} ${r[2]}`,
-  }));
+  G.reports = objects(reps).map((r, i) => {
+    const label = r.label || `${COLLECTIONS[r.collection]} ${r.number}`;
+    return {
+      ...r, idx: i, family: r.family >= 0 ? G.families[r.family].id : null, reconstructed: !!r.reconstructed,
+      label, url: sunnahUrl(r.collection, label), source: sourceUrl(r.collection, r.number),
+    };
+  });
   G.reportById = new Map(G.reports.map((r) => [r.id, r]));
+  // look-ups by the citable number ("muslim 2905a", "muslim 2905") first,
+  // then by the source's Shamela number (differs for Muslim and an-Nasa'i)
   G.reportByRef = new Map(G.reports.map((r) => [`${r.collection}:${r.number}`, r]));
+  G.reportByCite = new Map();
+  for (const r of G.reports) {
+    if (!r.url || r.label.includes("Introduction")) continue; // no citable number
+    const nums = r.label.slice(COLLECTIONS[r.collection].length).match(/\d+[a-z]?/gi) || [];
+    for (const n of nums) {
+      for (const key of [n.toLowerCase(), n.replace(/[a-z]$/i, "")]) {
+        if (!G.reportByCite.has(`${r.collection}:${key}`)) G.reportByCite.set(`${r.collection}:${key}`, r);
+      }
+    }
+  }
   G.membersOf = new Map();
   for (const r of G.reports) {
     if (!r.family) continue;
@@ -84,14 +112,23 @@ const ALIASES = {
 };
 const ALIAS = Object.fromEntries(Object.entries(ALIASES).flatMap(([c, xs]) => xs.map((x) => [x, c])));
 
-// "bukhari 1", "SM:4927", "SB-HD0001" -> report
+// "bukhari 1", "muslim 2905a", "muslim shamela 7292", "SB-HD0001" -> report
 export function findReport(q) {
   q = q.trim();
   if (G.reportById.has(q.toUpperCase())) return G.reportById.get(q.toUpperCase());
-  const m = q.match(/^\s*(.+?)[\s:#-]*(\d+[a-z]?)\s*$/i);
+  const m = q.match(/^\s*(.+?)[\s:#-]*(\d+)\s*([a-z]?)\s*$/i);
   if (!m) return null;
-  const code = ALIAS[m[1].trim().toLowerCase()];
-  return code ? G.reportByRef.get(`${code}:${m[2]}`) || null : null;
+  let name = m[1].trim().toLowerCase();
+  const shamela = name.endsWith("shamela");
+  name = name.replace(/shamela$/, "").trim().replace(/[:#]$/, "").trim();
+  const code = ALIAS[name];
+  if (!code) return null;
+  const num = m[2], letter = m[3].toLowerCase();
+  if (!shamela) {
+    const hit = G.reportByCite.get(`${code}:${num}${letter}`) || G.reportByCite.get(`${code}:${num}`);
+    if (hit) return hit;
+  }
+  return G.reportByRef.get(`${code}:${num}`) || null;
 }
 
 // light client-side name search over the narrator list
