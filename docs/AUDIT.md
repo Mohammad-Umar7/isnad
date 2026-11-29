@@ -1,0 +1,184 @@
+# Accuracy audit, 29 November 2026
+
+Hadith are sacred texts, and a tool that claims to check quotations has to
+be held to a higher standard than the chatbots it checks. So before
+submission the whole corpus was audited: every reference number, every text,
+a hand-read sample of chains, the narrator grades and dates, the report
+families, and the wording of every claim the site makes. This page records
+what was wrong, what was fixed, and what is still imperfect.
+
+The audit was done by the project's AI assistant (Claude), working with
+three AI sub-agents that each read the Arabic of their sample by hand. It is
+not a review by a scholar of hadith. Every check below is reproducible from
+the repository, and corrections are welcome as issues.
+
+## 1. Reference numbers and texts: all 34,457 reports
+
+**What was wrong.** The source takes its texts from islamicurdubooks.com in
+the *Shamela* numbering. For al-Bukhari, Abu Dawud, al-Tirmidhi and Ibn
+Majah that is the standard numbering. For Sahih Muslim and Sunan an-Nasa'i
+it is not: the site showed "Sahih Muslim 7292", a number that does not exist
+on sunnah.com (whose Muslim numbers, Abd al-Baqi's, stop at 3033). In a tool
+about false citations, that is the one mistake we cannot make.
+
+**What was done.** `pipeline/references.py` matched every report to its
+sunnah.com entry by its Arabic text (same words, folded), across all six
+books, and records only the reference number and link
+(`data/references/sunnah_com.tsv`).
+
+| collection | reports | matched to sunnah.com by text | same number as the source |
+|---|---:|---:|---:|
+| Sahih al-Bukhari | 7,562 | 7,557 | 7,536 |
+| Sahih Muslim | 7,563 | 7,561 | 0 (different numbering) |
+| Sunan Abi Dawud | 5,274 | 5,274 | 5,268 |
+| Jami at-Tirmidhi | 3,956 | 3,947 | 3,928 |
+| Sunan an-Nasa'i | 5,761 | 5,760 | 288 (numbering drifts by up to 32) |
+| Sunan Ibn Majah | 4,341 | 4,341 | 4,334 |
+| **all** | **34,457** | **34,440 (99.95%)** | |
+
+Every report is now cited by the number readers can look up ("Sahih Muslim
+2905a", with "Shamela no. 7292" beside it) and links to sunnah.com. The 17
+reports no sunnah.com entry carries (empty or garbled source texts) say
+"source no." or "Shamela no." instead of posing as citable.
+
+**English.** The source attaches a short English matn to each Bukhari
+report, and for 476 of them (6%) it is the translation of the *neighbouring*
+hadith (Bukhari 3 carried Bukhari 4's text). The site now uses only the full
+English text, and only where it matches the same hadith's English on
+sunnah.com: 12,689 reports. English covers al-Bukhari and Abu Dawud only, and
+the site says so wherever English is searched.
+
+**Text defects fixed:** leaked link markup in 4 texts (which also hid a
+narrator in each), 326 doubled isnad verbs ("حدثنا حدثنا"), 3 misspelt
+HTML entities, 32 stray markers.
+
+## 2. Chains: are the routes the ones the Arabic states?
+
+**What was wrong.** A hand-read sample of 72 reports (12 per book, seed 11)
+found **22 wrong** chains (46 correct, 4 minor). Weighted to the corpus,
+about one report in five:
+
+* co-narrators ("A **and** B told us") drawn as teacher and student
+  (≥ 2,729 reports, 22% of Muslim), e.g. Abu Sa'id drawn as Abu Hurayra's
+  teacher in Sunan an-Nasa'i 2440, though both heard the Prophet ﷺ;
+* the compiler's closing notes ("Salih, Yunus and Ma'mar also related it
+  from al-Zuhri") turned into extra routes to the compiler (1,967 routes),
+  e.g. two invented routes in Sahih al-Bukhari 7;
+* chains split where the text has no *tahwil* mark (1,767 reports), and a
+  loop repair that could drop a route's Companion.
+
+**What was done.** `pipeline/isnad_parse.py` now reads every chain from the
+Arabic isnad itself: it aligns the source's narrator tags to the names in the
+text and decides each join from the words between them (a transmission verb
+is a hop; "and" without one makes co-narrators; ح opens a new route;
+"both/all of them from X" merges them; the isnad ends at the Prophet ﷺ, at
+"with this isnad", or at the compiler's note). Narrators named after the
+chain are stored as `CORROBORATES`, never as hops; a compiler's citation
+without a chain (*muʿallaq*) is marked as such; a "with this isnad" record
+inherits the upper chain from the record it points back to, marked
+`inherited`.
+
+| check | before | after |
+|---|---:|---:|
+| hand-read sample, seed 11 (72 reports): wrong | 22 | 0 (rules were tuned on it) |
+| fresh sample, seed 12 (36 reports): correct / minor / wrong | — | 34 / 1 / 1 |
+| routes ending at someone who could not have taught the compiler | 1,967 | 6 (pinned in a test) |
+| later narrator placed above a Companion | 401 hops | 0 |
+| co-narrator signal (peers joined without a verb) | 2,729 reports | 95 |
+| reports flagged by any automatic check | 4,508 | 409 |
+
+The one wrong report in the fresh sample (Sunan Abi Dawud 4436) comes from
+the source tagging «محمد» as the wrong man; such source tags are kept as
+they are. `tests/test_route_validators.py` runs the corpus validators and
+ten gold reports in CI.
+
+Sahih al-Bukhari 1 was right before and is right now: all 18 routes of its
+versions match the Arabic. Its family now also holds Muslim's "with this
+isnad" record of the same hadith, so it has **15** versions: remove Yahya
+ibn Sa'id and **0 of 15** survive, remove Malik ibn Anas and **11 of 15** do.
+This matches the classical description of the hadith: carried by one
+narrator at each stage from Umar to Yahya ibn Sa'id, then widely.
+
+## 3. Narrators: identities, grades and dates
+
+**Identities.** The famous homonyms (the two Sufyans, the two Hammads, the
+two Yahya ibn Sa'ids, Malik ibn Anas and Anas ibn Malik) were all linked
+correctly. Eight wrong links were found and are now vetoed (a death-year gap
+of more than 15 years against every recorded opinion blocks a link), e.g. a
+record that merged the Companion Ayman ibn Umm Ayman with a later Ayman.
+Names shared by different people now carry a short disambiguator ("Abdullah
+ibn Umar al-Adawi (Companion, d. 73)" / "(al-Umari, d. 171)"); 1,973 English
+names rendered letter by letter are marked "approx. spelling".
+
+**Grades** (`pipeline/grades.py`):
+
+| problem | before | after |
+|---|---:|---:|
+| shown as "Companion" although the critic denies it (Marwan ibn al-Hakam, Umar ibn Abd al-Aziz …) | 25 Ibn Hajar, 11 al-Dhahabi | 0, and 2 scan hits checked: correct |
+| Companions with a critic's grade or none (Umar ibn al-Khattab showed "Highest reliability") | 16 | 1 |
+| "truthful, but errs / confused late" shown as plain "Truthful" | 140 | 2 (checked: correct) |
+| negated praise ("not reliable", "not to be written") shown as praise | 17 | 0 (2 scan hits checked: correct) |
+| accused of lying or forgery, shown as "Truthful" or unranked | 15 | 0 (1 scan hit checked: correct) |
+| rules firing on names or titles ("Salih Jazara", "Shaykh al-Islam") | 8 | 0 |
+
+Where critics disagree, the site now says "critics disagree" rather than
+picking the favourable rank; disputed Companions say so.
+
+**Dates** (`pipeline/parse_ar_sanad.py`). Death years had been read as the
+first number in the dictionary's cell, often a minority opinion (al-Thawri
+159, Jabir 68, Sa'id ibn al-Musayyib 87). Dates are now intervals over every
+recorded opinion, the year shown is the one Ibn Hajar states where he states
+one (al-Thawri 161, Ibn Uyayna 198, Jabir 78, Ibn al-Musayyib 94), and the
+card shows the spread. Decades ("in the 120s") are no longer shown as exact
+years, and births counted from the start of revelation are no longer read as
+Hijri years (Aisha: 9 BH, not "4 AH").
+
+## 4. "Impossible" links
+
+The site used to advertise **190** teacher → student links the dates make
+impossible. The audit found **161 of them false**: 129 came from the chain
+errors above, 27 from date parsing, 5 from wrong identities. A flag is now
+raised only when every recorded opinion rules the hearing out, and only for
+hops stated in a chain's own text. **24** remain. The best known are the
+classical breaks the critics themselves record (Ibrahim al-Nakha'i from Ibn
+Mas'ud, Ata' ibn Yasar from Mu'adh); a few come from the source leaving out
+a "from his father" link (Aisha → Hisham ibn Urwa, where the text has Urwa).
+The site words every flag as a question for the sources, not a verdict.
+
+## 5. Report families
+
+Seven of the ten largest "families" (groups of the same report across the
+six books) merged unrelated hadith: one of 60 held eclipse reports from 13
+Companions with unrelated sayings, held together by stock phrases; 2,128
+records had chain text where their wording should be. `pipeline/families.py`
+now never compares chain text, ignores 46 stock formulae, needs near-identical
+wording to join reports of different Companions, and clusters without
+chaining. Families: 3,653 → **5,218**; largest: 60 → **25**; the ten largest
+were each read and are each one report. The cost: some long reports retold
+in different words are split across several small families.
+
+## 6. Wording on the site
+
+* The Verify tab asked "May this be quoted as a hadith?". Being in a
+  collection is not a grading, so it now asks whether the quotation is in the
+  books, and every result says whose words they are (the Prophet ﷺ, a
+  Companion, a later figure, as the source marks them) and what inclusion
+  means: al-Bukhari and Muslim set out to include only authentic reports; the
+  four Sunan hold authentic and weak ones.
+* "Not found" never says "fabricated", and English searches say they cover
+  only two books.
+* Two display bugs were fixed: hop counts doubled after a verification, and a
+  verification started before the chains loaded never finished.
+
+## 7. Still imperfect
+
+* Identity errors that come from the source's own narrator tags are kept as
+  they are (e.g. Jami at-Tirmidhi 25 names the elder Nasr ibn Ali for the
+  younger).
+* "I was told" (حُدِّثتُ) and a narrator's "or" are drawn as plain hops;
+  217 "with this isnad" records stay partial because no earlier record names
+  their convergence narrator.
+* Some long reports are split across families rather than merged.
+* Grades and dates come from AR-Sanad's extracts of the dictionaries; the
+  audit checked them against the classical works from memory, not page by
+  page. A specialist's review would still add real value.
