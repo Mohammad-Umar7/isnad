@@ -5627,5 +5627,2327 @@
       }
     ],
     "inherit": true
+  },
+  "IM-HD0434": {
+    "why": "«عن أبيه، أنه قال لعبد الله بن زيد ...: هل تستطيع أن تريني كيف كان رسول الله يتوضأ؟ فقال عبد الله بن زيد: نعم، فدعا بوضوء»: Yahya ibn Umara asked Abdullah ibn Zayd, who showed him; the Companion asked is the source. The routes stopped at Yahya.",
+    "routes": [
+      {
+        "path": [
+          "HN04818",
+          "HN08318",
+          "HN06220",
+          "HN06659",
+          "HN06805",
+          "HN01410"
+        ]
+      },
+      {
+        "path": [
+          "HN04818",
+          "HN08318",
+          "HN06220",
+          "HN06659",
+          "HN06805",
+          "HN02346"
+        ]
+      }
+    ]
+  },
+  "IM-HD0614": {
+    "why": "«عن عبد الله بن عبد الله بن نوفل أنه قال: سألت فلم أجد أحدا يخبرني ... حتى أخبرتني أم هانئ بنت أبي طالب»: Umm Hani told him; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04918",
+          "HN07272",
+          "HN06641",
+          "HN06968"
+        ]
+      }
+    ]
+  },
+  "IM-HD0668": {
+    "why": "«عن ابن شهاب أنه كان قاعدا ... ومعه عروة بن الزبير ... فقال له عروة ... قال: سمعت بشير بن أبي مسعود يقول: سمعت أبا مسعود يقول: سمعت رسول الله»: Urwa's own chain (Bashir, Abu Mas'ud) was stored as matn mentions; the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN05680",
+          "HN01896",
+          "HN05594",
+          "HN07272",
+          "HN06641",
+          "HN06968"
+        ]
+      }
+    ]
+  },
+  "IM-HD0710": {
+    "why": "«حدثنا عبد الرحمن بن سعد بن عمار بن سعد مؤذن رسول الله، حدثني أبي، عن أبيه، عن جده»: an ordinary chain; the Prophet's title in «مؤذن رسول الله» ended the isnad early, so Sa'd ibn Ammar, Ammar ibn Sa'd and Sa'd al-Qaraz were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN03251",
+          "HN05852",
+          "HN03258",
+          "HN04377",
+          "HN08056"
+        ]
+      }
+    ]
+  },
+  "IM-HD0731": {
+    "why": "«حدثنا عبد الرحمن بن سعد بن عمار بن سعد مؤذن رسول الله، حدثني أبي، عن أبيه، عن جده»: an ordinary chain; the Prophet's title in «مؤذن رسول الله» ended the isnad early, so Sa'd ibn Ammar, Ammar ibn Sa'd and Sa'd al-Qaraz were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN03251",
+          "HN05852",
+          "HN03258",
+          "HN04377",
+          "HN08056"
+        ]
+      }
+    ]
+  },
+  "IM-HD1101": {
+    "why": "«حدثنا عبد الرحمن بن سعد بن عمار بن سعد مؤذن رسول الله، حدثني أبي، عن أبيه، عن جده»: an ordinary chain; the Prophet's title in «مؤذن رسول الله» ended the isnad early, so Sa'd ibn Ammar, Ammar ibn Sa'd and Sa'd al-Qaraz were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN03251",
+          "HN05852",
+          "HN03258",
+          "HN04377",
+          "HN08056"
+        ]
+      }
+    ]
+  },
+  "IM-HD1118": {
+    "why": "«عن عبيد الله بن أبي رافع قال: ... فصلى بنا أبو هريرة ... قال عبيد الله: فأدركت أبا هريرة حين انصرف فقلت له ... فقال أبو هريرة: إني سمعت رسول الله يقرأ بهما»: Ubayd Allah heard Abu Hurayra's answer himself; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN05364",
+          "HN07187",
+          "HN02163",
+          "HN02209",
+          "HN05049"
+        ]
+      }
+    ]
+  },
+  "IM-HD1277": {
+    "why": "«حدثنا عبد الرحمن بن سعد بن عمار بن سعد مؤذن رسول الله، حدثني أبي، عن أبيه، عن جده»: an ordinary chain; the Prophet's title in «مؤذن رسول الله» ended the isnad early, so Sa'd ibn Ammar, Ammar ibn Sa'd and Sa'd al-Qaraz were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN03251",
+          "HN05852",
+          "HN03258",
+          "HN04377",
+          "HN08056"
+        ]
+      }
+    ]
+  },
+  "IM-HD1379": {
+    "why": "«عن عبد الله بن الحارث قال: سألت في زمن عثمان ... فلم أجد أحدا يخبرني ... غير أم هانئ، فأخبرتني»: Umm Hani told him; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04688",
+          "HN08368",
+          "HN03443",
+          "HN05049"
+        ]
+      }
+    ]
+  },
+  "IM-HD1416": {
+    "why": "«عن أبي حازم قال: اختلف الناس في منبر رسول الله ... فأتوا سهل بن سعد فسألوه، فقال: ما بقي أحد من الناس أعلم به مني»: Sahl, asked in Abu Hazim's own Medina, is the source (Abu Hazim is his known student; the same report is Sahl's in al-Bukhari 917 and Muslim 544); the route stopped at Abu Hazim.",
+    "routes": [
+      {
+        "path": [
+          "HN03672",
+          "HN03499",
+          "HN03443",
+          "HN00430"
+        ]
+      }
+    ]
+  },
+  "IM-HD2050": {
+    "why": "«حدثنا الأوزاعي قال: سألت الزهري ... فقال: أخبرني عروة، عن عائشة»: al-Zuhri answered with his chain; Urwa and Aisha were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN04457",
+          "HN01807",
+          "HN04293"
+        ]
+      }
+    ]
+  },
+  "IM-HD2430": {
+    "why": "«... قال: سمعتك تذكر عن ابن مسعود أن النبي قال ... قال: كذلك أنبأني ابن مسعود»: Alqama, the man in Qays ibn Rumi's story (already drawn so), states he had it from Ibn Mas'ud; the route stopped at Alqama.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN05715",
+          "HN06521",
+          "HN03635",
+          "HN08549",
+          "HN06952"
+        ]
+      }
+    ]
+  },
+  "IM-HD2462": {
+    "why": "«عن عمرو بن دينار قال: قلت لطاوس ... فقال: ... وإن أعلمهم يعني ابن عباس أخبرني أن رسول الله»: Tawus names Ibn Abbas as his informant; the route stopped at Tawus.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04002",
+          "HN06123",
+          "HN03443",
+          "HN06847"
+        ]
+      }
+    ]
+  },
+  "IM-HD2724": {
+    "why": "«أنبأنا يونس، عن ابن شهاب حدثه، عن قبيصة بن ذؤيب، ح وحدثنا سويد بن سعيد، حدثنا مالك بن أنس، عن ابن شهاب، عن عثمان بن إسحاق بن خرشة، عن قبيصة»: two routes; the stored set also crossed them at al-Zuhri (Yunus through Uthman ibn Ishaq, Malik without him), which the text does not state. The Companions are speakers in a scene at Abu Bakr's and Umar's courts that Qabisa (born in the year of the conquest) tells without naming a source, so both routes stay at Qabisa (mursal as worded).",
+    "routes": [
+      {
+        "path": [
+          "HN06453",
+          "HN07272",
+          "HN08621",
+          "HN05147",
+          "HN00477"
+        ]
+      },
+      {
+        "path": [
+          "HN06453",
+          "HN05492",
+          "HN07272",
+          "HN06659",
+          "HN03711"
+        ]
+      }
+    ]
+  },
+  "IM-HD2970": {
+    "why": "«سمعت الصبي بن معبد يقول: ... فقدمت على عمر بن الخطاب فذكرت ذلك له ... ثم أقبل علي فقال: هديت لسنة النبي»: al-Subayy heard Umar's answer himself (read as an-Nasa'i 2721 is in the corrections); the routes stopped at al-Subayy.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN03902",
+          "HN03825",
+          "HN05285",
+          "HN03443",
+          "HN05049"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN03902",
+          "HN03825",
+          "HN05285",
+          "HN03443",
+          "HN08056"
+        ]
+      }
+    ]
+  },
+  "IM-HD3076": {
+    "why": "«حدثنا سفيان قال: حج رسول الله ... قيل له: من ذكره؟ قال: جعفر، عن أبيه، عن جابر، وابن أبي ليلى، عن الحكم، عن مقسم، عن ابن عباس»: Sufyan gives his two chains after the text; they were stored as matn mentions (one of them joining Jabir to al-Hakam).",
+    "routes": [
+      {
+        "path": [
+          "HN02069",
+          "HN07187",
+          "HN02163",
+          "HN03436",
+          "HN04795",
+          "HN01599"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN07655",
+          "HN01372",
+          "HN07057",
+          "HN03436",
+          "HN04795",
+          "HN01599"
+        ]
+      }
+    ]
+  },
+  "IM-HD3156": {
+    "why": "«حدثنا عبد الرحمن بن سعد بن عمار بن سعد مؤذن رسول الله، حدثني أبي، عن أبيه، عن جده»: an ordinary chain; the Prophet's title in «مؤذن رسول الله» ended the isnad early, so Sa'd ibn Ammar, Ammar ibn Sa'd and Sa'd al-Qaraz were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN03251",
+          "HN05852",
+          "HN03258",
+          "HN04377",
+          "HN08056"
+        ]
+      }
+    ]
+  },
+  "IM-HD3920": {
+    "why": "«عن خرشة بن الحر قال: قدمت المدينة ... فقمت إليه فقلت له ... قال: ... وإني رأيت على عهد رسول الله رؤيا ... فقصصتها على النبي، قال: رأيت خيرا ... فإذا هو عبد الله بن سلام»: Kharasha heard Abdullah ibn Salam tell it; the route stopped at Kharasha.",
+    "routes": [
+      {
+        "path": [
+          "HN04840",
+          "HN02708",
+          "HN01637",
+          "HN04059",
+          "HN02492",
+          "HN01304",
+          "HN05049"
+        ]
+      }
+    ]
+  },
+  "IM-HD4303": {
+    "why": "«عن أبي سلام الحبشي قال: بعث إلي عمر بن عبد العزيز ... فقلت: حدثني ثوبان مولى رسول الله أن رسول الله قال»: Abu Sallam names Thawban; the route stopped at Abu Sallam. (al-Abbas ibn Salim's «نبئت عن أبي سلام» is left as stored.)",
+    "routes": [
+      {
+        "path": [
+          "HN02055",
+          "HN07663",
+          "HN04171",
+          "HN07291",
+          "HN07407",
+          "HN07348"
+        ]
+      }
+    ]
+  },
+  "JT-HD0230": {
+    "why": "«عن هلال بن يساف قال: أخذ زياد بن أبي الجعد بيدي ... فقام بي على شيخ يقال له وابصة بن معبد ... فقال زياد: حدثني هذا الشيخ ... والشيخ يسمع»: Ziyad heard Wabisa and told Hilal; the route stopped at Hilal.",
+    "routes": [
+      {
+        "path": [
+          "HN08114",
+          "HN03056",
+          "HN08090",
+          "HN02395",
+          "HN03457",
+          "HN08098"
+        ]
+      }
+    ]
+  },
+  "JT-HD0260": {
+    "why": "«حدثنا عباس بن سهل قال: اجتمع أبو حميد وأبو أسيد وسهل بن سعد ومحمد بن مسلمة ... فقال أبو حميد: أنا أعلمكم بصلاة رسول الله»: Abu Humayd speaks in the gathering Abbas tells (Abbas was there: «حضرت أبا حميد الساعدي بهذا الحديث», Abu Dawud 735; he is Abu Humayd's student in al-Bukhari 1872, 3791); the route stopped at Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN04374",
+          "HN04172",
+          "HN06437",
+          "HN05231",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "JT-HD0293": {
+    "why": "«حدثنا عباس بن سهل قال: اجتمع أبو حميد وأبو أسيد وسهل بن سعد ومحمد بن مسلمة ... فقال أبو حميد: أنا أعلمكم بصلاة رسول الله»: Abu Humayd speaks in the gathering Abbas tells (Abbas was there: «حضرت أبا حميد الساعدي بهذا الحديث», Abu Dawud 735; he is Abu Humayd's student in al-Bukhari 1872, 3791); the route stopped at Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN04374",
+          "HN04172",
+          "HN06437",
+          "HN05231",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "JT-HD0474": {
+    "why": "«عن عبد الرحمن بن أبي ليلى قال: ما أخبرني أحد أنه رأى النبي يصلي الضحى إلا أم هانئ، فإنها حدثت»: Umm Hani is the one who told him; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04287",
+          "HN06197",
+          "HN03795",
+          "HN06904",
+          "HN06861"
+        ]
+      }
+    ]
+  },
+  "JT-HD0823": {
+    "why": "«عن محمد بن عبد الله بن الحارث بن نوفل أنه سمع سعد بن أبي وقاص والضحاك بن قيس وهما يذكران التمتع ... فقال سعد: قد صنعها رسول الله وصنعناها معه»: he heard Sa'd; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN03232",
+          "HN07097",
+          "HN07272",
+          "HN06659",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "JT-HD0936": {
+    "why": "«عن عروة قال: سئل ابن عمر في أي شهر اعتمر رسول الله؟ فقال: في رجب، فقالت عائشة: ما اعتمر رسول الله إلا وهو معه ...»: Urwa reports his aunt Aisha's answer in the scene (al-Bukhari 1775-1776 has him there); the route stopped at Urwa. (Al-Tirmidhi's doubt about Habib hearing Urwa does not change the hops.)",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN02244",
+          "HN03629",
+          "HN00130",
+          "HN08192",
+          "HN06852"
+        ]
+      }
+    ]
+  },
+  "JT-HD1021": {
+    "why": "«عن أبي سنان قال: دفنت ابني سنانا وأبو طلحة الخولاني جالس على شفير القبر ... فقال: حدثني الضحاك بن عبد الرحمن بن عرزب، عن أبي موسى الأشعري»: Abu Talha told Abu Sinan; one chain. The parser drew Abu Talha as a second teacher of Hammad ibn Salama (from «وأبو طلحة»), which the text does not state.",
+    "routes": [
+      {
+        "path": [
+          "HN05021",
+          "HN01488",
+          "HN03438",
+          "HN06310",
+          "HN02492",
+          "HN04716",
+          "HN03719"
+        ]
+      }
+    ]
+  },
+  "JT-HD1037": {
+    "why": "«حدثنا الشعبي، أخبرني من رأى النبي ... فقيل له: من أخبركه؟ فقال: ابن عباس»: al-Sha'bi names Ibn Abbas; the route stopped at al-Sha'bi.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04099",
+          "HN03559",
+          "HN08062",
+          "HN00494"
+        ]
+      }
+    ]
+  },
+  "JT-HD1580": {
+    "why": "«سمعت سليم بن عامر يقول: كان بين معاوية وبين أهل الروم عهد ... فإذا رجل على دابة ... وإذا هو عمرو بن عبسة، فسأله معاوية عن ذلك فقال: سمعت رسول الله»: Sulaym tells the scene on the campaign as one who was there; Amr ibn Abasa, asked, is the source. The route stopped at Sulaym.",
+    "routes": [
+      {
+        "path": [
+          "HN06158",
+          "HN03546",
+          "HN07717",
+          "HN03795",
+          "HN03585",
+          "HN07352"
+        ]
+      }
+    ]
+  },
+  "JT-HD1672": {
+    "why": "«حدثنا ابن جريج في قوله ... قال: عبد الله بن حذافة ... بعثه رسول الله على سرية، أخبرنيه يعلى بن مسلم، عن سعيد بن جبير، عن ابن عباس»: Ibn Jurayj gives his chain after the text; it was stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN03307",
+          "HN08552",
+          "HN05223",
+          "HN02304",
+          "HN07323"
+        ]
+      }
+    ]
+  },
+  "JT-HD2093": {
+    "why": "«عن هزيل بن شرحبيل قال: جاء رجل إلى أبي موسى وسلمان بن ربيعة ... فأتى عبد الله فذكر ذلك له ... قال عبد الله: ... أقضي فيهما كما قضى رسول الله»: Huzayl, Ibn Mas'ud's student in Kufa, tells the ruling Ibn Mas'ud gave (al-Bukhari 6736 has the same); the route stopped at Huzayl.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN08033",
+          "HN04329",
+          "HN03436",
+          "HN08488",
+          "HN01276"
+        ]
+      }
+    ]
+  },
+  "JT-HD2100": {
+    "why": "«حدثنا الزهري، قال مرة: قال قبيصة، وقال مرة: رجل، عن قبيصة بن ذؤيب»: two routes from al-Zuhri, one through the unnamed man. The stored set drew the unnamed man as the compiler's own teacher. The grandmother scene at Abu Bakr's court is told by Qabisa without a source, so both stay at Qabisa (mursal as worded).",
+    "routes": [
+      {
+        "path": [
+          "HN06453",
+          "HN07272",
+          "HN03443",
+          "HN07317"
+        ]
+      },
+      {
+        "path": [
+          "HN06453",
+          "HN01131",
+          "HN07272",
+          "HN03443",
+          "HN07317"
+        ]
+      }
+    ]
+  },
+  "JT-HD2155": {
+    "why": "«قال عطاء: فلقيت الوليد بن عبادة بن الصامت صاحب رسول الله فسألته: ما كان وصية أبيك عند الموت؟ قال: دعاني أبي فقال لي ...»: Ata' asked al-Walid, who gives his father Ubada's words; the route stopped at Ata'.",
+    "routes": [
+      {
+        "path": [
+          "HN04153",
+          "HN01783",
+          "HN05625",
+          "HN05261",
+          "HN03585",
+          "HN08342"
+        ]
+      }
+    ]
+  },
+  "JT-HD2382": {
+    "why": "«أن شفيا الأصبحي حدثه أنه دخل المدينة فإذا هو برجل ... فقالوا: أبو هريرة، فدنوت منه ... فقال أبو هريرة: ... حدثنيه رسول الله»: Shufayy heard Abu Hurayra; the route stopped at Shufayy.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN03821",
+          "HN05682",
+          "HN01764",
+          "HN02596",
+          "HN04716",
+          "HN03719"
+        ]
+      }
+    ]
+  },
+  "JT-HD2438": {
+    "why": "«عن عبد الله بن شقيق قال: كنت مع رهط بإيلياء، فقال رجل منهم: سمعت رسول الله ... فلما قام قلت: من هذا؟ قالوا: هذا ابن أبي الجذعاء»: Abdullah ibn Shaqiq heard him; the route stopped at Abdullah ibn Shaqiq.",
+    "routes": [
+      {
+        "path": [
+          "HN04623",
+          "HN04861",
+          "HN02682",
+          "HN01003",
+          "HN06852"
+        ]
+      }
+    ]
+  },
+  "JT-HD2610": {
+    "why": "«عن يحيى بن يعمر ... فلقيناه يعني عبد الله بن عمر ... ثم أنشأ يحدث فقال: قال عمر بن الخطاب: كنا عند رسول الله»: Yahya heard Ibn Umar, who tells it from Umar; the route stopped at Yahya.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN04967",
+          "HN08359",
+          "HN04740",
+          "HN06622",
+          "HN08160",
+          "HN01325"
+        ]
+      }
+    ]
+  },
+  "JT-HD2738": {
+    "why": "«عن نافع، أن رجلا عطس إلى جنب ابن عمر ... قال ابن عمر: ... وليس هكذا علمنا رسول الله»: Nafi', Ibn Umar's mawla, reports Ibn Umar's answer; the route stopped at Nafi'.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN02411",
+          "HN03072",
+          "HN02550"
+        ]
+      }
+    ]
+  },
+  "JT-HD2799": {
+    "why": "«سمعت سعيد بن المسيب يقول: ... قال: فذكرت ذلك لمهاجر بن مسمار فقال: حدثنيه عامر بن سعد بن أبي وقاص، عن أبيه، عن النبي مثله»: Salih's second route, to Sa'd, was stored as matn mentions; Sa'id ibn al-Musayyib's own saying stays a route.",
+    "routes": [
+      {
+        "path": [
+          "HN03299",
+          "HN03852",
+          "HN02631",
+          "HN05231",
+          "HN06879"
+        ]
+      },
+      {
+        "path": [
+          "HN03232",
+          "HN04098",
+          "HN07695",
+          "HN03852",
+          "HN02631",
+          "HN05231",
+          "HN06879"
+        ]
+      }
+    ]
+  },
+  "JT-HD2939": {
+    "why": "«عن علقمة قال: قدمنا الشام فأتانا أبو الدرداء ... فقال أبو الدرداء: وأنا والله هكذا سمعت رسول الله يقرؤها»: Alqama heard Abu al-Darda'; the route stopped at Alqama.",
+    "routes": [
+      {
+        "path": [
+          "HN06271",
+          "HN05715",
+          "HN00902",
+          "HN03629",
+          "HN06936",
+          "HN08098"
+        ]
+      }
+    ]
+  },
+  "JT-HD3044": {
+    "why": "«عن عمار بن أبي عمار قال: قرأ ابن عباس ... وعنده يهودي فقال ... قال ابن عباس: فإنها نزلت في يوم عيد»: Ammar, Ibn Abbas's student, reports his answer (al-Tirmidhi: «حسن غريب من حديث ابن عباس»); the route stopped at Ammar.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN05847",
+          "HN02492",
+          "HN08488",
+          "HN04232"
+        ]
+      }
+    ]
+  },
+  "JT-HD3147": {
+    "why": "«عن زر بن حبيش قال: قلت لحذيفة بن اليمان: أصلى رسول الله في بيت المقدس؟ قال: لا ... قال حذيفة: أتي رسول الله بدابة»: Zirr asked Hudhayfa, the source; the route stopped at Zirr.",
+    "routes": [
+      {
+        "path": [
+          "HN02324",
+          "HN02996",
+          "HN04059",
+          "HN07433",
+          "HN03443",
+          "HN07317"
+        ]
+      }
+    ]
+  },
+  "JT-HD3252": {
+    "why": "«حدثني شيخ من بني مرة قال: قدمت الكوفة ... فأتيته (بلال بن أبي بردة) ... قال: حدثني أبي أبو بردة، عن أبيه أبي موسى»: Bilal gives his chain; Abu Burda and Abu Musa were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN05021",
+          "HN04108",
+          "HN01960",
+          "HN01131",
+          "HN05377",
+          "HN06146",
+          "HN04232"
+        ]
+      }
+    ]
+  },
+  "JT-HD3706": {
+    "why": "«عن عثمان بن عبد الله بن موهب أن رجلا من أهل مصر حج البيت ... فقال له ابن عمر: تعال أبين لك ما سألت عنه ...»: Ibn Mawhab, Ibn Umar's student, reports Ibn Umar's answer, which gives the Prophet's words (the same is al-Bukhari 3698); the route stopped at Ibn Mawhab.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN05537",
+          "HN08153",
+          "HN03884"
+        ]
+      }
+    ]
+  },
+  "SB-HD0166": {
+    "why": "«عن عبيد بن جريج أنه قال لعبد الله بن عمر: يا أبا عبد الرحمن، رأيتك تصنع أربعا ... قال عبد الله: أما الأركان فإني لم أر رسول الله ...»: Ubayd asked Ibn Umar, the source; the route stopped at Ubayd.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN05327",
+          "HN03280",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD0185": {
+    "why": "«عن أبيه أن رجلا قال لعبد الله بن زيد ... أتستطيع أن تريني كيف كان رسول الله يتوضأ؟ فقال عبد الله بن زيد: نعم، فدعا بماء ...»: Yahya ibn Umara reports the demonstration he saw (al-Bukhari 186: «شهدت عمرو بن أبي حسن سأل عبد الله بن زيد»); Abdullah ibn Zayd is the source. The route stopped at Yahya.",
+    "routes": [
+      {
+        "path": [
+          "HN04818",
+          "HN08318",
+          "HN06220",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD0324": {
+    "why": "«عن حفصة قالت: ... فلما قدمت أم عطية سألتها: أسمعت النبي؟ قالت: بأبي نعم»: Hafsa asked Umm Atiyya herself; the route stopped at Hafsa.",
+    "routes": [
+      {
+        "path": [
+          "HN07882",
+          "HN02453",
+          "HN00746",
+          "HN05280",
+          "HN06995"
+        ]
+      }
+    ]
+  },
+  "SB-HD0397": {
+    "why": "«سمعت مجاهدا قال: أتي ابن عمر فقيل له ... فقال ابن عمر: فأقبلت ... فسألت بلالا فقلت: أصلى النبي في الكعبة؟ قال: نعم»: Mujahid reports Ibn Umar's words, and Ibn Umar asked Bilal; the route stopped at Mujahid.",
+    "routes": [
+      {
+        "path": [
+          "HN01963",
+          "HN04967",
+          "HN06715",
+          "HN03735",
+          "HN08271",
+          "HN07426"
+        ]
+      }
+    ]
+  },
+  "SB-HD0510": {
+    "why": "«عن بسر بن سعيد أن زيد بن خالد أرسله إلى أبي جهيم يسأله ... فقال أبو جهيم: قال رسول الله»: Busr put the question to Abu Juhaym himself (as Jami at-Tirmidhi 336 in the corrections); the route stopped at Busr.",
+    "routes": [
+      {
+        "path": [
+          "HN04685",
+          "HN01848",
+          "HN03181",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD0857": {
+    "why": "«سمعت الشعبي قال: أخبرني من مر مع النبي على قبر منبوذ ... فقلت: يا أبا عمرو، من حدثك؟ فقال: ابن عباس»: al-Sha'bi names Ibn Abbas; the route stopped at al-Sha'bi.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04099",
+          "HN03559",
+          "HN03795",
+          "HN06904",
+          "HN06861"
+        ]
+      }
+    ]
+  },
+  "SB-HD0942": {
+    "why": "«عن الزهري قال: سألته هل صلى النبي ... قال: أخبرني سالم أن عبد الله بن عمر قال»: Shu'ayb asked al-Zuhri, who answered with his chain; Salim and Ibn Umar were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN03194",
+          "HN07272",
+          "HN03801",
+          "HN01382"
+        ]
+      }
+    ]
+  },
+  "SB-HD0980": {
+    "why": "«عن حفصة بنت سيرين قالت: ... فلما قدمت أم عطية أتيتها فسألتها: أسمعت في كذا وكذا؟ قالت: نعم بأبي»: Hafsa asked Umm Atiyya herself; the route stopped at Hafsa.",
+    "routes": [
+      {
+        "path": [
+          "HN07882",
+          "HN02453",
+          "HN00746",
+          "HN05270",
+          "HN04978"
+        ]
+      }
+    ]
+  },
+  "SB-HD1103": {
+    "why": "«عن ابن أبي ليلى قال: ما أخبرنا أحد أنه رأى النبي صلى الضحى غير أم هانئ، ذكرت أن النبي ...»: Umm Hani is the one who told him; the route stopped at Ibn Abi Layla.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04287",
+          "HN06197",
+          "HN03795",
+          "HN02438"
+        ]
+      }
+    ]
+  },
+  "SB-HD1176": {
+    "why": "«سمعت عبد الرحمن بن أبي ليلى يقول: ما حدثنا أحد أنه رأى النبي يصلي الضحى غير أم هانئ، فإنها قالت ...»: Umm Hani is the one who told him; the route stopped at Ibn Abi Layla.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04287",
+          "HN06197",
+          "HN03795",
+          "HN00002"
+        ]
+      }
+    ]
+  },
+  "SB-HD1233": {
+    "why": "«عن كريب، أن ابن عباس والمسور بن مخرمة وعبد الرحمن بن أزهر أرسلوه إلى عائشة ... فردوني إلى أم سلمة ... فقالت أم سلمة: سمعت النبي ينهى عنها»: Kurayb was the messenger and heard Umm Salama; the route stopped at Kurayb.",
+    "routes": [
+      {
+        "path": [
+          "HN08101",
+          "HN06588",
+          "HN01951",
+          "HN06080",
+          "HN05147",
+          "HN08277"
+        ]
+      }
+    ]
+  },
+  "SB-HD1319": {
+    "why": "«عن الشعبي قال: أخبرني من شهد النبي ... قلت: يا أبا عمرو، من حدثك؟ قال: ابن عباس»: al-Sha'bi names Ibn Abbas; the route stopped at al-Sha'bi.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04099",
+          "HN03559",
+          "HN03795",
+          "HN07455"
+        ]
+      }
+    ]
+  },
+  "SB-HD1336": {
+    "why": "«سمعت الشعبي قال: أخبرني من مر مع النبي ... قلت: من حدثك هذا يا أبا عمرو؟ قال: ابن عباس»: al-Sha'bi names Ibn Abbas; the route stopped at al-Sha'bi.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04099",
+          "HN03559",
+          "HN03795",
+          "HN02291"
+        ]
+      }
+    ]
+  },
+  "SB-HD1618": {
+    "why": "«أخبرني عطاء ... قلت: أبعد الحجاب أو قبل؟ قال: إي لعمري، لقد أدركته بعد الحجاب ... كانت عائشة تطوف حجرة من الرجال ... قالت: انطلقي عنك ... وكنت آتي عائشة أنا وعبيد بن عمير»: Ata' tells what he saw of Aisha and heard her say; the route stopped at Ata'.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05625",
+          "HN05223",
+          "HN01494",
+          "HN06171"
+        ]
+      }
+    ]
+  },
+  "SB-HD1641": {
+    "why": "«عن محمد بن عبد الرحمن بن نوفل أنه سأل عروة بن الزبير فقال: قد حج النبي، فأخبرتني عائشة ...»: Urwa names Aisha; the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07076",
+          "HN06080",
+          "HN05147",
+          "HN00479"
+        ]
+      }
+    ]
+  },
+  "SB-HD1652": {
+    "why": "«عن حفصة قالت: ... فلما قدمت أم عطية سألنها أو قالت سألناها ... فقلنا: أسمعت رسول الله ...»: Hafsa asked Umm Atiyya herself; the route stopped at Hafsa.",
+    "routes": [
+      {
+        "path": [
+          "HN07882",
+          "HN02453",
+          "HN00746",
+          "HN01003",
+          "HN06652"
+        ]
+      }
+    ]
+  },
+  "SB-HD1750": {
+    "why": "«حدثنا الأعمش قال: سمعت الحجاج ... فذكرت ذلك لإبراهيم فقال: حدثني عبد الرحمن بن يزيد أنه كان مع ابن مسعود حين رمى جمرة العقبة»: al-A'mash's chain through Ibrahim was stored as matn mentions; the route stopped at al-A'mash.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN04517",
+          "HN00902",
+          "HN03629",
+          "HN05260",
+          "HN07426"
+        ]
+      }
+    ]
+  },
+  "SB-HD1768": {
+    "why": "«فحدثنا عبيد الله، عن نافع قال: نزل بها رسول الله وعمر وابن عمر، وعن نافع أن ابن عمر كان يصلي بها ... ويذكر ذلك عن النبي»: Nafi' reports Ibn Umar, who mentioned it from the Prophet; the route stopped at Nafi'. Umar is named in the story only.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN05421",
+          "HN02625",
+          "HN04924"
+        ]
+      }
+    ]
+  },
+  "SB-HD1790": {
+    "why": "«عن أبيه أنه قال: قلت لعائشة ... فقالت عائشة: كلا ...»: Urwa asked Aisha, the source; the route stopped at Urwa. Sufyan's and Abu Mu'awiya's «زاد ... عن هشام» stay corroborations.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN08055",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD1840": {
+    "why": "«عن أبيه، أن عبد الله بن العباس والمسور بن مخرمة اختلفا بالأبواء ... أرسلني إليك عبد الله بن العباس أسألك ... فوضع أبو أيوب يده على الثوب ... وقال: هكذا رأيته يفعل»: Abdullah ibn Hunayn was the messenger and saw and heard Abu Ayyub; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN02650",
+          "HN04783",
+          "HN00849",
+          "HN03122",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD2258": {
+    "why": "«عن عمرو بن الشريد قال: وقفت على سعد بن أبي وقاص ... إذ جاء أبو رافع ... قال أبو رافع: ... لولا أني سمعت النبي يقول: الجار أحق بسقبه»: Amr was there and heard Abu Rafi'; the route stopped at Amr.",
+    "routes": [
+      {
+        "path": [
+          "HN00548",
+          "HN06084",
+          "HN00891",
+          "HN05223",
+          "HN07660"
+        ]
+      }
+    ]
+  },
+  "SB-HD2330": {
+    "why": "«قال عمرو: قلت لطاوس: لو تركت المخابرة ... قال: أي عمرو ... وإن أعلمهم أخبرني يعني ابن عباس»: Amr asked Tawus, who names Ibn Abbas. The source did not tag «طاوس», so the route stopped at Amr; the same exchange is tagged in full in Sunan Ibn Majah 2462 (Tawus ibn Kaysan, HN04002).",
+    "added": [
+      {
+        "narrator": "HN04002",
+        "text": "قلت لطاوس",
+        "why": "Amr ibn Dinar's Tawus is Tawus ibn Kaysan al-Yamani, tagged so in the same exchange in Sunan Ibn Majah 2462 (IM-HD2462)"
+      }
+    ],
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04002",
+          "HN06123",
+          "HN03443",
+          "HN05792"
+        ]
+      }
+    ]
+  },
+  "SB-HD2541": {
+    "why": "«قال: كتبت إلى نافع فكتب إلي: إن النبي أغار على بني المصطلق ... حدثني به عبد الله بن عمر، وكان في ذلك الجيش»: Nafi' names Ibn Umar; the route stopped at Nafi'.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN04997",
+          "HN04716",
+          "HN05735"
+        ]
+      }
+    ]
+  },
+  "SB-HD2624": {
+    "why": "«أخبرني عبد الله بن عبيد الله بن أبي مليكة أن بني صهيب ... ادعوا بيتين وحجرة ... فقال مروان: من يشهد لكما على ذلك؟ قالوا: ابن عمر، فدعاه فشهد لأعطى رسول الله صهيبا بيتين وحجرة»: Ibn Umar's testimony in Marwan's court in Medina, told by his student Ibn Abi Mulayka, who was grown by then; read as a story hop (presence not stated).",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN04932",
+          "HN05223",
+          "HN08060",
+          "HN00890"
+        ]
+      }
+    ]
+  },
+  "SB-HD2648": {
+    "why": "«حدثنا إسماعيل، حدثني ابن وهب، عن يونس، وقال الليث: حدثني يونس، عن ابن شهاب، أخبرني عروة ... قالت عائشة: فحسنت توبتها ...»: two routes, Ibn Wahb's and al-Layth's (al-Bukhari's mu'allaq); the stored set drew Yunus as hearing al-Layth and al-Layth as hearing al-Zuhri. Urwa reports Aisha's words; the routes stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN08621",
+          "HN05147",
+          "HN01040"
+        ]
+      },
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN08621",
+          "HN06641"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD2704": {
+    "why": "«سمعت الحسن يقول: استقبل والله الحسن بن علي معاوية ... فقال الحسن: ولقد سمعت أبا بكرة يقول: رأيت رسول الله على المنبر والحسن بن علي إلى جنبه ...»: the speaker who heard Abu Bakra is al-Hasan al-Basri, the narrator (al-Bukhari: «قال لي علي بن عبد الله: إنما ثبت لنا سماع الحسن من أبي بكرة بهذا الحديث»); the source tagged that «الحسن» as al-Hasan ibn Ali, so the route stopped at al-Hasan al-Basri.",
+    "retag": {
+      "HN01281": "HN01239"
+    },
+    "routes": [
+      {
+        "path": [
+          "HN07929",
+          "HN01239",
+          "HN00981",
+          "HN03443",
+          "HN05060"
+        ]
+      }
+    ]
+  },
+  "SB-HD3221": {
+    "why": "«عن ابن شهاب أن عمر بن عبد العزيز أخر العصر شيئا، فقال له عروة ... قال: سمعت بشير بن أبي مسعود يقول: سمعت أبا مسعود يقول: سمعت رسول الله»: Urwa's own chain (Bashir, Abu Mas'ud) was stored as matn mentions; the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN05680",
+          "HN01896",
+          "HN05594",
+          "HN07272",
+          "HN06641",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SB-HD3633": {
+    "why": "«حدثنا أبو عثمان قال: أنبئت أن جبريل أتى النبي ... فقلت لأبي عثمان: ممن سمعت هذا؟ قال: من أسامة بن زيد»: Abu Uthman names Usama; the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN00532",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN04167"
+        ]
+      }
+    ]
+  },
+  "SB-HD3696": {
+    "why": "«أن عبيد الله بن عدي بن الخيار أخبره ... فقصدت لعثمان حتى خرج إلى الصلاة ... إذ جاء رسول عثمان فأتيته ... فتشهد عثمان فقال: إن الله قد بعث محمدا ...»: Ubayd Allah heard Uthman himself; the route stopped at Ubayd Allah. Ma'mar («قال معمر: أراه قال») stays a wording mention.",
+    "routes": [
+      {
+        "path": [
+          "HN05543",
+          "HN05415",
+          "HN05594",
+          "HN07272",
+          "HN08621",
+          "HN03749",
+          "HN00451"
+        ]
+      }
+    ]
+  },
+  "SB-HD3722": {
+    "why": "«عن أبي عثمان قال: لم يبق مع النبي في بعض تلك الأيام التي قاتل فيهن غير طلحة وسعد، عن حديثهما»: «عن حديثهما» gives Talha's and Sa'd's own telling as Abu Uthman's source (two co-narrators); the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN04018",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN06760"
+        ]
+      },
+      {
+        "path": [
+          "HN03232",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN06760"
+        ]
+      }
+    ]
+  },
+  "SB-HD3723": {
+    "why": "«عن أبي عثمان قال: لم يبق مع النبي في بعض تلك الأيام التي قاتل فيهن غير طلحة وسعد، عن حديثهما»: «عن حديثهما» gives Talha's and Sa'd's own telling as Abu Uthman's source (two co-narrators); the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN04018",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN06760"
+        ]
+      },
+      {
+        "path": [
+          "HN03232",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN06760"
+        ]
+      }
+    ]
+  },
+  "SB-HD3774": {
+    "why": "«عن أبيه أن رسول الله لما كان في مرضه جعل يدور في نسائه ... قالت عائشة: فلما كان يومي سكن»: Urwa gives Aisha's words; the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN08055",
+          "HN02484",
+          "HN05315"
+        ]
+      }
+    ]
+  },
+  "SB-HD3788": {
+    "why": "«سمعت أبا حمزة رجلا من الأنصار: قالت الأنصار ... قال عمرو: فذكرته لابن أبي ليلى، قال: قد زعم ذاك زيد، قال شعبة: أظنه زيد بن أرقم»: Amr's second route, through Ibn Abi Layla to Zayd, was stored as matn mentions; Abu Hamza's own route stays (it names no Companion here).",
+    "routes": [
+      {
+        "path": [
+          "HN04028",
+          "HN06197",
+          "HN03795",
+          "HN00002"
+        ]
+      },
+      {
+        "path": [
+          "HN03121",
+          "HN04287",
+          "HN06197",
+          "HN03795",
+          "HN00002"
+        ]
+      }
+    ]
+  },
+  "SB-HD3872": {
+    "why": "«أن عبيد الله بن عدي بن الخيار أخبره ... فتشهد عثمان فقال: إن الله قد بعث محمدا ...»: Ubayd Allah heard Uthman himself (as Sahih al-Bukhari 3696); the route stopped at Ubayd Allah. Yunus's and Ibn Akhi al-Zuhri's note stays a corroboration (Ibn Akhi al-Zuhri's row restated, since HN07133 is on the route). (The source tagged Ma'mar's «الزهري» as Ibn Akhi al-Zuhri, HN07133; kept as tagged.)",
+    "routes": [
+      {
+        "path": [
+          "HN05543",
+          "HN05415",
+          "HN05594",
+          "HN07133",
+          "HN07633",
+          "HN08060",
+          "HN05060"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN07133",
+        "converges_on": "HN07272",
+        "kind": "corroboration",
+        "note": 1,
+        "on_route": true
+      }
+    ]
+  },
+  "SB-HD3991": {
+    "why": "«وقال الليث: حدثني يونس، عن ابن شهاب، حدثني عبيد الله بن عبد الله بن عتبة أن أباه كتب إلى عمر بن عبد الله بن الأرقم ... فكتب عمر بن عبد الله بن الأرقم إلى عبد الله بن عتبة يخبره أن سبيعة بنت الحارث أخبرته»: Subay'a told Umar ibn al-Arqam, who wrote to Abdullah ibn Utba, Ubayd Allah's father; read as Sunan Abi Dawud 2306 and an-Nasa'i 3520 read it (where the father is tagged). The route stopped at Ubayd Allah. Asbagh's «تابعه» stays a corroboration.",
+    "added": [
+      {
+        "narrator": "HN04938",
+        "text": "أن أباه كتب",
+        "why": "«أن أباه كتب ... فكتب عمر بن عبد الله بن الأرقم إلى عبد الله بن عتبة»: Ubayd Allah's father, Abdullah ibn Utba ibn Mas'ud al-Hudhali, named by name in the same text and tagged so in Sunan Abi Dawud 2306"
+      }
+    ],
+    "routes": [
+      {
+        "path": [
+          "HN03211",
+          "HN05977",
+          "HN04938",
+          "HN05409",
+          "HN07272",
+          "HN08621",
+          "HN06641"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD4007": {
+    "why": "«سمعت عروة بن الزبير يحدث عمر بن عبد العزيز ... فدخل عليه أبو مسعود ... كذلك كان بشير بن أبي مسعود يحدث عن أبيه»: Urwa names his source, Bashir, from his father Abu Mas'ud; the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN05680",
+          "HN01896",
+          "HN05594",
+          "HN07272",
+          "HN03801",
+          "HN01382"
+        ]
+      }
+    ]
+  },
+  "SB-HD4026": {
+    "why": "«عن ابن شهاب قال: هذه مغازي رسول الله ... قال موسى: قال نافع: قال عبد الله: قال ناس من أصحابه ...»: Musa ibn Uqba's second route (Nafi', Ibn Umar) was stored as matn mentions; al-Zuhri's maghazi route stays.",
+    "routes": [
+      {
+        "path": [
+          "HN07272",
+          "HN07756",
+          "HN07238",
+          "HN00808"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN07863",
+          "HN07756",
+          "HN07238",
+          "HN00808"
+        ]
+      }
+    ]
+  },
+  "SB-HD4060": {
+    "why": "«عن أبي عثمان قال: لم يبق مع النبي في بعض تلك الأيام التي قاتل فيهن غير طلحة وسعد، عن حديثهما»: «عن حديثهما» gives Talha's and Sa'd's own telling as Abu Uthman's source (two co-narrators); the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN04018",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN07721"
+        ]
+      },
+      {
+        "path": [
+          "HN03232",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SB-HD4061": {
+    "why": "«عن أبي عثمان قال: لم يبق مع النبي في بعض تلك الأيام التي قاتل فيهن غير طلحة وسعد، عن حديثهما»: «عن حديثهما» gives Talha's and Sa'd's own telling as Abu Uthman's source (two co-narrators); the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN04018",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN07721"
+        ]
+      },
+      {
+        "path": [
+          "HN03232",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SB-HD4163": {
+    "why": "«عن طارق بن عبد الرحمن قال: ... فأتيت سعيد بن المسيب فأخبرته، فقال سعيد: حدثني أبي أنه كان فيمن بايع رسول الله تحت الشجرة»: Tariq's chain through Sa'id to al-Musayyib was stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN01636",
+          "HN03299",
+          "HN03993",
+          "HN00982",
+          "HN05437",
+          "HN07352"
+        ]
+      }
+    ]
+  },
+  "SB-HD4177": {
+    "why": "«عن أبيه أن رسول الله كان يسير في بعض أسفاره وعمر بن الخطاب يسير معه ... قال عمر: فحركت بعيري ثم تقدمت أمام المسلمين ...»: Umar tells it in the first person, so Aslam has it from Umar; the route stopped at Aslam.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN00549",
+          "HN03122",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD4193": {
+    "why": "«حدثني أبو رجاء مولى أبي قلابة، وكان معه بالشأم، أن عمر بن عبد العزيز استشار الناس ... وأبو قلابة خلف سريره ... قال أبو قلابة: إياي حدثه أنس بن مالك»: Abu Raja' was there and Abu Qilaba names Anas as the one who told him; the routes stopped at Abu Raja'. «قال عبد العزيز بن صهيب، عن أنس: من عرينة» is a wording note and stays as stored.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN03481",
+          "HN00746",
+          "HN02491",
+          "HN02438",
+          "HN07078"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN03481",
+          "HN02287",
+          "HN02491",
+          "HN02438",
+          "HN07078"
+        ]
+      }
+    ]
+  },
+  "SB-HD4292": {
+    "why": "«عن ابن أبي ليلى: ما أخبرنا أحد أنه رأى النبي يصلي الضحى غير أم هانئ، فإنها ذكرت ...»: Umm Hani is the one who told him; the route stopped at Ibn Abi Layla.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04287",
+          "HN06197",
+          "HN03795",
+          "HN08053"
+        ]
+      }
+    ]
+  },
+  "SB-HD4304": {
+    "why": "«أخبرني عروة بن الزبير أن امرأة سرقت في عهد رسول الله ... قالت عائشة: فكانت تأتي بعد ذلك فأرفع حاجتها إلى رسول الله»: Urwa gives Aisha's words (as Sahih al-Bukhari 2648); the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN07272",
+          "HN08621",
+          "HN04716",
+          "HN07287"
+        ]
+      }
+    ]
+  },
+  "SB-HD4358": {
+    "why": "«عن أبي عثمان أن رسول الله بعث عمرو بن العاص على جيش ذات السلاسل، قال: فأتيته فقلت: أي الناس أحب إليك؟»: Amr ibn al-As tells it in the first person («فأتيته»), so Abu Uthman has it from him; the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN06086",
+          "HN04492",
+          "HN02682",
+          "HN02663",
+          "HN00948"
+        ]
+      }
+    ]
+  },
+  "SB-HD4370": {
+    "why": "«حدثني ابن وهب، أخبرني عمرو، وقال بكر بن مضر، عن عمرو بن الحارث، عن بكير، أن كريبا ... فردوني إلى أم سلمة ... فقالت أم سلمة: سمعت النبي ينهى عنهما»: two routes, Ibn Wahb's and Bakr ibn Mudar's (al-Bukhari's mu'allaq); the stored set drew Amr ibn al-Harith as hearing Bakr ibn Mudar. Kurayb was the messenger and heard Umm Salama; the routes stopped at Kurayb.",
+    "routes": [
+      {
+        "path": [
+          "HN08101",
+          "HN06588",
+          "HN01951",
+          "HN06080",
+          "HN05147",
+          "HN08277"
+        ]
+      },
+      {
+        "path": [
+          "HN08101",
+          "HN06588",
+          "HN01951",
+          "HN06080",
+          "HN01940"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD4495": {
+    "why": "«عن أبيه أنه قال: قلت لعائشة ... فقالت عائشة: كلا ...»: Urwa asked Aisha, the source; the route stopped at Urwa.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN05594",
+          "HN08055",
+          "HN06659",
+          "HN05175"
+        ]
+      }
+    ]
+  },
+  "SB-HD4532": {
+    "why": "«عن محمد بن سيرين قال: ... ثم خرجت فلقيت مالك بن عامر أو مالك بن عوف، قلت: كيف كان قول ابن مسعود ...؟ فقال: قال ابن مسعود ...»: Ibn Sirin asked Malik, who gives Ibn Mas'ud's words; the route stopped at Ibn Sirin. Ayyub's «وقال أيوب، عن محمد: لقيت أبا عطية مالك بن عامر» stays a corroboration (its rows on the new route restated).",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN06678",
+          "HN07016",
+          "HN04997",
+          "HN04716",
+          "HN02234"
+        ]
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN07016",
+        "converges_on": "HN06678",
+        "kind": "corroboration",
+        "note": 2,
+        "on_route": true
+      },
+      {
+        "narrator": "HN06678",
+        "converges_on": null,
+        "kind": "corroboration",
+        "note": 2,
+        "on_route": true
+      }
+    ]
+  },
+  "SB-HD4610": {
+    "why": "«عن أبي قلابة أنه كان جالسا خلف عمر بن عبد العزيز ... فقال عنبسة: حدثنا أنس بكذا وكذا، قلت: إياي حدث أنس، قال: قدم قوم على النبي ...»: Abu Qilaba heard Anas himself; the route stopped at Abu Qilaba. Anbasa stays a mention.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN03481",
+          "HN04997",
+          "HN07103",
+          "HN05792"
+        ]
+      }
+    ]
+  },
+  "SB-HD4726": {
+    "why": "«أخبرني يعلى بن مسلم وعمرو بن دينار، عن سعيد بن جبير ... قال: إنا لعند ابن عباس في بيته ... أما عمرو فقال لي: قال: قد كذب عدو الله، وأما يعلى فقال لي: قال ابن عباس: حدثني أبي بن كعب، قال: قال رسول الله»: both routes reach Ibn Abbas; in Ya'la's wording Ibn Abbas names Ubayy ibn Ka'b. Amr's route is left at Ibn Abbas, since the text gives Ubayy only in Ya'la's wording. Uthman ibn Abi Sulayman's gloss stays a mention.",
+    "routes": [
+      {
+        "path": [
+          "HN00396",
+          "HN04883",
+          "HN03307",
+          "HN08552",
+          "HN05223",
+          "HN08060",
+          "HN00890"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN03307",
+          "HN06123",
+          "HN05223",
+          "HN08060",
+          "HN00890"
+        ]
+      }
+    ]
+  },
+  "SB-HD4827": {
+    "why": "«عن يوسف بن ماهك قال: كان مروان على الحجاز ... فخطب ... فقالت عائشة من وراء الحجاب: ما أنزل الله فينا شيئا من القرآن إلا ...»: Aisha speaks in the scene Yusuf tells in Medina in his own time; read as a story hop (presence not stated).",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN08584",
+          "HN02138",
+          "HN08153",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SB-HD4833": {
+    "why": "«عن أبيه أن رسول الله كان يسير في بعض أسفاره وعمر بن الخطاب يسير معه ... قال عمر: فحركت بعيري ...»: Umar tells it in the first person, so Aslam has it from Umar (as Sahih al-Bukhari 4177); the route stopped at Aslam.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN00549",
+          "HN03122",
+          "HN06659",
+          "HN05085"
+        ]
+      }
+    ]
+  },
+  "SB-HD4845": {
+    "why": "«عن ابن أبي مليكة قال: كاد الخيران أن يهلكا ... قال ابن الزبير: فما كان عمر يسمع رسول الله بعد هذه الآية حتى يستفهمه، ولم يذكر ذلك عن أبيه»: Ibn Abi Mulayka names Ibn al-Zubayr as the one who said it (al-Bukhari 4847: «أن عبد الله بن الزبير أخبرهم»); the route stopped at Ibn Abi Mulayka.",
+    "routes": [
+      {
+        "path": [
+          "HN04697",
+          "HN04932",
+          "HN07857",
+          "HN08504"
+        ]
+      }
+    ]
+  },
+  "SB-HD4910": {
+    "why": "«وقال سليمان بن حرب وأبو النعمان: حدثنا حماد بن زيد، عن أيوب، عن محمد ... فحدثت بحديث سبيعة بنت الحارث عن عبد الله بن عتبة ... فلقيت أبا عطية مالك بن عامر فسألته ... فقلت: هل سمعت عن عبد الله فيها شيئا؟ فقال: كنا عند عبد الله فقال ...»: al-Bukhari's «وقال» citation (mu'allaq) from two teachers. The stored routes had Ibn Sirin hearing Subay'a and Subay'a hearing Abdullah ibn Utba (reversed); the text has Subay'a's report through Abdullah ibn Utba, and Ibn Mas'ud's words through Abu Atiyya, which were stored as matn mentions. Abu Atiyya's start on Subay'a's report («فذهب يحدثني حديث سبيعة») stays a corroboration, restated. (Sulayman ibn Harb's tag is not aligned to the text by the parser, though «سليمان بن حرب» opens it.)",
+    "routes": [
+      {
+        "path": [
+          "HN03211",
+          "HN04938",
+          "HN07016",
+          "HN00746",
+          "HN02491",
+          "HN03579"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN03211",
+          "HN04938",
+          "HN07016",
+          "HN00746",
+          "HN02491",
+          "HN06855"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN06678",
+          "HN07016",
+          "HN00746",
+          "HN02491",
+          "HN03579"
+        ],
+        "muallaq": true
+      },
+      {
+        "path": [
+          "HN05079",
+          "HN06678",
+          "HN07016",
+          "HN00746",
+          "HN02491",
+          "HN06855"
+        ],
+        "muallaq": true
+      }
+    ],
+    "corroborations": [
+      {
+        "narrator": "HN06678",
+        "converges_on": "HN03211",
+        "kind": "corroboration",
+        "note": 0,
+        "on_route": true
+      }
+    ]
+  },
+  "SB-HD4980": {
+    "why": "«عن أبي عثمان قال: أنبئت أن جبريل أتى النبي ... قال أبي: قلت لأبي عثمان: ممن سمعت هذا؟ قال: من أسامة بن زيد»: Abu Uthman names Usama; the route stopped at Abu Uthman.",
+    "routes": [
+      {
+        "path": [
+          "HN00532",
+          "HN04492",
+          "HN03601",
+          "HN07607",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SB-HD5012": {
+    "why": "«عن أبيه أن رسول الله كان يسير في بعض أسفاره وعمر بن الخطاب يسير معه ... قال عمر: فحركت بعيري ...»: Umar tells it in the first person, so Aslam has it from Umar (as Sahih al-Bukhari 4177); the route stopped at Aslam.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN00549",
+          "HN03122",
+          "HN06659",
+          "HN01040"
+        ]
+      }
+    ]
+  },
+  "SB-HD5248": {
+    "why": "«عن أبي حازم قال: اختلف الناس بأي شيء دووي جرح رسول الله يوم أحد، فسألوا سهل بن سعد ... فقال: وما بقي من الناس أحد أعلم به مني»: Sahl, asked in Abu Hazim's own Medina, is the source (Abu Hazim is his known student); the route stopped at Abu Hazim.",
+    "routes": [
+      {
+        "path": [
+          "HN03672",
+          "HN03499",
+          "HN03443",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SB-HD5292": {
+    "why": "«عن يزيد مولى المنبعث أن النبي سئل ... قال سفيان: فلقيت ربيعة بن أبي عبد الرحمن ... فقلت: أرأيت حديث يزيد مولى المنبعث في أمر الضالة هو عن زيد بن خالد؟ قال: نعم. قال يحيى: ويقول ربيعة، عن يزيد مولى المنبعث، عن زيد بن خالد»: Yahya's route stays at Yazid (mursal as he gives it); Sufyan's own route through Rabi'a and Yahya's report of Rabi'a's chain reach Zayd ibn Khalid, and were stored as matn mentions.",
+    "routes": [
+      {
+        "path": [
+          "HN08495",
+          "HN08272",
+          "HN03443",
+          "HN05792"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN08495",
+          "HN02885",
+          "HN03443",
+          "HN05792"
+        ]
+      },
+      {
+        "path": [
+          "HN03137",
+          "HN08495",
+          "HN02885",
+          "HN08272",
+          "HN03443",
+          "HN05792"
+        ]
+      }
+    ]
+  },
+  "SB-HD5529": {
+    "why": "«قال عمرو: قلت لجابر بن زيد: يزعمون أن رسول الله نهى عن حمر الأهلية، فقال: قد كان يقول ذاك الحكم بن عمرو الغفاري عندنا بالبصرة، ولكن أبى ذاك البحر ابن عباس وقرأ ...»: Jabir ibn Zayd gives two sources, al-Hakam ibn Amr (heard in Basra) and Ibn Abbas; the route stopped at Jabir.",
+    "routes": [
+      {
+        "path": [
+          "HN01374",
+          "HN02063",
+          "HN06123",
+          "HN03443",
+          "HN05792"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN02063",
+          "HN06123",
+          "HN03443",
+          "HN05792"
+        ]
+      }
+    ]
+  },
+  "SB-HD5638": {
+    "why": "«عن عاصم الأحول قال: رأيت قدح النبي عند أنس بن مالك ... قال: قال أنس: لقد سقيت رسول الله في هذا القدح أكثر من كذا وكذا»: Asim saw the cup with Anas and gives Anas's words; the route stopped at Asim.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04064",
+          "HN08153",
+          "HN08253",
+          "HN01301"
+        ]
+      }
+    ]
+  },
+  "SB-HD5781": {
+    "why": "«وزاد الليث، قال: حدثني يونس، عن ابن شهاب ... قال ابن شهاب: أخبرني أبو إدريس الخولاني أن أبا ثعلبة الخشني أخبره أن رسول الله نهى ...»: al-Bukhari's mu'allaq addition carries its own chain to Abu Tha'laba, which was stored as matn mentions; the route stopped at al-Zuhri.",
+    "routes": [
+      {
+        "path": [
+          "HN02113",
+          "HN04046",
+          "HN07272",
+          "HN08621",
+          "HN06641"
+        ],
+        "muallaq": true
+      }
+    ]
+  },
+  "SB-HD6889": {
+    "why": "«عن حميد أن رجلا اطلع في بيت النبي ... فقلت: من حدثك؟ قال: أنس بن مالك»: Humayd names Anas; the route stopped at Humayd.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN02531",
+          "HN08271",
+          "HN07426"
+        ]
+      }
+    ]
+  },
+  "SB-HD6899": {
+    "why": "«حدثني أبو قلابة أن عمر بن عبد العزيز أبرز سريره ... فقلت: أنا أحدثكم حديث أنس، حدثني أنس»: Abu Qilaba names Anas; the route stopped at Abu Qilaba.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN04820",
+          "HN03481",
+          "HN02287",
+          "HN01003",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SB-HD7058": {
+    "why": "«أخبرني جدي قال: كنت جالسا مع أبي هريرة في مسجد النبي بالمدينة ومعنا مروان، قال أبو هريرة: سمعت الصادق المصدوق»: Sa'id ibn Amr heard Abu Hurayra; the route stopped at Sa'id.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN03381",
+          "HN06219",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SB-HD7100": {
+    "why": "«حدثنا أبو مريم عبد الله بن زياد الأسدي قال: لما سار طلحة والزبير وعائشة إلى البصرة ... فقدما علينا الكوفة ... فسمعت عمارا يقول»: Abu Maryam heard Ammar; the route stopped at Abu Maryam.",
+    "routes": [
+      {
+        "path": [
+          "HN05860",
+          "HN04812",
+          "HN05526",
+          "HN00130",
+          "HN08192",
+          "HN05060"
+        ]
+      }
+    ]
+  },
+  "SB-HD7105": {
+    "why": "«عن شقيق بن سلمة: كنت جالسا مع أبي مسعود وأبي موسى وعمار، فقال أبو مسعود ... قال عمار: يا أبا مسعود ...»: Shaqiq was in the sitting and heard Ammar; the route stopped at Shaqiq. Abu Mas'ud, who also speaks, is not tagged here and is not added.",
+    "routes": [
+      {
+        "path": [
+          "HN05860",
+          "HN03825",
+          "HN03629",
+          "HN07302",
+          "HN04943"
+        ]
+      }
+    ]
+  },
+  "SB-HD7106": {
+    "why": "«عن شقيق بن سلمة: كنت جالسا مع أبي مسعود وأبي موسى وعمار، فقال أبو مسعود ... قال عمار: يا أبا مسعود ...»: Shaqiq was in the sitting and heard Ammar; the route stopped at Shaqiq. Abu Mas'ud, who also speaks, is not tagged here and is not added.",
+    "routes": [
+      {
+        "path": [
+          "HN05860",
+          "HN03825",
+          "HN03629",
+          "HN07302",
+          "HN04943"
+        ]
+      }
+    ]
+  },
+  "SB-HD7107": {
+    "why": "«عن شقيق بن سلمة: كنت جالسا مع أبي مسعود وأبي موسى وعمار، فقال أبو مسعود ... قال عمار: يا أبا مسعود ...»: Shaqiq was in the sitting and heard Ammar; the route stopped at Shaqiq. Abu Mas'ud, who also speaks, is not tagged here and is not added.",
+    "routes": [
+      {
+        "path": [
+          "HN05860",
+          "HN03825",
+          "HN03629",
+          "HN07302",
+          "HN04943"
+        ]
+      }
+    ]
+  },
+  "SB-HD7109": {
+    "why": "«قال: حدثنا الحسن قال: لما سار الحسن بن علي إلى معاوية بالكتائب ... قال الحسن: ولقد سمعت أبا بكرة قال: بينا النبي يخطب ...»: al-Hasan al-Basri names Abu Bakra (as Sahih al-Bukhari 2704); the route stopped at al-Hasan.",
+    "routes": [
+      {
+        "path": [
+          "HN07929",
+          "HN01239",
+          "HN00981",
+          "HN03443",
+          "HN05792"
+        ]
+      }
+    ]
+  },
+  "SB-HD7267": {
+    "why": "«عن توبة العنبري قال: قال لي الشعبي: ... وقاعدت ابن عمر قريبا من سنتين ... فلم أسمعه يحدث عن النبي غير هذا، قال: كان ناس من أصحاب النبي ...»: al-Sha'bi heard Ibn Umar tell it; the route stopped at al-Sha'bi.",
+    "routes": [
+      {
+        "path": [
+          "HN04967",
+          "HN04099",
+          "HN02005",
+          "HN03795",
+          "HN06904",
+          "HN06876"
+        ]
+      }
+    ]
+  },
+  "SB-HD7302": {
+    "why": "«عن ابن أبي مليكة قال: كاد الخيران أن يهلكا ... قال ابن أبي مليكة: قال ابن الزبير: فكان عمر بعد ... إذا حدث النبي بحديث ...»: Ibn Abi Mulayka names Ibn al-Zubayr (as Sahih al-Bukhari 4845); the route stopped at Ibn Abi Mulayka.",
+    "routes": [
+      {
+        "path": [
+          "HN04697",
+          "HN04932",
+          "HN07857",
+          "HN08160",
+          "HN07287"
+        ]
+      }
+    ]
+  },
+  "SB-HD7510": {
+    "why": "«حدثنا معبد بن هلال العنزي قال: اجتمعنا ناس من أهل البصرة فذهبنا إلى أنس بن مالك ... فقال: حدثنا محمد ... فأتيناه (الحسن) ... فقال: لقد حدثني وهو جميع منذ عشرين سنة ... حدثني كما حدثكم به، قال: ثم أعود الرابعة ...»: Ma'bad heard Anas, and the rest from al-Hasan, who had it from Anas; the route stopped at Ma'bad.",
+    "routes": [
+      {
+        "path": [
+          "HN00720",
+          "HN07604",
+          "HN02491",
+          "HN03579"
+        ]
+      },
+      {
+        "path": [
+          "HN00720",
+          "HN01239",
+          "HN07604",
+          "HN02491",
+          "HN03579"
+        ]
+      }
+    ]
+  },
+  "SD-HD0118": {
+    "why": "«عن أبيه أنه قال لعبد الله بن زيد بن عاصم ...: هل تستطيع أن تريني كيف كان رسول الله يتوضأ؟ فقال عبد الله بن زيد: نعم»: Yahya ibn Umara asked Abdullah ibn Zayd, who showed him; the route stopped at Yahya.",
+    "routes": [
+      {
+        "path": [
+          "HN04818",
+          "HN08318",
+          "HN06220",
+          "HN06659",
+          "HN05085"
+        ]
+      }
+    ]
+  },
+  "SD-HD0410": {
+    "why": "«عن أبي يونس مولى عائشة أنه قال: أمرتني عائشة أن أكتب لها مصحفا ... فأملت علي ... ثم قالت عائشة: سمعتها من رسول الله»: Abu Yunus heard Aisha; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN00393",
+          "HN01611",
+          "HN03122",
+          "HN06659",
+          "HN05085"
+        ]
+      }
+    ]
+  },
+  "SD-HD0432": {
+    "why": "«عن عمرو بن ميمون الأودي قال: قدم علينا معاذ بن جبل ... فأتيت ابن مسعود فلزمته حتى مات، فقال: قال لي رسول الله ...»: Amr ibn Maymun heard Ibn Mas'ud; the route stopped at Amr.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN06207",
+          "HN04370",
+          "HN02378",
+          "HN04457",
+          "HN01807",
+          "HN04293"
+        ]
+      }
+    ]
+  },
+  "SD-HD0543": {
+    "why": "«عن أبيه كهمس قال: ... فقال لي شيخ من أهل الكوفة ... فقال لي الشيخ: حدثني عبد الرحمن بن عوسجة، عن البراء بن عازب»: the shaykh's chain was stored as matn mentions; the route stopped at Kahmas.",
+    "routes": [
+      {
+        "path": [
+          "HN01157",
+          "HN04460",
+          "HN01131",
+          "HN06622",
+          "HN06268",
+          "HN00461"
+        ]
+      }
+    ]
+  },
+  "SD-HD0701": {
+    "why": "«عن بسر بن سعيد أن زيد بن خالد الجهني أرسله إلى أبي جهيم يسأله ... فقال أبو جهيم: قال رسول الله»: Busr put the question to Abu Juhaym himself; the route stopped at Busr.",
+    "routes": [
+      {
+        "path": [
+          "HN04685",
+          "HN01848",
+          "HN03181",
+          "HN06659",
+          "HN05085"
+        ]
+      }
+    ]
+  },
+  "SD-HD0731": {
+    "why": "«عن محمد بن عمرو العامري قال: كنت في مجلس من أصحاب رسول الله فتذاكروا صلاة رسول الله، فقال أبو حميد ...»: Muhammad ibn Amr was in the sitting and heard Abu Humayd; the route stopped at him.",
+    "routes": [
+      {
+        "path": [
+          "HN04374",
+          "HN07224",
+          "HN07221",
+          "HN08366",
+          "HN05033",
+          "HN06460"
+        ]
+      }
+    ]
+  },
+  "SD-HD0734": {
+    "why": "«حدثني عباس بن سهل قال: اجتمع أبو حميد وأبو أسيد وسهل بن سعد ومحمد بن مسلمة ... فقال أبو حميد: أنا أعلمكم بصلاة رسول الله»: Abu Humayd speaks in the gathering Abbas tells (Abbas was there: «حضرت أبا حميد الساعدي بهذا الحديث», Abu Dawud 735); the route stopped at Abbas.",
+    "routes": [
+      {
+        "path": [
+          "HN04374",
+          "HN04172",
+          "HN06437",
+          "HN05231",
+          "HN00488"
+        ]
+      }
+    ]
+  },
+  "SD-HD0740": {
+    "why": "«حدثنا النضر بن كثير قال: صلى إلى جنبي عبد الله بن طاوس ... فقال ابن طاوس: رأيت أبي يصنعه، وقال أبي: رأيت ابن عباس يصنعه»: al-Nadr heard Ibn Tawus, who gives his father's words, from Ibn Abbas; the routes stopped at al-Nadr.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN04002",
+          "HN04871",
+          "HN01724",
+          "HN06460"
+        ]
+      },
+      {
+        "path": [
+          "HN04883",
+          "HN04002",
+          "HN04871",
+          "HN01724",
+          "HN06750"
+        ]
+      }
+    ]
+  },
+  "SD-HD0972": {
+    "why": "«عن حطان بن عبد الله الرقاشي قال: صلى بنا أبو موسى الأشعري ... فقال أبو موسى: ... رسول الله خطبنا فعلمنا»: Hittan prayed behind Abu Musa and heard him; both routes stopped at Hittan.",
+    "routes": [
+      {
+        "path": [
+          "HN05021",
+          "HN02415",
+          "HN08607",
+          "HN06458",
+          "HN08153",
+          "HN06177"
+        ]
+      },
+      {
+        "path": [
+          "HN05021",
+          "HN02415",
+          "HN08607",
+          "HN06458",
+          "HN08035",
+          "HN08271",
+          "HN00488"
+        ]
+      }
+    ]
+  },
+  "SD-HD1096": {
+    "why": "«حدثني شعيب بن زريق الطائفي قال: جلست إلى رجل له صحبة من رسول الله يقال له الحكم بن حزن الكلفي، فأنشأ يحدثنا»: Shu'ayb heard al-Hakam; the route stopped at Shu'ayb.",
+    "routes": [
+      {
+        "path": [
+          "HN01363",
+          "HN03810",
+          "HN03833",
+          "HN03401"
+        ]
+      }
+    ]
+  },
+  "SD-HD1153": {
+    "why": "«أخبرني أبو عائشة جليس لأبي هريرة أن سعيد بن العاص سأل أبا موسى الأشعري وحذيفة ... فقال أبو موسى ... وقال أبو عائشة: وأنا حاضر سعيد بن العاص»: Abu A'isha was present and heard Abu Musa; the routes stopped at Abu A'isha. Hudhayfa («صدق») is not tagged.",
+    "routes": [
+      {
+        "path": [
+          "HN05021",
+          "HN00244",
+          "HN07659",
+          "HN02016",
+          "HN04327",
+          "HN03124",
+          "HN06852"
+        ]
+      },
+      {
+        "path": [
+          "HN05021",
+          "HN00244",
+          "HN07659",
+          "HN02016",
+          "HN04327",
+          "HN03124",
+          "HN04693"
+        ]
+      }
+    ]
+  },
+  "SD-HD1240": {
+    "why": "«سمع عروة بن الزبير يحدث عن مروان بن الحكم أنه سأل أبا هريرة: هل صليت مع رسول الله صلاة الخوف؟ ... فقال أبو هريرة: عام غزوة نجد ...»: Marwan asked Abu Hurayra, the source; the routes stopped at Marwan.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN07399",
+          "HN05594",
+          "HN07076",
+          "HN02596",
+          "HN05157",
+          "HN01284"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN07399",
+          "HN05594",
+          "HN07076",
+          "HN05033",
+          "HN05157",
+          "HN01284"
+        ]
+      }
+    ]
+  },
+  "SD-HD1273": {
+    "why": "«عن كريب مولى ابن عباس أن عبد الله بن عباس وعبد الرحمن بن أزهر والمسور بن مخرمة أرسلوه إلى عائشة ... فردوني إلى أم سلمة ... فقالت أم سلمة: سمعت رسول الله ينهى عنهما»: Kurayb was the messenger and heard Umm Salama; the route stopped at Kurayb.",
+    "routes": [
+      {
+        "path": [
+          "HN08101",
+          "HN06588",
+          "HN01951",
+          "HN06080",
+          "HN05147",
+          "HN00452"
+        ]
+      }
+    ]
+  },
+  "SD-HD1291": {
+    "why": "«عن ابن أبي ليلى قال: ما أخبرنا أحد أنه رأى النبي صلى الضحى غير أم هانئ، فإنها ذكرت ...»: Umm Hani is the one who told him; the route stopped at Ibn Abi Layla.",
+    "routes": [
+      {
+        "path": [
+          "HN06382",
+          "HN04287",
+          "HN06197",
+          "HN03795",
+          "HN02438"
+        ]
+      }
+    ]
+  },
+  "SD-HD1342": {
+    "why": "«عن سعد بن هشام قال: طلقت امرأتي فأتيت المدينة ... فاستأذنا على عائشة، فقالت: من هذا؟ ...»: Sa'd ibn Hisham went in to Aisha and asked her; the route stopped at Sa'd.",
+    "routes": [
+      {
+        "path": [
+          "HN04049",
+          "HN03263",
+          "HN02998",
+          "HN06458",
+          "HN08097",
+          "HN02438"
+        ]
+      }
+    ]
+  },
+  "SD-HD1799": {
+    "why": "«عن أبي وائل قال: قال الصبي بن معبد: ... حتى أتيت عمر بن الخطاب فقلت له ... فقال لي عمر: هديت لسنة نبيك»: al-Subayy heard Umar's answer himself (as an-Nasa'i 2721 in the corrections); the routes stopped at al-Subayy.",
+    "routes": [
+      {
+        "path": [
+          "HN05913",
+          "HN03902",
+          "HN03825",
+          "HN07673",
+          "HN02122",
+          "HN07239"
+        ]
+      },
+      {
+        "path": [
+          "HN05913",
+          "HN03902",
+          "HN03825",
+          "HN07673",
+          "HN02122",
+          "HN05551"
+        ]
+      }
+    ]
+  },
+  "SD-HD1864": {
+    "why": "«قال: سمعت أبا حاضر الحميري يحدث ... فأتيت ابن عباس فسألته، فقال: أبدل الهدي، فإن رسول الله أمر أصحابه ...»: Abu Hadir asked Ibn Abbas, the source; the route stopped at Abu Hadir.",
+    "routes": [
+      {
+        "path": [
+          "HN04883",
+          "HN05505",
+          "HN06208",
+          "HN06811",
+          "HN06997",
+          "HN05064"
+        ]
+      }
+    ]
+  },
+  "SD-HD2046": {
+    "why": "«عن علقمة قال: إني لأمشي مع عبد الله بن مسعود بمنى إذ لقيه عثمان ... فقال عبد الله: لئن قلت ذاك لقد سمعت رسول الله يقول»: Alqama was with Ibn Mas'ud and heard him; the route stopped at Alqama.",
+    "routes": [
+      {
+        "path": [
+          "HN05079",
+          "HN05715",
+          "HN00902",
+          "HN03629",
+          "HN02122",
+          "HN05551"
+        ]
+      }
+    ]
+  },
+  "SD-HD2275": {
+    "why": "«عن رباح قال: زوجني أهلي أمة لهم ... فرفعنا إلى عثمان ... فقال لهما: أترضيان أن أقضي بينكما بقضاء رسول الله؟ إن رسول الله ...»: Rabah was a party before Uthman and heard his ruling; the route stopped at Rabah.",
+    "routes": [
+      {
+        "path": [
+          "HN05543",
+          "HN02874",
+          "HN01266",
+          "HN07094",
+          "HN07701",
+          "HN07721"
+        ]
+      }
+    ]
+  },
+  "SD-HD2277": {
+    "why": "«أن أبا ميمونة سلمى ... قال: بينما أنا جالس مع أبي هريرة جاءته امرأة فارسية ... فقال أبو هريرة: اللهم إني لا أقول هذا إلا أني سمعت امرأة جاءت إلى رسول الله ...»: Abu Maymuna was sitting with Abu Hurayra and heard him; the routes stopped at Abu Maymuna.",
+    "routes": [
+      {
+        "path": [
+          "HN04396",
+          "HN03538",
+          "HN08085",
+          "HN03086",
+          "HN05223",
+          "HN04533",
+          "HN01284"
+        ]
+      },
+      {
+        "path": [
+          "HN04396",
+          "HN03538",
+          "HN08085",
+          "HN03086",
+          "HN05223",
+          "HN01494",
+          "HN01284"
+        ]
+      }
+    ]
+  },
+  "SD-HD2306": {
+    "why": "«فكتب عمر بن عبد الله إلى عبد الله بن عتبة يخبره أن سبيعة أخبرته ...»: Subay'a told Umar ibn al-Arqam; the route stopped at Umar (an-Nasa'i 3520, the same chain, reaches Subay'a).",
+    "routes": [
+      {
+        "path": [
+          "HN03211",
+          "HN05977",
+          "HN04938",
+          "HN05409",
+          "HN07272",
+          "HN08621",
+          "HN05147",
+          "HN03586"
+        ]
+      }
+    ]
+  },
+  "SD-HD2338": {
+    "why": "«حدثنا حسين بن الحارث الجدلي أن أمير مكة خطب ثم قال: عهد إلينا رسول الله ... فقال: هو الحارث بن حاطب ... ثم قال الأمير: إن فيكم من هو أعلم بالله ورسوله مني ... قال: هذا عبد الله بن عمر ... فقال: بذلك أمرنا رسول الله»: Husayn heard both Companions, the governor al-Harith ibn Hatib in his sermon and Ibn Umar; the route stopped at Husayn.",
+    "routes": [
+      {
+        "path": [
+          "HN01184",
+          "HN01316",
+          "HN03248",
+          "HN04128",
+          "HN03341",
+          "HN07078"
+        ]
+      },
+      {
+        "path": [
+          "HN04967",
+          "HN01316",
+          "HN03248",
+          "HN04128",
+          "HN03341",
+          "HN07078"
+        ]
+      }
+    ]
   }
 }
