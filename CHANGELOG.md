@@ -5,7 +5,7 @@
 * Report grades for the four Sunan, always with the scholar's name: al-Albani
   (Sunan Abi Dawud) and the Darussalam edition (al-Tirmidhi, an-Nasa'i, Ibn
   Majah), as sunnah.com prints them, matched by text to the very entry
-  (18,341 grades; `pipeline/sunnah_grades.py`). Stored as
+  (18,340 grades; `pipeline/sunnah_grades.py`). Stored as
   `(:Hadith)-[:GRADED]->(:Critic)`, also in the browser graph.
 * The compiler's own remark after a report, verbatim (4,418 reports:
   al-Tirmidhi's "hasan sahih", Abu Dawud's "this is mursal" …), shown under

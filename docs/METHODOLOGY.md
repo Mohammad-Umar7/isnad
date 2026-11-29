@@ -103,7 +103,7 @@ hidden defects, and ISNAD does not grade reports.
 prints under each hadith, with the scholar's name: al-Albani for Sunan Abi
 Dawud, the Darussalam edition for Jami at-Tirmidhi, Sunan an-Nasa'i and Sunan
 Ibn Majah (`pipeline/sunnah_grades.py`, `data/references/sunnah_grades.tsv`,
-18,341 grades on 18,340 reports). A report takes the grade of the very entry
+18,340 grades on 18,339 reports). A report takes the grade of the very entry
 its Arabic text was matched to, not of its number: sunnah.com repeats some
 numbers (51 in al-Tirmidhi, e.g. two entries "945", one Sahih and one
 Da'if). The words are kept as printed ("Da'if in chain", "1: Hasan 2:

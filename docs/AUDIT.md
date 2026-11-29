@@ -204,7 +204,7 @@ reads as the classical works describe it: one narrator at generations 1, 2,
 **Report grades.** A reader asked whether the site says sahih, hasan or
 da'if. It now shows, for the four Sunan, the grade sunnah.com prints under
 each hadith, always with the scholar's name (al-Albani for Abu Dawud, the
-Darussalam edition for the other three; 18,341 grades on 18,340 reports),
+Darussalam edition for the other three; 18,340 grades on 18,339 reports),
 and never one of its own. The grade is taken from the entry whose Arabic text
 the report matched, not from its number, because sunnah.com repeats 51
 numbers in al-Tirmidhi alone (its two "945" entries are Sahih and Da'if).
@@ -222,6 +222,18 @@ reports that share the reader's words, ranked by how many of the topic
 words they hold (Abu Dawud 4104 first). The narrator card, legend and report
 panel were cut to what a first visit needs, with the rest folded; a
 walkthrough at desktop and phone sizes was screenshotted at every step.
+
+**Reference numbers, again.** Checking every citation against its
+neighbours' found 23 out of order. Fixed in `pipeline/references.py`: a
+short record ("wa haddathana Qutayba 'an Malik nahwahu") or a chain a book
+repeats now takes the matching entry nearest its neighbours, not the first
+in the book (Jami at-Tirmidhi 226 had been cited as 153, and carried 153's
+grade); a stray space in «وَ حَدَّثَنَا» no longer breaks a match; where
+sunnah.com prints a mistyped number on an entry (its Ibn Majah 1965 is
+labelled "1955") the standard number is cited, with the chapter page that
+holds the text (8 reports); Muslim's two-letter sub-numbers (715aa) link to
+their own entry (12 links). 14 citations changed, each checked against its
+neighbours; the rest of the 23 are texts a book really gives twice.
 
 **Counts in the docs.** README and GRAPH_MODEL still gave the graph size
 from before the family rebuild (45,016 nodes); they now give the store's

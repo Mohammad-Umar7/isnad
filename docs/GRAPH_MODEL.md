@@ -44,7 +44,7 @@ graph LR
 | `VERSION_OF` | 16,043 | report → its family of parallel versions |
 | `PARALLEL` | 14,353 | report → report with matn overlap: `containment`, `jaccard`, `shared`, `cross_collection` |
 | `IN_COLLECTION` | 34,457 | report → collection |
-| `GRADED` | 10,061 + 18,341 | narrator → critic, with the critic's words (`raw`), the mapped `rank`, and `mixed` / `contested` / `disputed_companion`; and report → scholar, with the grade as printed (`grade`: "Sahih", "Da'if in chain", …), a colour `class`, `source` and `url` |
+| `GRADED` | 10,061 + 18,340 | narrator → critic, with the critic's words (`raw`), the mapped `rank`, and `mixed` / `contested` / `disputed_companion`; and report → scholar, with the grade as printed (`grade`: "Sahih", "Da'if in chain", …), a colour `class`, `source` and `url` |
 | `LIVED_IN` / `DIED_IN` / `TRAVELLED_TO` | 8,660 / 1,251 / 804 | recorded places |
 | `COMPILED` | 6 | compiler → collection |
 
