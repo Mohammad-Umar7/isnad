@@ -20,8 +20,12 @@ Graph model (see docs/GRAPH_MODEL.md for the full picture):
   (:Hadith)-[:ROOT {route}]->(:Narrator)        first transmitter of each route
   (:Hadith)-[:THROUGH {routes}]->(:Narrator)    which of the report's routes
                                                 each narrator sits on
-  (:Narrator)-[:TRANSMITTED {hadith, route}]->(:Narrator|:Compiler)
-                                                one hop of one recorded chain
+  (:Narrator)-[:TRANSMITTED {hadith, route, kind, via}]->(:Narrator|:Compiler)
+                                                one hop of one chain, read from the
+                                                Arabic isnad (pipeline/isnad_parse.py)
+  (:Narrator)-[:CORROBORATES {kind}]->(:Hadith) a narrator the compiler names after
+                                                the chain, never drawn as a hop
+  (:Hadith)-[:REFERS_TO]->(:Hadith)             "with this isnad": no wording of its own
   (:Narrator)-[:TAUGHT {evidence, versions}]->(:Narrator)
                                                 every hop aggregated, with its
                                                 evidence level and chronology
@@ -372,9 +376,10 @@ def main() -> int:
         refers, "REFERS_TO")
     # one ROOT per route: a report can be transmitted from more than one
     # Companion (al-Bukhari 3207: Abu Hurayra and Malik ibn Sa'sa'a)
-    root_rows = [{"h": k, "n": n, "route": r} for k, by in roots.items() for r, n in by.items()]
+    partial = {(h["hadith"], h["route"]) for h in hops if h.get("partial")}
+    root_rows = [{"h": k, "n": n, "route": r, "partial": (k, r) in partial} for k, by in roots.items() for r, n in by.items()]
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) "
-            "CREATE (h)-[:ROOT {route: r.route}]->(n)", root_rows, "ROOT (per route)")
+            "CREATE (h)-[:ROOT {route: r.route, partial: r.partial}]->(n)", root_rows, "ROOT (per route)")
     run(db, "UNWIND $rows AS r MATCH (h:Hadith {id: r.h}), (n:Narrator {id: r.n}) "
             "CREATE (h)-[:THROUGH {routes: r.routes, on_all_routes: r.on_all, pos: r.pos}]->(n)",
         through, "THROUGH")
@@ -400,22 +405,36 @@ def main() -> int:
         h.setdefault("kind", "heard")
         h.setdefault("inherited", False)
         h.setdefault("partial", False)
+        h.setdefault("via", "text")
+        h.setdefault("inherited_from", None)
     to_narr = [dict(h, c=coll_of[h["hadith"]]) for h in hops if not h["student"].startswith("COMPILER:")]
     to_comp = [dict(h, c=coll_of[h["hadith"]]) for h in hops if h["student"].startswith("COMPILER:")]
     run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.teacher}), (s:Narrator {id: r.student}) "
             "CREATE (t)-[:TRANSMITTED {hadith: r.hadith, route: r.route, pos: r.pos, collection: r.c, "
-            "reconstructed: r.reconstructed, kind: r.kind, inherited: r.inherited, partial: r.partial}]->(s)",
+            "reconstructed: r.reconstructed, kind: r.kind, inherited: r.inherited, partial: r.partial, "
+            "via: r.via, inherited_from: r.inherited_from}]->(s)",
         to_narr, "TRANSMITTED (narrator)")
     run(db, "UNWIND $rows AS r MATCH (t:Narrator {id: r.teacher}), (s:Compiler {id: r.student}) "
             "CREATE (t)-[:TRANSMITTED {hadith: r.hadith, route: r.route, pos: r.pos, collection: r.c, "
-            "reconstructed: r.reconstructed, kind: r.kind, inherited: r.inherited, partial: r.partial}]->(s)",
+            "reconstructed: r.reconstructed, kind: r.kind, inherited: r.inherited, partial: r.partial, "
+            "via: r.via, inherited_from: r.inherited_from}]->(s)",
         to_comp, "TRANSMITTED (compiler)")
+
+    # narrators the compiler names after the chain ("Salih, Yunus and Ma'mar
+    # also related it from al-Zuhri"): corroborations, never hops
+    corr_path = DERIVED / "corroborations.jsonl"
+    corr = load("corroborations.jsonl") if corr_path.exists() else []
+    run(db, "UNWIND $rows AS r MATCH (n:Narrator {id: r.narrator}), (h:Hadith {id: r.hadith}) "
+            "CREATE (n)-[:CORROBORATES {converges_on: r.converges_on, kind: r.kind, on_route: r.on_route}]->(h)",
+        corr, "CORROBORATES")
 
     # aggregated teacher -> student links with evidence and chronology ----
     # "stated" = reports where this pair appears side by side in the chain's
     # own text (not reconstructed, not inherited from another record)
     agg = defaultdict(lambda: {"versions": set(), "collections": set(), "stated": set()})
     for h in to_narr:
+        if h["inherited"] or h["via"] == "source":
+            continue  # copied from another record: counted where it is stated
         a = agg[(h["teacher"], h["student"])]
         a["versions"].add(h["hadith"])
         a["collections"].add(h["c"])
