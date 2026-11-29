@@ -42,8 +42,8 @@ never entered". We entered it, and pointed it at AI.
   the biographical dictionaries, recurring across collections, or recorded
   only, and red when the recorded dates make a hop impossible.
 * **Chain surgery.** Remove a narrator and the tower recolours from the routes
-  that survive. Sahih al-Bukhari 1: remove Yahya ibn Sa'id and 0 of 14
-  versions survive; remove Malik ibn Anas and 10 of 14 do.
+  that survive. Sahih al-Bukhari 1: remove Yahya ibn Sa'id and 0 of 15
+  versions survive; remove Malik ibn Anas and 11 of 15 do.
 * **Narrator galaxy (3D).** 6,786 narrators: generation as distance from the
   centre, region of residence as the arm, reports carried as size.
 * **Agents.** An MCP server (`verify_quote`, `trace_chain`, `chain_surgery`,
@@ -57,37 +57,53 @@ never entered". We entered it, and pointed it at AI.
   al-Dhahabi's grades, dates, places and teacher lists).
 * **Graph-based entity resolution** links the two narrator tables: attribute
   scoring, then a vote from the transmission graph itself (if X heard from Y,
-  X's dictionary entry should list Y). 5,658 narrators linked, 93.4% of chain
+  X's dictionary entry should list Y). 5,668 narrators linked, 94.0% of chain
   positions covered.
-* **Report families** from matn similarity across books (3,653 families).
-* **Tahwil repair:** 3,850 chains that merged several routes are split into
-  8,927 routes using generation order and the teacher lists.
+* **Report families** from matn similarity across books (5,218 families),
+  never from chain text or stock phrases.
+* **Chains read from the Arabic isnad:** co-narrators ("A and B told us"),
+  tahwil routes, narrators named after the text (stored as corroborations,
+  never hops) and "with this isnad" records, 44,684 routes in all.
+* **Citable numbers:** every report matched to its sunnah.com entry by its
+  Arabic text (99.95%), so "Sahih Muslim 2905a" is what readers can look up.
 * Everything lands in one **Relate store in directory mode** (Parquet shards,
   committed to git). Every analysis is a `.cypher` file; the Python package,
   CLI, MCP server, browser and the `relate` binary run the same files.
 * The explorer runs **Relate's WebAssembly build in a Web Worker**, loads
-  44,902 nodes in seconds and renders with three.js and bloom.
+  46,000+ nodes in seconds and renders with three.js and bloom.
 
 ### Challenges
 
-* SemanticHadith flattens multi-route isnads into one sequence, inventing hops.
-  We caught it when the graph claimed al-Layth heard from Ibn Umar, who died
-  twenty years before al-Layth was born, and built the repair, verified
-  against the Arabic texts.
+* SemanticHadith flattens every isnad into one sequence of names, which
+  invents hops: co-narrators become teacher and student, closing notes
+  become routes. A first repair by generation order was not enough: our own
+  audit found about one chain in five still wrong. So ISNAD now parses the
+  Arabic isnad itself, joining names by the words between them.
+* Sahih Muslim and an-Nasa'i in the source use the Shamela numbering, so
+  "Sahih Muslim 7292" cited a number that does not exist on sunnah.com. Every
+  report is now matched to its sunnah.com entry by its text.
 * "Malik ibn Anas" is not "Anas ibn Malik": name resolution had to respect word
   order and Arabic compound names.
-* Staying academically honest: no authenticity verdicts, "recurrent" instead
-  of "corroborated", paraphrases not called alterations, *gharib* only where
-  every version passes through the stage.
+* Staying academically honest: no authenticity verdicts (and every result
+  says that a collection is not a grading), "recurrent" instead of
+  "corroborated", paraphrases not called alterations, *gharib* only where
+  every version passes through the stage, "critics disagree" instead of a
+  favourable rank.
 
 ### Accomplishments
 
-* The graph independently flags 190 chronologically impossible links, such as
-  Qatada (born ~60 AH) hearing from Abu Hurayra (died 57 AH), which classical
-  critics also treat as broken.
+* An accuracy audit before submission ([docs/AUDIT.md](AUDIT.md)): every
+  reference number and Arabic text checked against sunnah.com, chains
+  re-read from the Arabic (hand-read samples: 22 of 72 wrong before; a fresh
+  sample of 36 after: 34 correct, 1 minor, 1 source error), narrator grades
+  and dates corrected, report families rebuilt. Before and after figures are
+  published, including what is still imperfect.
+* The graph flags 24 links that the chains' own text states and every
+  recorded date rules out, such as Ibrahim al-Nakha'i narrating from Ibn
+  Mas'ud, which the classical critics also call *mursal*.
 * One query pack shared by every surface, and route identity proven: all
-  39,088 routes walk exactly one recorded path. 44 tests run in CI against
-  the committed store.
+  44,684 routes walk exactly one path. 244 tests run in CI against the
+  committed store, including validators over every route.
 * A zero-install live demo with real Relate, not a mock.
 
 ### What we learned
