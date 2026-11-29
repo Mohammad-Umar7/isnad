@@ -90,8 +90,8 @@ transmission leave the Hijaz for Iraq, al-Sham and Khurasan.*
   `ISNAD_STORE=isnad.rl python pipeline/build_store.py`. In the browser, Relate's
   WebAssembly build holds the graph **in memory** (`:memory:`), loaded from
   `web/data/`, because a static page has no filesystem.
-* **What the graph models:** 46,583 nodes (`Hadith`, `Narrator`, `Family`,
-  `Collection`, `Compiler`, `Critic`, `City`) and 625,663 relationships
+* **What the graph models:** 46,584 nodes (`Hadith`, `Narrator`, `Family`,
+  `Collection`, `Compiler`, `Critic`, `City`) and 660,781 relationships
   (`TRANSMITTED`, `THROUGH`, `TAUGHT`, `ROOT`, `VERSION_OF`, `PARALLEL`,
   `GRADED`, `LIVED_IN`, ...). Full model: [docs/GRAPH_MODEL.md](docs/GRAPH_MODEL.md).
 
@@ -196,9 +196,11 @@ open the folder. Or add it to any MCP client:
 claude mcp add isnad -- python -m isnad.mcp_server
 ```
 
-Tools: `verify_quote`, `trace_chain`, `transmission_breadth`, `chain_surgery`,
-`corpus_dependence`, `narrator_profile`, `chronology_flags`, `list_queries`,
-`run_named_query`, `run_cypher` (read-only). The server's instructions tell the
+17 tools: `verify_quote`, `get_report`, `report_grades`, `search_by_topic`,
+`trace_chain`, `report_versions`, `transmission_breadth`, `chain_surgery`,
+`corpus_dependence`, `narrator_profile`, `transmission_path`, `shared_links`,
+`scholars_differ`, `chronology_flags`, `list_queries`, `run_named_query`,
+`run_cypher` (read-only). The server's instructions tell the
 agent to quote only the stored text the gate returns. An agent skill with the
 same rules is in [`skills/isnad/SKILL.md`](skills/isnad/SKILL.md).
 
@@ -222,7 +224,7 @@ the model's words.
 
 ```bash
 python pipeline/run_all.py      # about two minutes
-pytest                           # 44 tests, including the Bukhari 1 facts and route identity
+pytest                           # 821 tests, including the Bukhari 1 facts, route identity and validators over every route
 ```
 
 ## Where the data lives
@@ -244,7 +246,7 @@ pytest                           # 44 tests, including the Bukhari 1 facts and r
 2. **Parse** AR-Sanad: 18,298 dictionary entries with Ibn Hajar's and al-Dhahabi's grades, dates, places and teacher lists.
 3. **Link narrators** across the two sources with attribute scoring plus a vote from the transmission graph itself (if X heard from Y, X's dictionary entry should list Y): 5,668 narrators linked, covering **94.0%** of chain positions. A reviewed sample of 100 links found 89 correct, 11 ambiguous, 0 wrong ([docs/VALIDATION.md](docs/VALIDATION.md)).
 4. **Find report families** by comparing matn wording across all six books: 5,218 families, 3,327 spanning several collections, none larger than 25.
-5. **Read every chain from the Arabic isnad**: co-narrators, *tahwil* routes, corroborations named after the text and "with this isnad" records, giving 44,742 routes. Fresh hand-read samples after the fixes: 34 of 36 and 58 of 60 chains correct, the rest minor or a source tagging error. See [docs/AUDIT.md](docs/AUDIT.md).
+5. **Read every chain from the Arabic isnad**: co-narrators, *tahwil* routes, corroborations named after the text and "with this isnad" records, giving 44,927 routes, with 491 chains corrected by hand where the text needed a reader. Fresh hand-read samples after the fixes: 34 of 36 and 58 of 60 chains correct, the rest minor or a source tagging error. See [docs/AUDIT.md](docs/AUDIT.md).
 6. **Build the store** with evidence levels and chronology on every link.
 7. **Export** for the browser.
 

@@ -41,13 +41,16 @@ marks them with double spaces) and aligns it to the source's tag (203,605 of
   `CORROBORATES`, never as hops; a compiler's citation without a chain
   (*muʿallaq*, al-Bukhari's «وقال فلان») is marked `kind: muallaq`;
 * a "with this isnad" record (بهذا الإسناد) inherits the upper chain from
-  the record it points back to, marked `inherited` (1,202 records).
+  the record it points back to, marked `inherited` (1,206 records).
 
 Only where the text gives no joining point does the parser fall back to the
 dictionaries' teacher lists or to generation order, and those hops are
-marked `reconstructed` (6,171 of 244,250 hops). Result: 44,742 routes, 7,090
-reports with more than one route, 5,901 corroborations, 355 *muʿallaq*
-routes, 293 routes that stop short of their origin (`partial`).
+marked `reconstructed` (6,209 of 245,931 hops). Where the corpus checks
+still flagged a chain after that, it was read by hand and corrected from the
+Arabic (`data/references/chain_corrections.json`, 491 reports, marked
+`via: corrected`; see AUDIT §9). Result: 44,927 routes, 7,198 reports with
+more than one route, 5,059 corroborations, 382 *muʿallaq* routes, 245
+routes that stop short of their origin (`partial`).
 
 **Route identity.** Every route is stored complete under its own id and
 starts at its own `ROOT {route}` edge, so a query that follows one id walks
@@ -147,9 +150,9 @@ with an evidence level:
 
 | level | meaning | links |
 |---|---|---|
-| `attested` | the biographical dictionaries list the student among the teacher's students, or the teacher among the student's teachers | 21,866 |
-| `recurrent` | not in the dictionaries, but recorded in chains of two or more collections | 1,862 |
-| `recorded` | in the indexed chains only | 6,236 |
+| `attested` | the biographical dictionaries list the student among the teacher's students, or the teacher among the student's teachers | 22,129 |
+| `recurrent` | not in the dictionaries, but recorded in chains of two or more collections | 1,461 |
+| `recorded` | in the indexed chains only | 3,122 |
 
 "Recurrent" is deliberately not called corroboration: two compilers may
 inherit the same chain.
@@ -160,11 +163,11 @@ For each pair, the recorded years (AH) are checked:
 
 | status | rule | links |
 |---|---|---|
-| `impossible` | on every recorded opinion, the student was born after the teacher died (hops stated in the text only) | 23 |
-| `implausible` | even the most favourable reading puts the student's death over a century after the teacher's (stated hops only) | 28 |
-| `tight` | 80 to 100 years apart on the most favourable reading | 106 |
-| `ok` | otherwise | 20,302 |
-| `unknown` | a year is missing | 6,163 |
+| `impossible` | on every recorded opinion, the student was born after the teacher died (hops stated in the text only) | 18 |
+| `implausible` | even the most favourable reading puts the student's death over a century after the teacher's (stated hops only) | 6 |
+| `tight` | 80 to 100 years apart on the most favourable reading | 103 |
+| `ok` | otherwise | 20,361 |
+| `unknown` | a year is missing | 6,224 |
 
 Years are intervals over every opinion the dictionary records (decades,
 "after 90", births counted from the start of revelation), never the first

@@ -9,7 +9,7 @@ with the page already loaded so Relate has finished indexing.
 |---|---|---|
 | 0:00 | "Ask a chatbot for a hadith and you'll get one. Fluent, sourced, confident. Sometimes it's in no collection at all." | Galaxy slowly rotating. |
 | 0:08 | "Twelve centuries ago, scholars solved this for human narrators with a graph discipline: the isnad, the chain of who heard what from whom." | Hover a few bright stars; tooltips show names. |
-| 0:16 | "ISNAD puts that discipline into Relate. 34,457 reports from the six canonical books, 6,786 narrators, every hop of every chain. Running right here, in this browser tab, on Relate's WebAssembly build." | Point at the status bar: "Relate 1.4.0 (WebAssembly) · 46,471 nodes …". |
+| 0:16 | "ISNAD puts that discipline into Relate. 34,457 reports from the six canonical books, 6,786 narrators, every hop of every chain. Running right here, in this browser tab, on Relate's WebAssembly build." | Point at the status bar: "Relate 1.4.0 (WebAssembly) · 46,472 nodes …". |
 | 0:28 | "Here's a quote an AI gave me." | Verify tab → click **Altered by an AI**. |
 | 0:32 | "ALTERED. The closest real report is Sahih al-Bukhari 1, and the gate shows exactly what the AI added: 'who fasts on Monday', 'double'. No model involved. Relate's fulltext search, then a word-by-word alignment." | Verdict card with red highlights. |
 | 0:44 | "A made-up sentence? Not found. Never 'fabricated': six books are not every book." | Click **Synthetic test text** → NOT FOUND. |

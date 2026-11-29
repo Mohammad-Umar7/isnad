@@ -54,7 +54,7 @@ are welcome as issues.
   plausible teacher of its compiler, and ten gold reports (among them Sunan
   an-Nasa'i 2440 with two Companion roots, Sahih al-Bukhari 7 with one route
   and three corroborations, Sahih Muslim 1907b's eight inherited routes).
-* **Route identity (automated, every route).** All 44,742 routes walk exactly
+* **Route identity (automated, every route).** All 44,927 routes walk exactly
   one path from their own root to their compiler, following a single route
   id (`tests/test_route_identity.py`). No query can splice two branches into
   an unrecorded path.
@@ -64,7 +64,7 @@ are welcome as issues.
   Sahih Muslim 2905a (Shamela 7292; al-Layth named twice) are reproduced by
   `isnad trace`.
 * Hops the parser could not read from the text (the dictionaries' teacher
-  lists, generation order or an elliptical tahwil decided them: 624 of 244,250) are marked
+  lists, generation order or an elliptical tahwil decided them: 593 of 245,931) are marked
   `reconstructed`, and drawn faint in the tower.
 
 ## 3. Cross-surface agreement
