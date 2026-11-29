@@ -172,6 +172,11 @@ function build(reports, hops, title) {
 
   // generation guides
   const guideMat = new THREE.LineBasicMaterial({ color: 0xd9b45a, transparent: true, opacity: 0.12 });
+  // name the era once, at its first generation in this tower (Ibn Hajar's
+  // bands: 1 Companions, 2-6 Successors, 7-9 their students, 10-12 the
+  // compilers' teachers); the counts live in the panel's chart
+  const era = (g) => (g === 1 ? "Companions" : g <= 6 ? "Successors" : g <= 9 ? "their students" : "compilers' teachers");
+  const named = new Set();
   for (const g of gens) {
     const k = layers.get(g).length;
     const r = k === 1 ? 6 : Math.min(78, 9 + k * 4.4);
@@ -180,7 +185,9 @@ function build(reports, hops, title) {
     tower.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), guideMat));
     // generation labels hang off the left of each ring (right-aligned) and
     // narrator names off the right of each node, so the two never collide
-    const l = label(`gen ${g} · ${k} narrator${k > 1 ? "s" : ""}`, "node-label ring");
+    const e = g ? era(g) : null;
+    const l = label(`gen ${g ?? "?"}${e && !named.has(e) ? ` · ${e}` : ""}`, "node-label ring");
+    if (e) named.add(e);
     l.position.set(-(r + 10), Y(g), 0);
     l.center.set(1, 0.5);
     tower.add(l);
@@ -287,6 +294,7 @@ function build(reports, hops, title) {
     orb.position.copy(top);
     tower.add(orb);
     const l = label("the Prophet ﷺ", "node-label prophet");
+    l.element.innerHTML = 'the Prophet <span class="saw">ﷺ</span>';
     l.position.copy(top).add(new THREE.Vector3(0, 9, 0));
     tower.add(l);
     const mat = new THREE.LineDashedMaterial({ color: 0xf3d98e, transparent: true, opacity: 0.45, dashSize: 2, gapSize: 2 });

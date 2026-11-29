@@ -115,7 +115,9 @@ export function buildGalaxy() {
 
   // generation rings and their labels
   const ringMat = new THREE.LineBasicMaterial({ color: 0xd9b45a, transparent: true, opacity: 0.09 });
-  const names = { 1: "Companions", 3: "Successors", 6: "Successors' successors", 9: "Later transmitters", 11: "Compilers' teachers" };
+  // Ibn Hajar's bands: 1 Companions, 2-6 Successors, 7-9 their students,
+  // 10-12 the compilers' teachers; each named once, mid-band
+  const names = { 1: "Companions", 4: "Successors", 8: "their students", 11: "compilers' teachers" };
   for (let g = 1; g <= 12; g++) {
     const r = GEN_R(g);
     const pts = [];
