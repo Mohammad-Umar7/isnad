@@ -73,7 +73,8 @@ def main() -> int:
                    "n.death_year AS died, n.birth_year AS born, n.rank_ibn_hajar AS rank, "
                    "n.grade_ibn_hajar AS grade_ar, n.rank_dhahabi AS rank_d, n.grade_dhahabi AS grade_d_ar, "
                    "n.link_confidence AS link, n.versions AS versions, city, "
-                   "count(t) AS touched, sum(CASE WHEN t.on_all_routes THEN 1 ELSE 0 END) AS sole, n.num AS num "
+                   "count(t) AS touched, sum(CASE WHEN t.on_all_routes THEN 1 ELSE 0 END) AS sole, n.num AS num, "
+                   "n.tabaqa AS tabaqa, n.death_year_source AS died_src "
                    "ORDER BY num")
     # each narrator's most widely transmitted report (largest family they sit
     # on a route of), so the galaxy can open a chain tower for them
@@ -86,14 +87,15 @@ def main() -> int:
     index = {n["id"]: i for i, n in enumerate(nar)}
     size = write("narrators.json", columnar(nar, ["id", "name", "name_ar", "gen", "died", "born", "rank",
                                                   "grade_ar", "rank_d", "grade_d_ar", "link", "versions",
-                                                  "city", "touched", "sole", "top"]))
+                                                  "city", "touched", "sole", "top", "tabaqa", "died_src"]))
     print(f"  narrators.json  {len(nar):>7,}  {size / 1e6:5.2f} MB")
 
     links = rows(db, "MATCH (t:Narrator)-[a:TAUGHT]->(s:Narrator) RETURN t.id AS t, s.id AS s, a.versions AS v, "
-                     "a.evidence AS e, a.chronology AS c, a.n_collections AS nc, a.gap_years AS gap")
+                     "a.evidence AS e, a.chronology AS c, a.n_collections AS nc, a.gap_years AS gap, "
+                     "a.reconstructed_only AS ro")
     link_rows = [[index[l["t"]], index[l["s"]], l["v"], EVIDENCE.index(l["e"]), CHRONO.index(l["c"]), l["nc"],
-                  l["gap"]] for l in links]
-    size = write("links.json", {"cols": ["t", "s", "versions", "evidence", "chronology", "collections", "gap"],
+                  l["gap"], 1 if l["ro"] else 0] for l in links]
+    size = write("links.json", {"cols": ["t", "s", "versions", "evidence", "chronology", "collections", "gap", "recon_only"],
                                 "evidence": EVIDENCE, "chronology": CHRONO, "rows": link_rows})
     print(f"  links.json      {len(links):>7,}  {size / 1e6:5.2f} MB")
 
@@ -113,12 +115,16 @@ def main() -> int:
                     "WITH h, [x IN collect(n.id) WHERE x IS NOT NULL] AS roots "
                     "RETURN h.id AS id, h.collection AS c, h.number AS n, h.family AS f, "
                     "h.routes AS r, h.reconstructed AS x, h.chapter_en AS ch, h.text_en AS en, "
-                    "h.matn_fold AS ar, h.grade_ar AS g, roots, h.seq AS seq ORDER BY c, seq")
+                    "h.matn_fold AS ar, h.type AS type, roots, h.seq AS seq, h.label AS label, "
+                    "h.cite_url AS cite_url, h.url AS source, h.shamela AS shamela ORDER BY c, seq")
     ridx = {r["id"]: i for i, r in enumerate(reps)}
-    rep_rows = [[r["id"], r["c"], r["n"], fidx.get(r["f"], -1), r["r"], 1 if r["x"] else 0, r["ch"], r["g"],
-                 [index[x] for x in r["roots"]]] for r in reps]
+    rep_rows = [[r["id"], r["c"], r["n"], fidx.get(r["f"], -1), r["r"], 1 if r["x"] else 0, r["ch"], r["type"],
+                 [index[x] for x in r["roots"]], r["label"], r["shamela"]] for r in reps]
+    # links are rebuilt in the browser from the label and number (data.js):
+    # shipping 34K URLs would double the file
     size = write("reports.json", {"cols": ["id", "collection", "number", "family", "routes", "reconstructed",
-                                           "chapter", "grade_ar", "roots"], "rows": rep_rows})
+                                           "chapter", "type", "roots", "label", "shamela"],
+                                  "rows": rep_rows})
     print(f"  reports.json    {len(reps):>7,}  {size / 1e6:5.2f} MB")
     en = {i: r["en"] for i, r in enumerate(reps) if r["en"]}
     size = write("text_en.json", en)
@@ -127,13 +133,17 @@ def main() -> int:
     size = write("text_ar.json", ar)
     print(f"  text_ar.json    {len(ar):>7,}  {size / 1e6:5.2f} MB")
 
-    hops = rows(db, "MATCH (t:Narrator)-[r:TRANSMITTED]->(s) RETURN r.hadith AS h, r.route AS route, "
-                    "t.id AS t, s.id AS s")
+    # five ints per hop: report, route, teacher, student (<0 = compiler),
+    # flags (1 reconstructed, 2 muallaq, 4 inherited, 8 partial), in route order
+    hops = rows(db, "MATCH (t:Narrator)-[r:TRANSMITTED]->(s) RETURN r.hadith AS h, r.route AS route, r.pos AS pos, "
+                    "t.id AS t, s.id AS s, r.reconstructed AS rc, r.kind AS kind, r.inherited AS inh, "
+                    "r.partial AS part ORDER BY h, route, pos")
     flat = []
     for h in hops:
         s = h["s"]
         sidx = -(COMPILERS.index(s.split(":")[1]) + 1) if s.startswith("COMPILER:") else index[s]
-        flat.extend([ridx[h["h"]], h["route"], index[h["t"]], sidx])
+        flags = (1 if h["rc"] else 0) | (2 if h["kind"] == "muallaq" else 0) | (4 if h["inh"] else 0) | (8 if h["part"] else 0)
+        flat.extend([ridx[h["h"]], h["route"], index[h["t"]], sidx, flags])
     size = write("hops.json", flat)
     print(f"  hops.json       {len(hops):>7,}  {size / 1e6:5.2f} MB")
 
