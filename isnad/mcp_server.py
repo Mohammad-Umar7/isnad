@@ -7,6 +7,9 @@ as tools any agent can call (Claude Code, Claude Desktop, Cursor, ...).
                                     # streamable HTTP at /mcp, for remote
                                     # clients such as ChatGPT behind a tunnel
 
+Runs on the MCP Python SDK 1.x or 2.x. ChatGPT speaks MCP 2026-07-28 and
+accepts only servers that do, so serving ChatGPT needs `pip install "mcp>=2"`.
+
 The store is opened read-only, so `run_cypher` cannot change it.
 
 For raw Cypher access you can also serve the same store with Relate's own
@@ -19,7 +22,14 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
+try:  # mcp 2.x: speaks MCP 2026-07-28, which ChatGPT requires
+    from mcp.server.mcpserver import MCPServer as _Server
+
+    MCP_V2 = True
+except ImportError:  # mcp 1.x
+    from mcp.server.fastmcp import FastMCP as _Server
+
+    MCP_V2 = False
 
 from . import analysis as A
 from .store import query_names, query_params, query_text, shared
@@ -45,7 +55,7 @@ Rules for any answer that quotes a hadith:
    search_by_topic, then get_report, and quote only the stored text.
 """
 
-mcp = FastMCP("isnad", instructions=INSTRUCTIONS)
+mcp = _Server("isnad", instructions=INSTRUCTIONS)
 
 
 def _safe(fn, *args, **kwargs) -> Any:
@@ -201,22 +211,35 @@ def run_cypher(query: str, params_json: str = "{}") -> list[dict]:
     return rows[:500]
 
 
-class _JsonPosts:
-    """ASGI wrapper: some clients (ChatGPT's connector check) POST their
-    JSON-RPC body labelled application/octet-stream, which the MCP SDK refuses
-    with 400. A POST is relabelled application/json; a body that is not JSON
-    still gets the SDK's own parse error."""
+class _HttpCompat:
+    """ASGI wrapper for HTTP clients the SDK is strict with.
+
+    * ChatGPT's connector check POSTs JSON-RPC labelled application/octet-stream;
+      the SDK accepts only application/json, so a POST is relabelled.
+    * Every reply is streamed (chunked) instead of sent with a Content-Length:
+      some antivirus web shields that inspect MCP traffic (Avast's "AI Agent
+      Protection") drop the length and break such replies in transit.
+    """
 
     def __init__(self, app: Any) -> None:
         self.app = app
 
     async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
-        if scope["type"] == "http" and scope["method"] == "POST":
-            ct = dict(scope["headers"]).get(b"content-type", b"")
-            if not ct.lower().startswith(b"application/json"):
-                headers = [(k, v) for k, v in scope["headers"] if k != b"content-type"]
-                scope = {**scope, "headers": [*headers, (b"content-type", b"application/json")]}
-        await self.app(scope, receive, send)
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        raw_send = send
+
+        async def streamed(message: dict) -> None:
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [(k, v) for k, v in message.get("headers", [])
+                                                  if k.lower() != b"content-length"]}
+            await raw_send(message)
+
+        if scope["method"] == "POST":
+            headers = [(k, v) for k, v in scope["headers"] if k != b"content-type"]
+            scope = {**scope, "headers": [*headers, (b"content-type", b"application/json")]}
+        await self.app(scope, receive, streamed)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -228,6 +251,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--http", type=int, metavar="PORT",
                     help="serve streamable HTTP on this port (path /mcp) instead of stdio")
     ap.add_argument("--host", default="127.0.0.1", help="interface to listen on with --http (default 127.0.0.1)")
+    ap.add_argument("--path", default="/mcp", help="URL path of the endpoint with --http (default /mcp)")
     ap.add_argument("--allow-host", action="append", default=[], metavar="HOST",
                     help="a public host name the server may be reached by, e.g. a tunnel's (repeatable); "
                          "requests naming any other host are refused")
@@ -235,15 +259,12 @@ def main(argv: list[str] | None = None) -> None:
     if a.http is None:
         mcp.run()
         return
-    mcp.settings.host, mcp.settings.port = a.host, a.http
-    mcp.settings.stateless_http = True
-
     from starlette.requests import Request
     from starlette.responses import HTMLResponse
 
     @mcp.custom_route("/", methods=["GET"])
     async def landing(request: Request) -> HTMLResponse:  # a page for people who open the URL
-        url = f"{request.url.scheme}://{request.url.netloc}/mcp"
+        url = f"{request.url.scheme}://{request.url.netloc}{a.path}"
         return HTMLResponse(
             "<!doctype html><meta charset=utf-8><title>ISNAD MCP server</title>"
             "<body style='font:16px/1.6 system-ui;max-width:640px;margin:48px auto;padding:0 16px'>"
@@ -253,14 +274,22 @@ def main(argv: list[str] | None = None) -> None:
             "<p>No sign-in. Read-only. Code and docs: "
             "<a href='https://github.com/Mohammad-Umar7/isnad'>github.com/Mohammad-Umar7/isnad</a></p>")
     # DNS-rebinding protection stays on: only localhost and the hosts named here
-    mcp.settings.transport_security = TransportSecuritySettings(
+    security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*", *a.allow_host, *(f"{h}:*" for h in a.allow_host)],
         allowed_origins=["http://127.0.0.1:*", "http://localhost:*", *(f"https://{h}" for h in a.allow_host)],
     )
+    if MCP_V2:
+        app = mcp.streamable_http_app(streamable_http_path=a.path, stateless_http=True,
+                                      transport_security=security, host=a.host)
+    else:
+        mcp.settings.host, mcp.settings.port = a.host, a.http
+        mcp.settings.stateless_http, mcp.settings.streamable_http_path = True, a.path
+        mcp.settings.transport_security = security
+        app = mcp.streamable_http_app()
     import uvicorn
 
-    uvicorn.run(_JsonPosts(mcp.streamable_http_app()), host=a.host, port=a.http, log_level="info")
+    uvicorn.run(_HttpCompat(app), host=a.host, port=a.http, log_level="info")
 
 
 if __name__ == "__main__":
