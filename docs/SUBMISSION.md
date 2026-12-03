@@ -148,6 +148,9 @@ relate · cypher · webassembly · mcp · python · javascript · three.js · gi
   ChatGPT for critique of the idea and design). The verification gate uses no
   model. The optional agent demo calls Claude (`claude-opus-5-5`) with the
   judge's own API key in `.env`.
+* Demo video: screen recordings of the live site and of ChatGPT calling the
+  ISNAD MCP server; narration voiced with ElevenLabs (AI voice) from our own
+  script; assembled with HyperFrames with Claude Code's help. No music.
 * Relate capabilities: embedded Python library, WebAssembly build, CLI, MCP,
   Cypher 25 quantified path patterns, fulltext `SEARCH`, directory store.
 
