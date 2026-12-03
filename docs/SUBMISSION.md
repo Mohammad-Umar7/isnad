@@ -38,11 +38,15 @@ never entered". We entered it, and pointed it at AI.
   agents can only render the stored text it returns. A reader who describes
   a hadith instead of quoting it ("asma bint abu bakr face and hands") gets
   the reports that share those words.
-* **Named grades, never our own.** For the four Sunan each report shows the
-  grade sunnah.com prints, with the scholar's name (al-Albani for Abu Dawud,
-  the Darussalam edition for the rest), and under it the compiler's own
-  remark from the book, verbatim: Abu Dawud 4104 is Sahih for al-Albani,
-  while Abu Dawud himself calls its chain *mursal*. Both are shown.
+* **Named grades, never our own.** Every report of the four Sunan carries
+  al-Albani's and Hafiz Zubair Ali Za'i's grades (verbatim from the page the
+  report was taken from, Za'i's reasons included) and the Darussalam
+  edition's, side by side with "scholars differ" where they disagree, plus
+  the compiler's own remark from the book. A scholar dropdown shows one
+  scholar's grade at a time, or why he has none. Abu Dawud 4104: authentic
+  for al-Albani, weak for Za'i, and *mursal* for Abu Dawud himself. For
+  al-Bukhari and Muslim the card names who calls the report Sahih: the
+  compiler, and the scholars who accepted the whole book.
 * **Chain tower (3D).** Every route of every version of a report across the
   six books. Each ring is a generation; a stage carried by one narrator
   collapses into a visible neck. Edges are coloured by evidence: attested in
@@ -53,7 +57,8 @@ never entered". We entered it, and pointed it at AI.
   versions survive; remove Malik ibn Anas and 11 of 15 do.
 * **Narrator galaxy (3D).** 6,786 narrators: generation as distance from the
   centre, region of residence as the arm, reports carried as size.
-* **Agents.** An MCP server (`verify_quote`, `trace_chain`, `chain_surgery`,
+* **Agents.** An MCP server with 17 tools (`verify_quote`, `report_grades`,
+  `trace_chain`, `chain_surgery`, `transmission_path`, `scholars_differ`,
   ...), Relate's own `relate serve --mcp`, an agent skill, and an optional
   Claude agent whose quotations are rendered from the gate.
 
@@ -92,8 +97,9 @@ never entered". We entered it, and pointed it at AI.
   report is now matched to its sunnah.com entry by its text.
 * "Malik ibn Anas" is not "Anas ibn Malik": name resolution had to respect word
   order and Arabic compound names.
-* Staying academically honest: no authenticity verdicts (and every result
-  says that a collection is not a grading), "recurrent" instead of
+* Staying academically honest: no authenticity verdicts of our own (every
+  grade carries the name of the scholar who gave it and the site that prints
+  it, and conflicts are shown, never resolved), "recurrent" instead of
   "corroborated", paraphrases not called alterations, *gharib* only where
   every version passes through the stage, "critics disagree" instead of a
   favourable rank.
@@ -136,7 +142,8 @@ relate · cypher · webassembly · mcp · python · javascript · three.js · gi
 
 * New project started 28 November 2026; no earlier code.
 * Idea: "The Isnad Engine" in Michael Hunger's public Relate ideas collection.
-* Data: SemanticHadith KG v2, AR-Sanad (see DATA_LICENSES.md).
+* Data: SemanticHadith KG v2, AR-Sanad, report grades as printed on
+  sunnah.com and islamicurdubooks.com (see DATA_LICENSES.md).
 * AI tools: development was AI-assisted (Claude Code for implementation,
   ChatGPT for critique of the idea and design). The verification gate uses no
   model. The optional agent demo calls Claude (`claude-opus-5-5`) with the
