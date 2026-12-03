@@ -3,6 +3,9 @@ as tools any agent can call (Claude Code, Claude Desktop, Cursor, ...).
 
     isnad-mcp                       # stdio transport
     claude mcp add isnad -- isnad-mcp
+    isnad-mcp --http 8765 --allow-host abc.ngrok-free.app
+                                    # streamable HTTP at /mcp, for remote
+                                    # clients such as ChatGPT behind a tunnel
 
 The store is opened read-only, so `run_cypher` cannot change it.
 
@@ -198,8 +201,31 @@ def run_cypher(query: str, params_json: str = "{}") -> list[dict]:
     return rows[:500]
 
 
-def main() -> None:
-    mcp.run()
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    ap = argparse.ArgumentParser(prog="isnad-mcp", description="ISNAD's MCP server (stdio by default).")
+    ap.add_argument("--http", type=int, metavar="PORT",
+                    help="serve streamable HTTP on this port (path /mcp) instead of stdio")
+    ap.add_argument("--host", default="127.0.0.1", help="interface to listen on with --http (default 127.0.0.1)")
+    ap.add_argument("--allow-host", action="append", default=[], metavar="HOST",
+                    help="a public host name the server may be reached by, e.g. a tunnel's (repeatable); "
+                         "requests naming any other host are refused")
+    a = ap.parse_args(argv)
+    if a.http is None:
+        mcp.run()
+        return
+    mcp.settings.host, mcp.settings.port = a.host, a.http
+    mcp.settings.stateless_http = True
+    # DNS-rebinding protection stays on: only localhost and the hosts named here
+    mcp.settings.transport_security = TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*", *a.allow_host, *(f"{h}:*" for h in a.allow_host)],
+        allowed_origins=["http://127.0.0.1:*", "http://localhost:*", *(f"https://{h}" for h in a.allow_host)],
+    )
+    mcp.run(transport="streamable-http")
 
 
 if __name__ == "__main__":
