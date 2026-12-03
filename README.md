@@ -204,6 +204,22 @@ claude mcp add isnad -- python -m isnad.mcp_server
 agent to quote only the stored text the gate returns. An agent skill with the
 same rules is in [`skills/isnad/SKILL.md`](skills/isnad/SKILL.md).
 
+**In ChatGPT** (or any client that connects to a remote MCP server): ChatGPT
+speaks MCP 2026-07-28, which needs the MCP Python SDK 2.x, and reaches servers
+over HTTP only.
+
+```bash
+pip install -e ".[mcp]" "mcp>=2"
+isnad-mcp --http 8765 --allow-host <your-tunnel-host>   # serves /mcp
+ngrok http 8765                                          # or any HTTPS tunnel
+```
+
+Then in ChatGPT: Plugins → Add → **Add custom MCP server**, URL
+`https://<your-tunnel-host>/mcp`, authentication **None**. Ask it to check a
+quotation "with ISNAD": it calls `verify_quote` and answers from the stored
+text. The server is read-only and only accepts requests addressed to the hosts
+you name with `--allow-host`.
+
 ### 6. Optional: the Claude agent demo (needs your API key)
 
 Provider **Anthropic**, model **`claude-opus-5-5`** (override with
