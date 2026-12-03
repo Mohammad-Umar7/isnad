@@ -201,6 +201,24 @@ def run_cypher(query: str, params_json: str = "{}") -> list[dict]:
     return rows[:500]
 
 
+class _JsonPosts:
+    """ASGI wrapper: some clients (ChatGPT's connector check) POST their
+    JSON-RPC body labelled application/octet-stream, which the MCP SDK refuses
+    with 400. A POST is relabelled application/json; a body that is not JSON
+    still gets the SDK's own parse error."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
+        if scope["type"] == "http" and scope["method"] == "POST":
+            ct = dict(scope["headers"]).get(b"content-type", b"")
+            if not ct.lower().startswith(b"application/json"):
+                headers = [(k, v) for k, v in scope["headers"] if k != b"content-type"]
+                scope = {**scope, "headers": [*headers, (b"content-type", b"application/json")]}
+        await self.app(scope, receive, send)
+
+
 def main(argv: list[str] | None = None) -> None:
     import argparse
 
@@ -240,7 +258,9 @@ def main(argv: list[str] | None = None) -> None:
         allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*", *a.allow_host, *(f"{h}:*" for h in a.allow_host)],
         allowed_origins=["http://127.0.0.1:*", "http://localhost:*", *(f"https://{h}" for h in a.allow_host)],
     )
-    mcp.run(transport="streamable-http")
+    import uvicorn
+
+    uvicorn.run(_JsonPosts(mcp.streamable_http_app()), host=a.host, port=a.http, log_level="info")
 
 
 if __name__ == "__main__":
