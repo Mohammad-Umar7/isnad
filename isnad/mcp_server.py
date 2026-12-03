@@ -219,6 +219,21 @@ def main(argv: list[str] | None = None) -> None:
         return
     mcp.settings.host, mcp.settings.port = a.host, a.http
     mcp.settings.stateless_http = True
+
+    from starlette.requests import Request
+    from starlette.responses import HTMLResponse
+
+    @mcp.custom_route("/", methods=["GET"])
+    async def landing(request: Request) -> HTMLResponse:  # a page for people who open the URL
+        url = f"{request.url.scheme}://{request.url.netloc}/mcp"
+        return HTMLResponse(
+            "<!doctype html><meta charset=utf-8><title>ISNAD MCP server</title>"
+            "<body style='font:16px/1.6 system-ui;max-width:640px;margin:48px auto;padding:0 16px'>"
+            "<h1>ISNAD MCP server</h1><p>34,457 hadith reports from the six canonical collections as a "
+            "Relate graph of who heard what from whom, with a verification gate for quotations.</p>"
+            f"<p>Add this address to an MCP client (ChatGPT, Claude, Cursor ...):</p><pre>{url}</pre>"
+            "<p>No sign-in. Read-only. Code and docs: "
+            "<a href='https://github.com/Mohammad-Umar7/isnad'>github.com/Mohammad-Umar7/isnad</a></p>")
     # DNS-rebinding protection stays on: only localhost and the hosts named here
     mcp.settings.transport_security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
