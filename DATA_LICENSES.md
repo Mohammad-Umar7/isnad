@@ -32,6 +32,24 @@ own licences and citation requests apply to the data they contribute.
 * Credit: the Narrator-Disambiguation project (AR-Sanad). Please cite the
   work as its repository asks.
 
+## Citations and report grades
+
+* **sunnah.com**: each report is matched by its Arabic text to its
+  sunnah.com entry, for the citable number and link
+  (`data/references/`), and for the four Sunan the grade line sunnah.com
+  prints under the entry is kept with the scholar's name (al-Albani for
+  Sunan Abi Dawud, the Darussalam edition for the other three; 18,340
+  grades).
+* **islamicurdubooks.com**, the site SemanticHadith's texts come from: for
+  the four Sunan, the lines «قال الشيخ الألباني» and «قال الشيخ زبير على
+  زئي» under each report (38,145 grades, Zubair Ali Za'i's reasons
+  included); for al-Bukhari and Muslim, the ruling the site prints under
+  every report of the two books.
+* Licence: neither site states an open licence. ISNAD stores only these
+  short grade lines, verbatim, each with the scholar's name and a link to
+  the page it comes from, for research and education. Rights holders may
+  open an issue to have data removed.
+
 ## What ISNAD adds
 
 The narrator links between the two sources, the repaired transmission
