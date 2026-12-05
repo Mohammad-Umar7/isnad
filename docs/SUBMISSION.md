@@ -14,7 +14,7 @@ ISNAD: Transmission Integrity Engine
 * Bukhari 1 deep link: https://mohammad-umar7.github.io/isnad/#SB-HD0001
 * Code: https://github.com/Mohammad-Umar7/isnad (topics `relate`, `relate-neo4j-hackathon`)
 * Single-file store: https://github.com/Mohammad-Umar7/isnad/releases/tag/v0.4.0
-* Video: (add the YouTube link)
+* Video (1:58): https://youtu.be/4AtIeen3akE
 
 ## About the project
 
@@ -161,4 +161,4 @@ relate · cypher · webassembly · mcp · python · javascript · three.js · gi
 - [x] GitHub topic `relate` (and `relate-neo4j-hackathon`)
 - [x] Persistent Relate store: `data/isnad/` (plus `isnad.rl` in the release)
 - [x] Working code with Relate actually running (CLI, Python, WASM, MCP)
-- [ ] Demo video, 1 to 2 minutes (script in docs/DEMO_SCRIPT.md)
+- [x] Demo video, 1 to 2 minutes: https://youtu.be/4AtIeen3akE
